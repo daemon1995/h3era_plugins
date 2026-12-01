@@ -1,7 +1,7 @@
 #pragma once
 
-#include "pch.h"
 #include "..\headers\EraPluginsAPI\ArtifactDescriptionApi.h"
+#include "pch.h"
 
 namespace artifacts
 {
@@ -66,7 +66,7 @@ class ArtifactHints : public IGamePatch
 
   protected:
     BOOL CreateStatsString(const H3Artifact *artifact, const H3Hero *heroToCompareStats, const int slot,
-                          H3String *result) noexcept;
+                           H3String *result) noexcept;
     BOOL CreateCombinePartsString(const H3Artifact *artifact, const H3Hero *heroToCompareStats,
                                   H3String *result) noexcept;
 
@@ -77,8 +77,8 @@ class ArtifactHints : public IGamePatch
                                                           H3String *result) noexcept;
     static int __stdcall UniteComboArtifacts(HiHook *h, const H3Hero *hero, const int artId) noexcept;
     static int __stdcall BuildMultiPicDlg(HiHook *h, H3Game *game);
-    static void __stdcall ShowMessageBox(HiHook *h, LPCSTR text, int type, int x, int y, int pic1, int value1,
-                                         int pic2, int value2, int pic3, int value3, int pic4, int value4);
+    static void __stdcall ShowMessageBox(HiHook *h, LPCSTR text, int type, int x, int y, int pic1, int value1, int pic2,
+                                         int value2, int pic3, int value3, int pic4, int value4);
     static int __stdcall ShowDescription(const ArtifactDescriptionApi::Request *request);
 
   public:

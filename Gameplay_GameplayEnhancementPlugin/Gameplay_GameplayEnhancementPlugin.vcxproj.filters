@@ -18,6 +18,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="TownUpgrades.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="TownBuildingStatus.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="TownUpgradeLogic.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ArtifactComparison.h">
       <Filter>Header Files</Filter>
@@ -58,6 +59,7 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="TownUpgrades.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="TownBuildingStatus.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="..\headers\Era\era.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

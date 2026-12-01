@@ -26,6 +26,7 @@
     <ClInclude Include="..\headers\EraPluginsAPI\ArtifactDescriptionApi.h" />
     <ClInclude Include="ModuleSupport.h" />
     <ClInclude Include="TownUpgrades.h" />
+    <ClInclude Include="TownBuildingStatus.h" />
     <ClInclude Include="TownUpgradeLogic.h" />
     <ClInclude Include="PluginVersion.h" />
     <ClInclude Include="ArtifactComparison.h" />
@@ -44,6 +45,7 @@
     <ClCompile Include="ArtifactHints.cpp" />
     <ClCompile Include="GameplayFeature.cpp" />
     <ClCompile Include="TownUpgrades.cpp" />
+    <ClCompile Include="TownBuildingStatus.cpp" />
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="GraphicsEnhancements.cpp" />
     <ClCompile Include="MithrilDisplay.cpp" />

@@ -9,8 +9,7 @@ using Cost = std::array<int, 7>;
 
 inline bool ValidSelection(int armyMask, int slot) noexcept
 {
-    return armyMask >= 1 && armyMask <= 3 && slot >= -1 && slot < 7 &&
-           (slot == -1 || armyMask != 3);
+    return armyMask >= 1 && armyMask <= 3 && slot >= -1 && slot < 7 && (slot == -1 || armyMask != 3);
 }
 
 struct StackRules
@@ -26,8 +25,8 @@ struct StackRules
 inline bool Eligible(const StackRules &stack, int townFaction, bool universal, bool individual) noexcept
 {
     return stack.type >= 0 && stack.upgrade >= 0 && stack.upgrade != stack.type && stack.count > 0 &&
-           stack.level >= 0 && stack.level < 7 && stack.dwellingBuilt &&
-           (universal || stack.faction == townFaction) && (individual || stack.type != 56);
+           stack.level >= 0 && stack.level < 7 && stack.dwellingBuilt && (universal || stack.faction == townFaction) &&
+           (individual || stack.type != 56);
 }
 
 inline bool TryPay(Cost &budget, const Cost &cost) noexcept

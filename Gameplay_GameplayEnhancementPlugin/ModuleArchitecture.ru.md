@@ -14,18 +14,20 @@ Alt-подписи статических объектов привязаны к
 смещения, поскольку используют отдельную отрисовку DEF.
 
 DllMain подключает ERA и ставит отложенный обработчик. В HooksInit через настоящие
-заголовки запускаются шесть модулей. У модулей с хуками свой экземпляр патчера:
+заголовки запускаются семь модулей. У модулей с хуками свой экземпляр патчера:
 
 | Модуль | Экземпляр | JSON-флаг |
 | --- | --- | --- |
-| Графика и индикаторы городов | EraPlugin.GraphicsEnhancements.daemon_n | gem_plugin.modules.graphics |
+| Графика | EraPlugin.GraphicsEnhancements.daemon_n | gem_plugin.modules.graphics |
+| Статус отстройки городов | EraPlugin.TownBuildingStatus.daemon_n | gem_plugin.modules.building_hints |
 | Общие улучшения | EraPlugin.GameplayTweaks.daemon_n | gem_plugin.modules.features |
 | Улучшение отрядов города | Без хуков; экспорт вызывается из ERM | gem_plugin.modules.town_upgrades |
 | Ресурсы и мифрил | EraPlugin.ResourceBar.daemon_n | gem_plugin.modules.resources |
 | Артефакты | EraPlugin.ArtifactHints.daemon_n | gem_plugin.modules.artifact_hints |
 | Подсказки карты | EraPlugin.AdventureMapHints.daemon_n | gem_plugin.modules.adventure_hints |
 
-Отсутствующие флаги означают true. Поддерживаются true/false и 1/0.
+Отсутствующие флаги означают true, кроме building_hints (по умолчанию false).
+Поддерживаются true/false и 1/0.
 Флаги читаются при инициализации; изменение требует перезапуска игры.
 Модуль города, настройка ERM, тексты, кнопка и экспорт описаны в [TownUpgrades.ru.md](TownUpgrades.ru.md).
 Это не новый интерфейс переключения модулей во время партии.
@@ -47,8 +49,15 @@ DllMain подключает ERA и ставит отложенный обраб
 }
 ```
 
-Существующие ключи, имена кнопок и ERM-переменные сохранены. Индикаторы городов
-дополнительно требуют gem_plugin.building_hints.enable. Ресурсный модуль требует
+Статус отстройки вынесен в TownBuildingStatus.cpp и запускается независимо от
+модуля graphics. Для включения требуется gem_plugin.modules.building_hints = 1;
+по умолчанию этот модуль выключен. Он рассчитывает статус и создаёт индикаторы
+на карте приключений, в окне города, в панели выбранного города, в обзоре
+королевства и при просмотре города правой кнопкой мыши. Все индикаторы создаются
+через общую функцию CreateTownBuildingIndicator. Элементы принадлежат игровым
+диалогам; модуль хранит только указатели на них. Индикаторы не перехватывают нажатия.
+
+Существующие ERM-переменные сохранены. Ресурсный модуль требует
 hd_wog.dll и учитывает размеры экрана. Подсказки карты не инициализируются, если
 экземпляр EraPlugin.AdventureMapHints.daemon_n уже создан другим плагином.
 

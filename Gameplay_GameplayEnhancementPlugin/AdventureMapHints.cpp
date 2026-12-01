@@ -1,6 +1,6 @@
 #include "AdventureMapHints.h"
-#include "ModuleSupport.h"
 #include "AdventureHintGeometry.h"
+#include "ModuleSupport.h"
 
 namespace advMapHints
 {
@@ -20,14 +20,15 @@ int LogHintDrawException(EXCEPTION_POINTERS *exception, const HintDrawContext &c
     HMODULE module = nullptr;
     char modulePath[MAX_PATH] = {};
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                      reinterpret_cast<LPCSTR>(record->ExceptionAddress), &module);
+                       reinterpret_cast<LPCSTR>(record->ExceptionAddress), &module);
     if (module)
         GetModuleFileNameA(module, modulePath, MAX_PATH);
     char message[1024];
-    libc::sprintf(message,
+    libc::sprintf(
+        message,
         "phase=%s tile=(%d,%d,%d) object=%d type=%d frame=%p exception=%08lX address=%p module=%s offset=%08lX",
-        context.phase, context.mapX, context.mapY, context.mapZ, context.objectIndex, context.objectType,
-        context.frame, record->ExceptionCode, record->ExceptionAddress, modulePath,
+        context.phase, context.mapX, context.mapY, context.mapZ, context.objectIndex, context.objectType, context.frame,
+        record->ExceptionCode, record->ExceptionAddress, modulePath,
         DWORD(reinterpret_cast<ULONG_PTR>(record->ExceptionAddress) - reinterpret_cast<ULONG_PTR>(module)));
     Era::WriteLog("AdventureMapHints", "Alt hint drawing exception", message);
     return EXCEPTION_CONTINUE_SEARCH;
@@ -284,8 +285,8 @@ void __stdcall AdventureMapHints::AdvMgr_TileObjectDraw(HiHook *h, H3AdventureMa
     }
 }
 
-void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, int mapY, int mapZ,
-                                           int screenX, int screenY, HintDrawContext &context)
+void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, int mapY, int mapZ, int screenX,
+                                            int screenY, HintDrawContext &context)
 {
     context.phase = "tile visibility";
     const int mapSize = *P_MapSize;
@@ -336,8 +337,7 @@ void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, i
         context.phase = "visible object tile centre";
         // Units keep their specialized placement. Static object anchors use only
         // the stable 8x6 colour mask, independent of every animated DEF frame.
-        if (attributes.type != eObject::HERO && attributes.type != eObject::MONSTER &&
-            attributes.type != eObject::BOAT)
+        if (attributes.type != eObject::HERO && attributes.type != eObject::MONSTER && attributes.type != eObject::BOAT)
         {
             const int srcTileX = attributes.width - column - 1;
             const int srcTileY = attributes.height - row - 1;
@@ -346,28 +346,28 @@ void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, i
             auto known = [&](int tileX, int tileY) {
                 const int c = attributes.width - tileX - 1, r = attributes.height - tileY - 1;
                 const int mx = mapX - srcTileX + tileX, my = mapY - srcTileY + tileY;
-                return c >= 0 && c < 8 && r >= 0 && r < 6 && mx >= 0 && my >= 0 &&
-                       mx < mapSize && my < mapSize &&
+                return c >= 0 && c < 8 && r >= 0 && r < 6 && mx >= 0 && my >= 0 && mx < mapSize && my < mapSize &&
                        attributes.colors(static_cast<UINT8>(c), static_cast<UINT8>(r)) &&
                        H3TileVision::CanViewTile(mx, my, mapZ, instance->playerID);
             };
-            if (!geometry::VisibleTileCentre(attributes.width, attributes.height, originX, originY,
-                                              m_mapView, known, centre))
+            if (!geometry::VisibleTileCentre(attributes.width, attributes.height, originX, originY, m_mapView, known,
+                                             centre))
                 continue;
             centre.y -= HINT_STAGGER_Y;
             anchor = &centre;
         }
-        instance->DrawObjectHint(adv, entrance, x, y, details.z, screenX + x - mapX,
-                                 screenY + y - mapY, draw.sprite, anchor, context);
+        instance->DrawObjectHint(adv, entrance, x, y, details.z, screenX + x - mapX, screenY + y - mapY, draw.sprite,
+                                 anchor, context);
     }
     // Units and objects without a normal DEF drawing record retain native placement.
     if (!handledEntrance && tile->IsEntrance())
-        instance->DrawObjectHint(adv, tile, mapX, mapY, mapZ, screenX, screenY, tile->drawnObjectIndex, nullptr, context);
+        instance->DrawObjectHint(adv, tile, mapX, mapY, mapZ, screenX, screenY, tile->drawnObjectIndex, nullptr,
+                                 context);
 }
 
-void AdventureMapHints::DrawObjectHint(H3AdventureManager *adv, H3MapItem *currentItem, int mapX, int mapY,
-                                      int mapZ, int screenX, int screenY, UINT16 objectIndex, const POINT *centre,
-                                      HintDrawContext &context)
+void AdventureMapHints::DrawObjectHint(H3AdventureManager *adv, H3MapItem *currentItem, int mapX, int mapY, int mapZ,
+                                       int screenX, int screenY, UINT16 objectIndex, const POINT *centre,
+                                       HintDrawContext &context)
 {
     context.phase = "object hint eligibility";
     context.objectIndex = objectIndex;
@@ -500,8 +500,8 @@ void AdventureMapHints::DrawObjectHint(H3AdventureManager *adv, H3MapItem *curre
                 auto drawBuffer = P_WindowManager->GetDrawBuffer();
                 // DrawToPcx16's wrapper takes width/height from the source PCX.
                 // Pass the clipped extent explicitly, keeping its actual dimensions and stride.
-                THISCALL_12(void, 0x44DF80, tempBuffer, srcX, srcY, drawWidth, drawHeight, drawBuffer->buffer,
-                            drawX, drawY, drawBuffer->width, drawBuffer->height, drawBuffer->scanlineSize, 1);
+                THISCALL_12(void, 0x44DF80, tempBuffer, srcX, srcY, drawWidth, drawHeight, drawBuffer->buffer, drawX,
+                            drawY, drawBuffer->width, drawBuffer->height, drawBuffer->scanlineSize, 1);
 
                 int heightReserve = m_mapView.bottom - drawHeight - drawY;
                 UINT shadowWidth = 0;

@@ -1,8 +1,8 @@
 #pragma once
 #include "pch.h"
 
-#include <vector>
 #include <unordered_set>
+#include <vector>
 
 namespace advMapHints
 {
@@ -69,10 +69,10 @@ class AdventureMapHints : public IGamePatch
   private:
     LPCSTR GetHintText(const H3AdventureManager *adv, const H3MapItem *mapItem, const int mapX, const int mapY,
                        const int mapZ) noexcept;
-    void DrawObjectHint(H3AdventureManager *adv, H3MapItem *mapItem, int mapX, int mapY, int mapZ,
-                        int screenX, int screenY, UINT16 objectIndex, const POINT *centre, HintDrawContext &context);
-    static void DrawTileObjectHints(H3AdventureManager *adv, int mapX, int mapY, int mapZ,
-                                    int screenX, int screenY, HintDrawContext &context);
+    void DrawObjectHint(H3AdventureManager *adv, H3MapItem *mapItem, int mapX, int mapY, int mapZ, int screenX,
+                        int screenY, UINT16 objectIndex, const POINT *centre, HintDrawContext &context);
+    static void DrawTileObjectHints(H3AdventureManager *adv, int mapX, int mapY, int mapZ, int screenX, int screenY,
+                                    HintDrawContext &context);
 
   public:
     static AdventureMapHints &Get();

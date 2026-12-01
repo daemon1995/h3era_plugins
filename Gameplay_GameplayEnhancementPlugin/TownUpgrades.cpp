@@ -1,6 +1,6 @@
-#include "pch.h"
 #include "TownUpgrades.h"
 #include "TownUpgradeLogic.h"
+#include "pch.h"
 #include <limits>
 
 namespace townupgrades
@@ -65,15 +65,16 @@ bool Describe(H3Army *army, H3Town *town, int slot, bool individual, Upgrade &up
     if (upgraded < 0 || upgraded >= creatureCount)
         return false;
     const auto &creature = P_Creatures[type];
-    const bool dwelling = creature.level >= 0 && creature.level < 7 &&
-                          THISCALL_3(int, 0x4305A0, town, 37 + creature.level, 1) != 0;
+    const bool dwelling =
+        creature.level >= 0 && creature.level < 7 && THISCALL_3(int, 0x4305A0, town, 37 + creature.level, 1) != 0;
     if (!Eligible({type, upgraded, count, creature.level, creature.town, dwelling}, town->type, universal, individual))
         return false;
     // Use the native routine (including ERA hooks), not H3API's unclamped cost difference.
     // Reject overflowing prices before invoking the original 32-bit multiplication.
     for (int i = 0; i < 7; ++i)
     {
-        const auto difference = static_cast<std::int64_t>(P_Creatures[upgraded].cost.asArray[i]) - creature.cost.asArray[i];
+        const auto difference =
+            static_cast<std::int64_t>(P_Creatures[upgraded].cost.asArray[i]) - creature.cost.asArray[i];
         if (difference > 0 && difference * count > (std::numeric_limits<int>::max)())
             return false;
     }

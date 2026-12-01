@@ -8,8 +8,9 @@ inline int ComparisonSlot(const H3Artifact &artifact, const H3Hero *hero, int se
     if (!hero)
         return -1;
     if (selectedSlot >= 0 && selectedSlot < 19)
-        return hero->CanPlaceArtifact(artifact.id, selectedSlot) ||
-                       hero->CanReplaceArtifact(artifact.id, selectedSlot) ? selectedSlot : -1;
+        return hero->CanPlaceArtifact(artifact.id, selectedSlot) || hero->CanReplaceArtifact(artifact.id, selectedSlot)
+                   ? selectedSlot
+                   : -1;
     for (int i = 0; i < 19; ++i)
         if (hero->bodyArtifacts[i] == artifact)
             return i;
@@ -25,4 +26,4 @@ inline int ComparisonSlot(const H3Artifact &artifact, const H3Hero *hero, int se
     }
     return candidate;
 }
-}
+} // namespace artifacts

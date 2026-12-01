@@ -10,6 +10,7 @@ PatcherInstance *_PI = nullptr;
 #include "MithrilDisplay.h"
 #include "ModuleSupport.h"
 #include "PluginVersion.h"
+#include "TownBuildingStatus.h"
 #include "TownUpgrades.h"
 
 namespace dllText
@@ -29,6 +30,8 @@ _LHF_(HooksInit)
 
     if (gem::ModuleEnabled("gem_plugin.modules.graphics"))
         graphics::GraphicsEnhancements::Get();
+    if (gem::ModuleEnabled("gem_plugin.modules.building_hints", false))
+        buildingstatus::Init();
     if (gem::ModuleEnabled("gem_plugin.modules.features"))
         features::GameplayFeature::Get();
     if (gem::ModuleEnabled("gem_plugin.modules.town_upgrades"))
