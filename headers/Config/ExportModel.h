@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "../json.hpp"
 #include "../Objects/RmgSettingsExport.h"
+#include "../json.hpp"
 #include <array>
 #include <string>
 #include <type_traits>
@@ -25,7 +25,8 @@ inline Json &At(Json &root, const std::string &path)
                 throw std::runtime_error("Invalid export array index");
             node = &(*node)[static_cast<size_t>(std::stoul(field))];
         }
-        else node = &(*node)[field];
+        else
+            node = &(*node)[field];
         start = end + 1;
     } while (end != std::string::npos);
     return *node;
@@ -34,25 +35,30 @@ template <typename T, typename Encode> void Put(Json &root, const std::string &p
 {
     if constexpr (std::is_convertible_v<T, const char *>)
     {
-        if (value) At(root, path) = encode(value);
+        if (value)
+            At(root, path) = encode(value);
     }
     else if constexpr (std::is_array_v<T>)
     {
         Json array = Json::array();
         for (const auto &entry : value)
         {
-            if constexpr (std::is_convertible_v<decltype(entry), const char *>) array.push_back(encode(entry));
-            else array.push_back(static_cast<long long>(entry));
+            if constexpr (std::is_convertible_v<decltype(entry), const char *>)
+                array.push_back(encode(entry));
+            else
+                array.push_back(static_cast<long long>(entry));
         }
         At(root, path) = std::move(array);
     }
-    else At(root, path) = static_cast<long long>(value);
+    else
+        At(root, path) = static_cast<long long>(value);
 }
 inline void PutRmgOverrides(Json &root, const std::string &path, unsigned mask, const int *values)
 {
     constexpr const char *fields[] = {"enabled", "map", "zone", "value", "density"};
     for (int field = 0; field < rmgExport::FIELD_COUNT; ++field)
-        if (mask & (1U << field)) At(root, path + "." + fields[field]) = values[field];
+        if (mask & (1U << field))
+            At(root, path + "." + fields[field]) = values[field];
 }
 struct Record
 {
@@ -67,7 +73,12 @@ struct Options
     bool mergeTextAndData = false;
     bool ignoreRmgDefaults = true;
 };
-enum class OutputKind { TEXT, DATA, COMBINED };
+enum class OutputKind
+{
+    TEXT,
+    DATA,
+    COMBINED
+};
 struct Output
 {
     OutputKind kind;
@@ -77,7 +88,10 @@ struct Output
 struct Selection
 {
     bool original = true, mods = true, text = true, data = true;
-    bool Includes(const Record &record) const { return record.original ? original : mods; }
+    bool Includes(const Record &record) const
+    {
+        return record.original ? original : mods;
+    }
 };
 struct Category
 {
@@ -97,8 +111,10 @@ struct Category
                 ++counts[record.original ? 0 : 1];
             if (selection.Includes(record))
             {
-                if (!record.text.empty()) ++counts[2];
-                if (hasData) ++counts[3];
+                if (!record.text.empty())
+                    ++counts[2];
+                if (hasData)
+                    ++counts[3];
             }
         }
         return counts;
@@ -106,13 +122,16 @@ struct Category
     Json Build(const Selection &selection, bool data, bool ignoreRmgDefaults = true) const
     {
         Json result;
-        if (data ? !selection.data || !supportsData : !selection.text) return result;
+        if (data ? !selection.data || !supportsData : !selection.text)
+            return result;
         for (const auto &record : records)
             if (selection.Includes(record))
             {
-                if (data && !ignoreRmgDefaults && !record.rmgDefaults.empty()) result.merge_patch(record.rmgDefaults);
+                if (data && !ignoreRmgDefaults && !record.rmgDefaults.empty())
+                    result.merge_patch(record.rmgDefaults);
                 const auto &source = data ? record.data : record.text;
-                if (!source.empty()) result.merge_patch(source);
+                if (!source.empty())
+                    result.merge_patch(source);
             }
         return result;
     }
@@ -123,13 +142,17 @@ struct Category
         auto data = Build(selection, true, options.ignoreRmgDefaults);
         if (options.mergeTextAndData)
         {
-            if (!data.empty()) text.merge_patch(data);
-            if (!text.empty()) outputs.push_back({OutputKind::COMBINED, std::string(fileStem) + ".json", std::move(text)});
+            if (!data.empty())
+                text.merge_patch(data);
+            if (!text.empty())
+                outputs.push_back({OutputKind::COMBINED, std::string(fileStem) + ".json", std::move(text)});
         }
         else
         {
-            if (!text.empty()) outputs.push_back({OutputKind::TEXT, std::string(fileStem) + "Text.json", std::move(text)});
-            if (!data.empty()) outputs.push_back({OutputKind::DATA, std::string(fileStem) + "Data.json", std::move(data)});
+            if (!text.empty())
+                outputs.push_back({OutputKind::TEXT, std::string(fileStem) + "Text.json", std::move(text)});
+            if (!data.empty())
+                outputs.push_back({OutputKind::DATA, std::string(fileStem) + "Data.json", std::move(data)});
         }
         return outputs;
     }

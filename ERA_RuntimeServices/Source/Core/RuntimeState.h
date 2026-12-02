@@ -8,7 +8,10 @@
 namespace erm_functions
 {
 // Owners use -1 for neutral and 0..7 for players, matching the exported API.
-inline bool ValidOwner(int owner) noexcept { return owner >= -1 && owner < 8; }
+inline bool ValidOwner(int owner) noexcept
+{
+    return owner >= -1 && owner < 8;
+}
 
 // Map-local type registrations. An exact subtype takes precedence over subtype -1.
 class ObjectTypes
@@ -18,7 +21,8 @@ class ObjectTypes
     {
         return (std::uint64_t(std::uint32_t(type)) << 32) | std::uint32_t(subtype);
     }
-public:
+
+  public:
     bool Register(int type, int subtype, int minimap)
     {
         if (type < 0 || type >= 232 || subtype < -1 || subtype > 32767 || (minimap != 0 && minimap != 1))
@@ -33,13 +37,20 @@ public:
             entry = types.find(Key(type, -1));
         return entry == types.end() ? nullptr : &entry->second;
     }
-    void Clear() noexcept { types.clear(); }
+    void Clear() noexcept
+    {
+        types.clear();
+    }
 };
 
 // Sidecar event recorded at a native-action boundary; it owns no game memory.
 struct ReplayEvent
 {
-    enum Kind { OWNER, ERM } kind = ERM;
+    enum Kind
+    {
+        OWNER,
+        ERM
+    } kind = ERM;
     int boundary = 0; // Number of native actions that precede this event.
     std::uint32_t coords = 0;
     int oldOwner = -1;
@@ -66,7 +77,8 @@ class ReplayTimeline
     std::uint64_t generation = 0;
     int lastNativeCount = 0;
     bool replaying = false;
-public:
+
+  public:
     std::unordered_map<std::uint32_t, int> ownerView;
 
     void Clear() noexcept
@@ -88,8 +100,14 @@ public:
         lastNativeCount = nativeCount;
         return true;
     }
-    bool IsReplaying() const noexcept { return replaying; }
-    const std::vector<ReplayEvent> &Events() const noexcept { return events; }
+    bool IsReplaying() const noexcept
+    {
+        return replaying;
+    }
+    const std::vector<ReplayEvent> &Events() const noexcept
+    {
+        return events;
+    }
     bool RestoreOwners(const std::vector<OwnerReplayRecord> &records, int nativeCount)
     {
         if (nativeCount < 0 || replaying)
@@ -99,8 +117,8 @@ public:
         int previousBoundary = 0;
         for (const auto &record : records)
         {
-            if (record.boundary < previousBoundary || record.boundary > nativeCount ||
-                !ValidOwner(record.oldOwner) || !ValidOwner(record.newOwner))
+            if (record.boundary < previousBoundary || record.boundary > nativeCount || !ValidOwner(record.oldOwner) ||
+                !ValidOwner(record.newOwner))
                 return false;
             ReplayEvent event;
             event.kind = ReplayEvent::OWNER;
@@ -129,14 +147,18 @@ public:
         }
         // The game drops completed player turns from the front, without
         // clearing the remaining replay actions (0x49D330 at turn handoff).
-        const auto firstKept = std::upper_bound(events.begin(), events.end(), count,
-            [](int value, const ReplayEvent &event) { return value < event.boundary; });
+        const auto firstKept =
+            std::upper_bound(events.begin(), events.end(), count,
+                             [](int value, const ReplayEvent &event) { return value < event.boundary; });
         events.erase(events.begin(), firstKept);
         for (auto &event : events)
             event.boundary -= count;
         lastNativeCount = (std::max)(0, lastNativeCount - count);
     }
-    std::uint64_t Generation() const noexcept { return generation; }
+    std::uint64_t Generation() const noexcept
+    {
+        return generation;
+    }
     bool Begin() noexcept
     {
         if (replaying)
@@ -153,15 +175,15 @@ public:
             ownerView.clear();
         }
     }
-    template<class Callback> void AtBoundary(int boundary, bool undo, Callback callback)
+    template <class Callback> void AtBoundary(int boundary, bool undo, Callback callback)
     {
         if (!replaying)
             return;
         const auto expectedGeneration = generation;
         const auto first = std::lower_bound(events.begin(), events.end(), boundary,
-            [](const ReplayEvent &event, int value) { return event.boundary < value; });
+                                            [](const ReplayEvent &event, int value) { return event.boundary < value; });
         const auto last = std::upper_bound(first, events.end(), boundary,
-            [](int value, const ReplayEvent &event) { return value < event.boundary; });
+                                           [](int value, const ReplayEvent &event) { return value < event.boundary; });
         const auto start = std::size_t(first - events.begin());
         const auto count = std::size_t(last - first);
         for (std::size_t step = 0; step < count; ++step)
@@ -175,4 +197,4 @@ public:
         }
     }
 };
-}
+} // namespace erm_functions

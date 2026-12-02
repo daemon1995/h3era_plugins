@@ -6,7 +6,6 @@
 #include "../framework.h"
 #include "HookGroup.h"
 #include <algorithm>
-#include <new>
 
 Patcher *globalPatcher = nullptr;
 PatcherInstance *_PI = nullptr;
@@ -18,7 +17,6 @@ namespace
 using namespace erm_functions;
 constexpr const char *INSTANCE_NAME = "EraPlugin.ERA_RuntimeServices.daemon_n";
 constexpr const char *OWNER_EVENT = "ERA_RuntimeServices.ObjectOwner.v1";
-using FireRemoteEvent = int(__stdcall *)(int, const char *, const void *, int, void *, void *);
 struct OwnerMessage
 {
     int version, x, y, z, owner;
@@ -75,8 +73,7 @@ int ReadOwner(std::uint32_t coords) noexcept
         OwnerVarName(coords, name);
         const int encoded = Era::GetAssocVarIntValue(name);
         const int owner = encoded >= 0 && encoded <= 8 ? encoded - 1 : NO_OWNER;
-        try { owners.emplace(coords, owner); }
-        catch (const std::bad_alloc &) {}
+        owners.emplace(coords, owner);
         return owner;
     }
     return entry->second;
@@ -104,7 +101,7 @@ bool RegisteredEntrance(H3MainSetup &map, int x, int y, int z) noexcept
     if (!ValidCoordinates(map, x, y, z))
         return false;
     auto tile = map.GetMapItem(x, y, z);
-    if (!tile || !tile->IsEntrance())
+    if (!tile->IsEntrance())
         return false;
     if (tile->objectType != eObject::HERO && objectTypes.Find(tile->objectType, tile->objectSubtype))
         return true;
@@ -171,8 +168,7 @@ void __stdcall ReceiveObjectOwner(Era::TEvent *event) noexcept
     {
         // A peer can keep playing while this client watches a replay.
         // Apply to the live map after the temporary replay view is gone.
-        try { deferredOwners.push_back(message); }
-        catch (const std::bad_alloc &) {}
+        deferredOwners.push_back(message);
         return;
     }
     ApplyReceivedOwner(message);
@@ -204,12 +200,8 @@ void __stdcall MapLoaded(Era::TEvent *) noexcept
     owners.clear();
     deferredOwners.clear();
     mapAvailable = true;
-    try
-    {
-        if (loadedNativeCount == NativeActionCount())
-            replay.RestoreOwners(loadedOwnerReplay, loadedNativeCount);
-    }
-    catch (const std::bad_alloc &) {}
+    if (loadedNativeCount == NativeActionCount())
+        replay.RestoreOwners(loadedOwnerReplay, loadedNativeCount);
     loadedOwnerReplay.clear();
     loadedNativeCount = -1;
     erm_functions::rendering::EnsureHdMinimapHooks();
@@ -246,16 +238,12 @@ void __stdcall LoadOwnerReplay(Era::TEvent *) noexcept
     if (header[0] != 1 || header[1] < 0 || header[2] < 0 || header[2] > 1000000 ||
         header[3] != sizeof(OwnerReplayRecord))
         return;
-    try
-    {
-        std::vector<OwnerReplayRecord> records(header[2]);
-        const int bytes = int(records.size() * sizeof(OwnerReplayRecord));
-        if (bytes && Era::ReadSavegameSection(bytes, records.data(), OWNER_REPLAY_SECTION) != bytes)
-            return;
-        loadedOwnerReplay.swap(records);
-        loadedNativeCount = header[1];
-    }
-    catch (const std::bad_alloc &) {}
+    std::vector<OwnerReplayRecord> records(header[2]);
+    const int bytes = int(records.size() * sizeof(OwnerReplayRecord));
+    if (bytes && Era::ReadSavegameSection(bytes, records.data(), OWNER_REPLAY_SECTION) != bytes)
+        return;
+    loadedOwnerReplay.swap(records);
+    loadedNativeCount = header[1];
 }
 
 class ErmArgumentsScope
@@ -383,7 +371,7 @@ int EntranceIdentity(H3MainSetup &map, int x, int y, int z)
     if (!ValidCoordinates(map, x, y, z))
         return 0;
     const auto tile = map.GetMapItem(x, y, z);
-    if (!tile || !tile->IsEntrance())
+    if (!tile->IsEntrance())
         return 0;
     for (const auto &draw : tile->objectDrawing)
     {
@@ -407,28 +395,20 @@ void __cdecl DeleteOwnedObject(HiHook *hook, int x, int y, int z)
     if (!identity || Map() != map || generation != mapGeneration || EntranceIdentity(*map, x, y, z) == identity)
         return;
     const auto coords = Pack(x, y, z);
-    try
+    if (replay.IsReplaying())
     {
-        if (replay.IsReplaying())
-        {
-            // Replay is a temporary view and must never rewrite saved ownership.
-            replay.ownerView[coords] = NO_OWNER;
-            return;
-        }
-        if (replayReady && previousOwner != NO_OWNER)
-        {
-            ReplayEvent event;
-            event.kind = ReplayEvent::OWNER;
-            event.coords = coords;
-            event.oldOwner = previousOwner;
-            event.newOwner = NO_OWNER;
-            replay.Add(event, NativeActionCount());
-        }
+        // Replay is a temporary view and must never rewrite saved ownership.
+        replay.ownerView[coords] = NO_OWNER;
+        return;
     }
-    catch (const std::bad_alloc &)
+    if (replayReady && previousOwner != NO_OWNER)
     {
-        if (replay.IsReplaying())
-            return;
+        ReplayEvent event;
+        event.kind = ReplayEvent::OWNER;
+        event.coords = coords;
+        event.oldOwner = previousOwner;
+        event.newOwner = NO_OWNER;
+        replay.Add(event, NativeActionCount());
     }
     char name[64];
     OwnerVarName(coords, name);
@@ -438,7 +418,7 @@ void __cdecl DeleteOwnedObject(HiHook *hook, int x, int y, int z)
 
 void __stdcall OnReportVersion(Era::TEvent *)
 {
-    Era::ReportPluginVersion("{ERA Runtime Services} v1.0.0-rc1 (" __DATE__ ")");
+    Era::ReportPluginVersion("{ERA Runtime Services} v1.0.1-rc1 (" __DATE__ ")");
 }
 
 void __stdcall OnAfterWog(Era::TEvent *)
@@ -500,15 +480,8 @@ bool ResolveDrawObject(H3MainSetup &map, const H3ObjectDraw &draw, int &x, int &
 
 extern "C" int __stdcall Erm_RegisterObjectType(int type, int subtype, int drawOnMinimap) noexcept
 {
-    try
-    {
-        erm_functions::rendering::EnsureHdMinimapHooks();
-        return hooksReady && objectTypes.Register(type, subtype, drawOnMinimap);
-    }
-    catch (const std::bad_alloc &)
-    {
-        return 0;
-    }
+    erm_functions::rendering::EnsureHdMinimapHooks();
+    return hooksReady && objectTypes.Register(type, subtype, drawOnMinimap);
 }
 
 extern "C" int __stdcall Erm_GetObjectOwner(int x, int y, int z) noexcept
@@ -519,53 +492,43 @@ extern "C" int __stdcall Erm_GetObjectOwner(int x, int y, int z) noexcept
 
 extern "C" int __stdcall Erm_SetObjectOwner(int x, int y, int z, int owner) noexcept
 {
-    try
-    {
-        auto map = Map();
-        if (!hooksReady || !map || !ValidOwner(owner) || !RegisteredEntrance(*map, x, y, z))
-            return 0;
-        const auto coords = Pack(x, y, z);
-        const int previousOwner = ReadOwner(coords);
-        if (owner == previousOwner)
-            return 1;
-        if (replay.IsReplaying())
-            replay.ownerView[coords] = owner;
-        else
-        {
-            auto entry = owners.emplace(coords, previousOwner).first;
-            ReplayEvent event;
-            event.kind = ReplayEvent::OWNER;
-            event.coords = coords;
-            event.oldOwner = previousOwner;
-            event.newOwner = owner;
-            if (replayReady && !replay.Add(event, NativeActionCount()))
-                return 0;
-            char name[64];
-            OwnerVarName(coords, name);
-            Era::SetAssocVarIntValue(name, owner + 1);
-            entry->second = owner;
-        }
-        RedrawOwnership();
+    auto map = Map();
+    if (!hooksReady || !map || !ValidOwner(owner) || !RegisteredEntrance(*map, x, y, z))
+        return 0;
+    const auto coords = Pack(x, y, z);
+    const int previousOwner = ReadOwner(coords);
+    if (owner == previousOwner)
         return 1;
+    if (replay.IsReplaying())
+        replay.ownerView[coords] = owner;
+    else
+    {
+        auto entry = owners.emplace(coords, previousOwner).first;
+        ReplayEvent event;
+        event.kind = ReplayEvent::OWNER;
+        event.coords = coords;
+        event.oldOwner = previousOwner;
+        event.newOwner = owner;
+        if (replayReady && !replay.Add(event, NativeActionCount()))
+            return 0;
+        char name[64];
+        OwnerVarName(coords, name);
+        Era::SetAssocVarIntValue(name, owner + 1);
+        entry->second = owner;
     }
-    catch (const std::bad_alloc &) { return 0; }
+    RedrawOwnership();
+    return 1;
 }
 
 extern "C" int __stdcall Erm_SetObjectOwnerAndSync(int x, int y, int z, int owner) noexcept
 {
-    const bool send = H3Network::Multiplayer() && !replay.IsReplaying();
-    const auto remote =
-        send ? reinterpret_cast<FireRemoteEvent>(GetProcAddress(GetModuleHandleA("era.dll"), "FireRemoteEvent"))
-             : nullptr;
-    if (send && !remote)
-        return 0;
     if (!Erm_SetObjectOwner(x, y, z, owner))
         return 0;
-    if (!send)
+    if (!H3Network::Multiplayer() || replay.IsReplaying())
         return 1;
     const OwnerMessage message{1, x, y, z, owner};
     // The receiver calls the local setter, never this export: no echo packets.
-    return remote(-1, OWNER_EVENT, &message, sizeof(message), nullptr, nullptr) != 0;
+    return Era::FireRemoteEvent(-1, OWNER_EVENT, &message, sizeof(message), nullptr, nullptr) != 0;
 }
 
 extern "C" int __stdcall Erm_RegisterReplayEventArgs(int replayFunction, int undoFunction, const int *args,
@@ -574,19 +537,12 @@ extern "C" int __stdcall Erm_RegisterReplayEventArgs(int replayFunction, int und
     if (!replayReady || !Map() || replayFunction <= 0 || undoFunction < 0 || argCount < 0 || argCount > 16 ||
         (argCount && !args) || replay.IsReplaying())
         return 0;
-    try
-    {
-        ReplayEvent event;
-        event.redoFunction = replayFunction;
-        event.undoFunction = undoFunction;
-        if (argCount)
-            std::copy(args, args + argCount, event.args.begin());
-        return replay.Add(event, NativeActionCount());
-    }
-    catch (const std::bad_alloc &)
-    {
-        return 0;
-    }
+    ReplayEvent event;
+    event.redoFunction = replayFunction;
+    event.undoFunction = undoFunction;
+    if (argCount)
+        std::copy(args, args + argCount, event.args.begin());
+    return replay.Add(event, NativeActionCount());
 }
 
 extern "C" int __stdcall Erm_RegisterReplayEvent(int replayFunction, int undoFunction, int x1, int x2, int x3,
@@ -598,13 +554,9 @@ extern "C" int __stdcall Erm_RegisterReplayEvent(int replayFunction, int undoFun
 
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
 {
-    static bool initialized = false;
-    if (reason == DLL_PROCESS_ATTACH && !initialized)
+    if (reason == DLL_PROCESS_ATTACH)
     {
-        initialized = true;
         globalPatcher = GetPatcher();
-        if (!globalPatcher)
-            return FALSE;
         if (globalPatcher->GetInstance(INSTANCE_NAME))
             return FALSE;
         _PI = globalPatcher->CreateInstance(INSTANCE_NAME);

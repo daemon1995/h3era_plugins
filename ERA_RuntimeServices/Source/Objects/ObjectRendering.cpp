@@ -1,7 +1,8 @@
 #include "../framework.h"
+
 #include "ObjectRendering.h"
-#include "HdMinimapLayout.h"
 #include "../Core/HookGroup.h"
+#include "HdMinimapLayout.h"
 
 namespace erm_functions
 {
@@ -97,9 +98,8 @@ int TerrainPaletteIndex(unsigned terrain, const H3Palette565 &palette, bool bloc
 
     // Temporary default for the GEM replacement of Watrtl.def (terrain 8).
     // Identify its palette before using its green indices; stock water stays blue.
-    if (terrain == 8 && palette.color[8].GetBits() == 0x28E2 &&
-        palette.color[9].GetBits() == 0x2141 && palette.color[22].GetBits() == 0x1A41 &&
-        palette.color[17].GetBits() == 0x21E4)
+    if (terrain == 8 && palette.color[8].GetBits() == 0x28E2 && palette.color[9].GetBits() == 0x2141 &&
+        palette.color[22].GetBits() == 0x1A41 && palette.color[17].GetBits() == 0x21E4)
         return blocked ? 17 : 22;
     return NATIVE_INDEX;
 }
@@ -113,14 +113,14 @@ void OverrideTerrainColor(const H3MapItem *tile, const H3Palette565 *palette, bo
 
 // The engine has loaded the terrain RGB565 into SI. Keep the original branch and
 // let the following hero/object code take priority over the terrain color.
-template<bool Blocked> int __stdcall NativeTerrainColor(LoHook *, HookContext *c)
+template <bool Blocked> int __stdcall NativeTerrainColor(LoHook *, HookContext *c)
 {
     OverrideTerrainColor(c->Ebx<H3MapItem *>(), c->Edx<H3Palette565 *>(), Blocked, c->SI());
     return EXEC_DEFAULT;
 }
 
 // Both HD paths load DX from the resolved tileset immediately before storing it.
-template<unsigned TileLocal, bool Blocked> int __stdcall HdTerrainColor(LoHook *, HookContext *c)
+template <unsigned TileLocal, bool Blocked> int __stdcall HdTerrainColor(LoHook *, HookContext *c)
 {
     OverrideTerrainColor(c->Local<H3MapItem *>(TileLocal / 4), c->Ecx<H3Palette565 *>(), Blocked, c->DX());
     return EXEC_DEFAULT;
@@ -129,12 +129,14 @@ template<unsigned TileLocal, bool Blocked> int __stdcall HdTerrainColor(LoHook *
 void InstallNativeTerrainHooks()
 {
     constexpr std::uintptr_t normal = 0x412EDF, blocked = 0x412F78;
-    static const int normalCode[] = {0x8B,0x51,0x20,0x8B,0x4D,0xE4,0x3B,0xC8,
-                                     0x66,0x8B,0x72,0x2C,0x75,0x24,0x8B,0x4D,0xCC};
-    static const int blockedCode[] = {0x8B,0x51,0x20,0x66,0x8B,0x72,0x2E,0xE9,0x62,0x01,0x00,0x00};
+    static const int normalCode[] = {0x8B, 0x51, 0x20, 0x8B, 0x4D, 0xE4, 0x3B, 0xC8, 0x66,
+                                     0x8B, 0x72, 0x2C, 0x75, 0x24, 0x8B, 0x4D, 0xCC};
+    static const int blockedCode[] = {0x8B, 0x51, 0x20, 0x66, 0x8B, 0x72, 0x2E, 0xE9, 0x62, 0x01, 0x00, 0x00};
     if (globalPatcher->GetFirstPatchAt(normal) || globalPatcher->GetFirstPatchAt(blocked) ||
-        !hd_minimap::Match(reinterpret_cast<const BYTE *>(normal - 12), sizeof(normalCode) / sizeof(int), 0, normalCode) ||
-        !hd_minimap::Match(reinterpret_cast<const BYTE *>(blocked - 7), sizeof(blockedCode) / sizeof(int), 0, blockedCode))
+        !hd_minimap::Match(reinterpret_cast<const BYTE *>(normal - 12), sizeof(normalCode) / sizeof(int), 0,
+                           normalCode) ||
+        !hd_minimap::Match(reinterpret_cast<const BYTE *>(blocked - 7), sizeof(blockedCode) / sizeof(int), 0,
+                           blockedCode))
     {
         Log("Terrain minimap", "Unsupported or occupied native color sites.");
         return;
@@ -161,7 +163,7 @@ void InstallHdTerrainHooks(std::uintptr_t base, std::size_t size, const hd_minim
                       _PI->WriteLoHook(base + terrain.blocked32, HdTerrainColor<0x88, true>)};
     CheckHooks(hooks, "HD terrain minimap");
 }
-}
+} // namespace
 
 hd_minimap::Layout hdLayout;
 std::uintptr_t hdCodeBase = 0;
@@ -198,18 +200,7 @@ void EnsureHdMinimapHooks()
     checkedHdModule = module;
     const auto base = reinterpret_cast<const BYTE *>(module);
     const auto dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(base);
-    if (dos->e_magic != IMAGE_DOS_SIGNATURE || dos->e_lfanew <= 0 || dos->e_lfanew > 0x10000)
-    {
-        Log("HD minimap", "Invalid DOS header; HD owner markers disabled.");
-        return;
-    }
     const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS32 *>(base + dos->e_lfanew);
-    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386 ||
-        nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR32_MAGIC)
-    {
-        Log("HD minimap", "Unsupported PE image; HD owner markers disabled.");
-        return;
-    }
     const auto section = IMAGE_FIRST_SECTION(nt);
     hd_minimap::Layout candidate;
     std::uintptr_t candidateBase = 0;
@@ -220,11 +211,6 @@ void EnsureHdMinimapHooks()
             continue;
         const auto rva = section[i].VirtualAddress;
         const auto size = section[i].Misc.VirtualSize;
-        if (rva >= nt->OptionalHeader.SizeOfImage || size > nt->OptionalHeader.SizeOfImage - rva)
-        {
-            Log("HD minimap", "Invalid executable section; HD owner markers disabled.");
-            return;
-        }
         const auto found = hd_minimap::FindLayout(base + rva, size);
         if (found)
         {
@@ -256,8 +242,10 @@ void EnsureHdMinimapHooks()
     auto hook32 = _PI->CreateLoHook(site32, HdMinimap32);
     if (!hook16 || !hook32)
     {
-        if (hook16) hook16->Destroy();
-        if (hook32) hook32->Destroy();
+        if (hook16)
+            hook16->Destroy();
+        if (hook32)
+            hook32->Destroy();
         Log("HD minimap", "Cannot create hooks; HD owner markers disabled.");
         return;
     }
@@ -267,8 +255,10 @@ void EnsureHdMinimapHooks()
     hook32->Apply();
     if (!hook16->IsApplied() || !hook32->IsApplied())
     {
-        if (hook16->IsApplied()) hook16->Undo();
-        if (hook32->IsApplied()) hook32->Undo();
+        if (hook16->IsApplied())
+            hook16->Undo();
+        if (hook32->IsApplied())
+            hook32->Undo();
         hook16->Destroy();
         hook32->Destroy();
         hdLayout = hd_minimap::Layout{};
@@ -276,7 +266,6 @@ void EnsureHdMinimapHooks()
         Log("HD minimap", "Cannot apply hooks; HD owner markers disabled.");
         return;
     }
-    Log("HD minimap", "16/32-bit owner marker hooks ready.");
 }
 
 bool InstallHooks()
@@ -288,25 +277,26 @@ bool InstallHooks()
         InstallNativeTerrainHooks();
     }
     static bool ready = false;
-    if (ready) return true;
+    if (ready)
+        return true;
     Patch *hooks[] = {_PI->WriteLoHook(0x410DCA, DrawRegisteredObject),
                       _PI->WriteLoHook(0x410F7C, DrawRegisteredObjectOwner),
                       _PI->WriteLoHook(0x412F33, MinimapRegisteredObject)};
     ready = CheckHooks(hooks, "Object rendering");
-    if (!ready) return false;
+    if (!ready)
+        return false;
     EnsureHdMinimapHooks();
     return true;
 }
-}
+} // namespace rendering
 
 extern "C" int __stdcall Erm_SetTerrainMinimapPaletteIndices(int terrain, int normalIndex, int blockedIndex) noexcept
 {
     using namespace rendering;
-    if (static_cast<unsigned>(terrain) >= TERRAIN_COUNT ||
-        normalIndex < NATIVE_INDEX || normalIndex > MAX_PALETTE_INDEX ||
-        blockedIndex < NATIVE_INDEX || blockedIndex > MAX_PALETTE_INDEX)
+    if (static_cast<unsigned>(terrain) >= TERRAIN_COUNT || normalIndex < NATIVE_INDEX ||
+        normalIndex > MAX_PALETTE_INDEX || blockedIndex < NATIVE_INDEX || blockedIndex > MAX_PALETTE_INDEX)
         return 0;
     terrainPaletteIndices[terrain] = {normalIndex, blockedIndex, true};
     return 1;
 }
-}
+} // namespace erm_functions

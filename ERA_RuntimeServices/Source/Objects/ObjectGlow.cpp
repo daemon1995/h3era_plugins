@@ -1,13 +1,14 @@
 #include "../framework.h"
+
 #include "ObjectGlow.h"
-#include "ObjectRendering.h"
+#include "../Core/HookGroup.h"
 #include "ObjectGeometry.h"
 #include "ObjectGlowParticles.h"
-#include "../Core/HookGroup.h"
-#include <intrin.h>
-#include <cstring>
+#include "ObjectRendering.h"
+
 #include <cstdlib>
-#include <new>
+#include <cstring>
+#include <intrin.h>
 
 namespace erm_functions
 {
@@ -87,32 +88,27 @@ int ResourceForObject(const H3MapItem &tile, int type, int subtype, int player, 
     switch (type)
     {
     case eObject::KEYMASTER:
-        return subtype >= 0 && subtype < 8 && !game->keymasterVisited[subtype].Status(player)
-                   ? eResource::GOLD : -1;
+        return subtype >= 0 && subtype < 8 && !game->keymasterVisited[subtype].Status(player) ? eResource::GOLD : -1;
     case eObject::OBELISK:
-        return object.obelisk.id < 48 && !(game->obeliskVisited[object.obelisk.id] & (1 << player))
-                   ? eResource::GOLD : -1;
+        return object.obelisk.id < 48 && !(game->obeliskVisited[object.obelisk.id] & (1 << player)) ? eResource::GOLD
+                                                                                                    : -1;
     case eObject::WINDMILL:
-        return !(object.setup & (32u << player)) && object.windmill.GetAmount() > 0
-                   ? object.windmill.GetType() : -1;
+        return !(object.setup & (32u << player)) && object.windmill.GetAmount() > 0 ? object.windmill.GetType() : -1;
     case eObject::WATER_WHEEL:
-        return !object.watermill.GetVisiters().Status(player) && object.watermill.GetGold() > 0
-                   ? eResource::GOLD : -1;
+        return !object.watermill.GetVisiters().Status(player) && object.watermill.GetGold() > 0 ? eResource::GOLD : -1;
     case eObject::MYSTICAL_GARDEN:
         return object.mysticGarden.hasRes ? object.mysticGarden.GetType() : -1;
     case eObject::LEAN_TO:
         return object.leanTo.GetAmount() > 0 ? object.leanTo.GetType() : -1;
     case WAREHOUSE:
         // Same reward layout as ES_879_AdjustStoredRes; bits 5..12 are visitors.
-        return !(object.setup & (32u << player)) && ((object.setup >> 13) & 1023u)
-                   ? int(object.setup & 31u) : -1;
+        return !(object.setup & (32u << player)) && ((object.setup >> 13) & 1023u) ? int(object.setup & 31u) : -1;
     case eObject::CREATURE_BANK:
     case eObject::CRYPT:
     case eObject::DERELICT_SHIP:
     case eObject::DRAGON_UTOPIA:
     case eObject::SHIPWRECK:
-        return !object.creatureBank.taken && !object.creatureBank.GetVisiters().Status(player)
-                   ? eResource::GOLD : -1;
+        return !object.creatureBank.taken && !object.creatureBank.GetVisiters().Status(player) ? eResource::GOLD : -1;
     case eObject::FOUNTAIN_OF_FORTUNE:
         return !object.fountainFortune.GetVisiters().Status(player) ? eResource::GOLD : -1;
     case eObject::PYRAMID:
@@ -126,8 +122,7 @@ int ResourceForObject(const H3MapItem &tile, int type, int subtype, int player, 
             return -1;
         return object.wagon.hasArtifact ? eResource::GOLD : object.wagon.GetResourceType();
     case eObject::WARRIORS_TOMB:
-        return object.warriorsTomb.hasArt && !object.warriorsTomb.GetVisiters().Status(player)
-                   ? eResource::GOLD : -1;
+        return object.warriorsTomb.hasArt && !object.warriorsTomb.GetVisiters().Status(player) ? eResource::GOLD : -1;
     case eObject::WITCH_HUT:
         return !object.witchHut.GetVisiters().Status(player) ? eResource::GOLD : -1;
     default:
@@ -187,7 +182,8 @@ struct DecodeSurfaces
 DecodeSurfaces *decodeSurfaces = nullptr;
 DecodeSurfaces &Surfaces()
 {
-    if (!decodeSurfaces) decodeSurfaces = new DecodeSurfaces;
+    if (!decodeSurfaces)
+        decodeSurfaces = new DecodeSurfaces;
     return *decodeSurfaces;
 }
 
@@ -201,10 +197,14 @@ void BuildObjectColours(FrameMask &mask, unsigned red, unsigned green, unsigned 
     const auto shade = [](unsigned colour, unsigned stage) {
         switch (stage)
         {
-        case 0: return colour * 3 / 5;
-        case 1: return colour;
-        case 2: return (colour + 255) / 2;
-        default: return (colour + 3 * 255) / 4;
+        case 0:
+            return colour * 3 / 5;
+        case 1:
+            return colour;
+        case 2:
+            return (colour + 255) / 2;
+        default:
+            return (colour + 3 * 255) / 4;
         }
     };
     for (unsigned stage = 0; stage < 4; ++stage)
@@ -229,8 +229,7 @@ void BuildBounds(FrameMask &mask)
 
 const FrameMask *GetFrameMask(H3DefFrame &frame, H3Palette565 *palette)
 {
-    if (!palette || !frame.rawData || frame.width <= 0 || frame.height <= 0 ||
-        frame.width > 512 || frame.height > 512)
+    if (!palette || !frame.rawData || frame.width <= 0 || frame.height <= 0 || frame.width > 512 || frame.height > 512)
         return nullptr;
     const int bitMode = H3BitMode::Get();
     const auto found = frameMasks.find(&frame);
@@ -238,28 +237,31 @@ const FrameMask *GetFrameMask(H3DefFrame &frame, H3Palette565 *palette)
         found->second.sourceSize == frame.rawDataSize && found->second.width == frame.width &&
         found->second.height == frame.height && found->second.bitMode == bitMode)
     {
-        if (profile.enabled) ++profile.hits;
+        if (profile.enabled)
+            ++profile.hits;
         return &found->second;
     }
     const auto decodeStart = profile.enabled ? Clock() : 0;
-    if (profile.enabled) ++profile.misses;
+    if (profile.enabled)
+        ++profile.misses;
     auto &surfaces = Surfaces();
-    if (!surfaces.black || !surfaces.white || surfaces.bitMode != bitMode ||
-        surfaces.black->width < frame.width || surfaces.black->height < frame.height)
+    if (!surfaces.black || !surfaces.white || surfaces.bitMode != bitMode || surfaces.black->width < frame.width ||
+        surfaces.black->height < frame.height)
     {
         const bool sameMode = surfaces.black && surfaces.bitMode == bitMode;
         const int width = sameMode ? (std::max)(frame.width, surfaces.black->width) : frame.width;
         const int height = sameMode ? (std::max)(frame.height, surfaces.black->height) : frame.height;
         H3Pcx16Loader black(H3LoadedPcx16::Create(width, height)), white(H3LoadedPcx16::Create(width, height));
-        if (!black || !white || !black->buffer || !white->buffer) return nullptr;
+        if (!black || !white || !black->buffer || !white->buffer)
+            return nullptr;
         H3Pcx16Loader oldBlack(surfaces.black.Release()), oldWhite(surfaces.white.Release());
         surfaces.black.Set(black.Release());
         surfaces.white.Set(white.Release());
         surfaces.bitMode = bitMode;
     }
     if (profile.enabled)
-        profile.peakScratchBytes = (std::max)(profile.peakScratchBytes,
-            std::uint64_t(surfaces.black->buffSize) + surfaces.white->buffSize);
+        profile.peakScratchBytes =
+            (std::max)(profile.peakScratchBytes, std::uint64_t(surfaces.black->buffSize) + surfaces.white->buffSize);
     auto &black = surfaces.black;
     auto &white = surfaces.white;
     std::memset(black->buffer, 0, black->buffSize);
@@ -281,15 +283,15 @@ const FrameMask *GetFrameMask(H3DefFrame &frame, H3Palette565 *palette)
     for (int y = 0; y < mask.height; ++y)
         for (int x = 0; x < mask.width; ++x)
         {
-            const bool opaque = bitMode == 4
-                ? (black->GetPixel888(x, y)->Value() & 0xFFFFFF) ==
-                      (white->GetPixel888(x, y)->Value() & 0xFFFFFF)
-                : black->GetPixel565(x, y)->GetBits() == white->GetPixel565(x, y)->GetBits();
+            const bool opaque =
+                bitMode == 4
+                    ? (black->GetPixel888(x, y)->Value() & 0xFFFFFF) == (white->GetPixel888(x, y)->Value() & 0xFFFFFF)
+                    : black->GetPixel565(x, y)->GetBits() == white->GetPixel565(x, y)->GetBits();
             if (opaque)
             {
                 mask.opaque[y * mask.rowWords + x / 32] |= 1u << (x & 31);
-                const auto pixel = bitMode == 4 ? H3RGB888(*black->GetPixel888(x, y))
-                                               : H3RGB888(*black->GetPixel565(x, y));
+                const auto pixel =
+                    bitMode == 4 ? H3RGB888(*black->GetPixel888(x, y)) : H3RGB888(*black->GetPixel565(x, y));
                 red += pixel.r;
                 green += pixel.g;
                 blue += pixel.b;
@@ -302,7 +304,8 @@ const FrameMask *GetFrameMask(H3DefFrame &frame, H3Palette565 *palette)
     {
         frameMasks.clear();
         maskBytes = 0;
-        if (profile.enabled) ++profile.flushes;
+        if (profile.enabled)
+            ++profile.flushes;
     }
     auto &cached = frameMasks[&frame];
     maskBytes -= cached.opaque.size() * sizeof(std::uint32_t);
@@ -360,10 +363,12 @@ const H3ObjectAttributes *PieceAttributes(H3MainSetup &map, const H3ObjectDraw &
     const int column = draw.tileID & 15, row = draw.tileID >> 4;
     return !attributes.flat && column < attributes.width && row < attributes.height &&
                    geometry::NativeMaskCell(attributes.colors.m_bitsPacked, column, row)
-               ? &attributes : nullptr;
+               ? &attributes
+               : nullptr;
 }
 
-int PieceResource(H3MainSetup &map, const H3ObjectDraw &draw, const H3ObjectAttributes &attributes, int player, unsigned *phase = nullptr)
+int PieceResource(H3MainSetup &map, const H3ObjectDraw &draw, const H3ObjectAttributes &attributes, int player,
+                  unsigned *phase = nullptr)
 {
     if (!TypeEnabled(attributes.type, attributes.subtype))
         return -1;
@@ -382,15 +387,16 @@ int PieceResource(H3MainSetup &map, const H3ObjectDraw &draw, const H3ObjectAttr
 
 void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int screenX, int screenY)
 {
-    if (!enabled) return;
+    if (!enabled)
+        return;
     auto map = runtime::GetMap();
     if (!map)
         return;
     // Same watcher bit tested by native fog at 0x4122B5. The active player can
     // belong to the opponent while their turn is being shown.
     const int player = ViewingPlayer(ByteAt(0x69CD08));
-    if (player < 0 || player >= 8 || IntAt(0x698A44) || mapX < 0 || mapY < 0 ||
-        mapX >= map->mapSize || mapY >= map->mapSize || mapZ < 0 || mapZ > (map->hasUnderground ? 1 : 0) ||
+    if (player < 0 || player >= 8 || IntAt(0x698A44) || mapX < 0 || mapY < 0 || mapX >= map->mapSize ||
+        mapY >= map->mapSize || mapZ < 0 || mapZ > (map->hasUnderground ? 1 : 0) ||
         !H3TileVision::CanViewTile(mapX, mapY, mapZ, player))
         return;
     const auto tile = map->GetMapItem(mapX, mapY, mapZ);
@@ -418,7 +424,8 @@ void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int s
     for (const auto &draw : tile->objectDrawing)
     {
         const auto attributes = PieceAttributes(*map, draw);
-        if (!attributes || draw.layer > 6) continue;
+        if (!attributes || draw.layer > 6)
+            continue;
         unsigned phase = 0;
         const int resource = PieceResource(*map, draw, *attributes, player, &phase);
         hasGlow = hasGlow || resource >= 0;
@@ -426,7 +433,8 @@ void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int s
     }
     if (!hasGlow)
         return;
-    if (profile.enabled) ++profile.tiles;
+    if (profile.enabled)
+        ++profile.tiles;
     std::sort(pieces, pieces + pieceCount, [](const Piece &left, const Piece &right) {
         return left.draw->layer != right.draw->layer ? left.draw->layer < right.draw->layer : left.order < right.order;
     });
@@ -445,7 +453,8 @@ void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int s
     {
         const auto &piece = pieces[i];
         // Objects below the first effect cannot occlude it.
-        if (piece.resource < 0 && !started) continue;
+        if (piece.resource < 0 && !started)
+            continue;
         started = true;
         const auto &draw = *piece.draw;
         const auto attributes = piece.attributes;
@@ -453,8 +462,8 @@ void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int s
         if (details.num >= map->defs.Count())
             continue;
         const auto def = map->defs[details.num];
-        if (!def || !def->groups || def->groupsCount <= 0 || !def->groups[0] ||
-            !def->groups[0]->frames || def->groups[0]->count <= 0)
+        if (!def || !def->groups || def->groupsCount <= 0 || !def->groups[0] || !def->groups[0]->frames ||
+            def->groups[0]->count <= 0)
             continue;
         const auto group = def->groups[0];
         const unsigned frameIndex = (unsigned(adv.refreshCounter) + details.frameRandomness) % group->count;
@@ -483,8 +492,7 @@ void DrawObjectGlow(H3AdventureManager &adv, int mapX, int mapY, int mapZ, int s
 void __stdcall DrawFog(HiHook *hook, H3AdventureManager *adv, int x, int y, int z, int screenX, int screenY)
 {
     const auto start = profile.enabled ? Clock() : 0;
-    try { DrawObjectGlow(*adv, x, y, z, screenX, screenY); }
-    catch (const std::bad_alloc &) { /* Keep the native fog pass on allocation failure. */ }
+    DrawObjectGlow(*adv, x, y, z, screenX, screenY);
     const auto nativeStart = profile.enabled ? Clock() : 0;
     THISCALL_6(void, hook->GetDefaultFunc(), adv, x, y, z, screenX, screenY);
     if (profile.enabled)
@@ -494,12 +502,14 @@ void __stdcall DrawFog(HiHook *hook, H3AdventureManager *adv, int x, int y, int 
         profile.fogTicks += Clock() - nativeStart;
     }
 }
-}
+} // namespace
 
 static bool InstallHooks()
 {
-    if (hooksReady) return true;
-    if (!_PI) return false;
+    if (hooksReady)
+        return true;
+    if (!_PI)
+        return false;
     // Native thiscall, five stack arguments, both exits ret 14h. The function
     // splice also covers HD's map pass and chains with GEM's call-site hook.
     Patch *hooks[] = {_PI->WriteHiHook(0x412180, SPLICE_, EXTENDED_, THISCALL_, DrawFog)};
@@ -516,13 +526,12 @@ void ResetMap()
         H3Pcx16Loader black(decodeSurfaces->black.Release()), white(decodeSurfaces->white.Release());
     }
 }
-}
-}
+} // namespace glow
+} // namespace erm_functions
 
 extern "C" int __stdcall Erm_SetObjectGlow(int type, int subtype, int enabled) noexcept
 {
-    try { return erm_functions::glow::overrides.Register(type, subtype, enabled); }
-    catch (const std::bad_alloc &) { return 0; }
+    return erm_functions::glow::overrides.Register(type, subtype, enabled);
 }
 extern "C" int __stdcall Erm_SetObjectGlowEnabled(int enabled) noexcept
 {
@@ -541,7 +550,8 @@ extern "C" int __stdcall Erm_GetObjectGlowEnabled() noexcept
 extern "C" int __stdcall Erm_SetObjectGlowProfiling(int enabled) noexcept
 {
     using namespace erm_functions::glow;
-    if (!hooksReady || (enabled != 0 && enabled != 1)) return 0;
+    if (!hooksReady || (enabled != 0 && enabled != 1))
+        return 0;
     if (enabled)
     {
         profile = {};
@@ -561,9 +571,15 @@ extern "C" int __stdcall Erm_GetObjectGlowProfile(erm_functions::ObjectGlowProfi
     LARGE_INTEGER frequency;
     QueryPerformanceFrequency(&frequency);
     output->counterFrequency = frequency.QuadPart;
-    output->calls = sample.calls; output->tiles = sample.tiles;
-    output->hits = sample.hits; output->misses = sample.misses; output->flushes = sample.flushes;
-    output->glowTicks = sample.glowTicks; output->fogTicks = sample.fogTicks; output->decodeTicks = sample.decodeTicks;
-    output->peakMaskBytes = sample.peakBytes; output->peakScratchBytes = sample.peakScratchBytes;
+    output->calls = sample.calls;
+    output->tiles = sample.tiles;
+    output->hits = sample.hits;
+    output->misses = sample.misses;
+    output->flushes = sample.flushes;
+    output->glowTicks = sample.glowTicks;
+    output->fogTicks = sample.fogTicks;
+    output->decodeTicks = sample.decodeTicks;
+    output->peakMaskBytes = sample.peakBytes;
+    output->peakScratchBytes = sample.peakScratchBytes;
     return 1;
 }

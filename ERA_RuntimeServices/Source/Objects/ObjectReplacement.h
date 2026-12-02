@@ -9,5 +9,5 @@ namespace replacement
 void InstallHooks(PatcherInstance *patcher);
 // Invalidate map-bound shape caches and replacement work on map transitions.
 void ResetMap();
-}
-}
+} // namespace replacement
+} // namespace erm_functions
