@@ -171,6 +171,9 @@ ERA_API void (__stdcall *RegisterHandler) (TEventHandler Handler, const char* Ev
 
 /** Triggers named event, passing custom event data of specified length to its handlers */
 ERA_API void (__stdcall *FireEvent) (const char* EventName, void* EventData, int DataSize);
+
+/** Sends a named event with custom data to a remote player (-1 for all players) */
+ERA_API int32_bool (__stdcall *FireRemoteEvent) (int PlayerId, const char* EventName, const void* EventData, int DataSize, void* Callback, void* CallbackData);
 // ===================== END EVENTS ===================== //
 
 

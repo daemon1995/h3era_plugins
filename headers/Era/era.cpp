@@ -34,6 +34,7 @@ ERA_IMPORT(FatalError);
 ERA_IMPORT(FindNextObject);
 ERA_IMPORT(FireErmEvent);
 ERA_IMPORT(FireEvent);
+ERA_IMPORT(FireRemoteEvent);
 ERA_IMPORT(FormatQuantity);
 ERA_IMPORT(FreeAppliedPatch);
 ERA_IMPORT(GenerateDebugInfo);
