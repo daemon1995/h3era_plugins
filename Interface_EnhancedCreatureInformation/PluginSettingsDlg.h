@@ -11,8 +11,8 @@ class PluginSettingsDlg : public H3Dlg
     bool IsCheckboxChecked(int id, bool fallback);
 
   protected:
-    BOOL OnLeftClick(INT itemId, H3Msg &msg) override;
-    VOID OnOK() override;
+   virtual BOOL DialogProc(H3Msg& msg) override;
+   virtual VOID OnOK() override;
 
   public:
     PluginSettingsDlg();

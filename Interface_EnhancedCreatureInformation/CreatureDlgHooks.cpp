@@ -17,10 +17,6 @@ using namespace creatureInfo;
 namespace
 {
 constexpr int MAX_BUILD_CONTEXT_DEPTH = 8;
-constexpr int EXPERIENCE_RMB_HOOK_SKIP = 21;
-constexpr int COMMANDER_RMB_HOOK_SKIP = 0x20;
-constexpr int EXPERIENCE_SHOW_PATTERN_OFFSET = 6;
-constexpr int COMMANDER_SHOW_PATTERN_OFFSET = 15;
 namespace native
 {
 constexpr DWORD STACK_OWNER_HERO = 0x4423B0;
@@ -77,15 +73,17 @@ struct CreatureDialogBuildContext
 CreatureDialogBuildContext g_buildContexts[MAX_BUILD_CONTEXT_DEPTH];
 int g_buildContextDepth = 0;
 std::map<H3CreatureInfoDlg *, std::unique_ptr<CreatureDlgHandler>> g_dialogHandlers;
-BOOL main_isRMC = false;
-
-class RightClickDialogScope
+// Optional synchronous API; CrExpo owns preparation and dialog lifetime.
+void ShowCreatureExperience(bool rightClick)
 {
-    const BOOL previous = main_isRMC;
-  public:
-    explicit RightClickDialogScope(bool rightClick) { main_isRMC = rightClick; }
-    ~RightClickDialogScope() { main_isRMC = previous; }
-};
+    using ShowProc = int(__cdecl *)(int);
+    HMODULE module = GetModuleHandleA("wog native dialogs.era");
+    auto show = module ? reinterpret_cast<ShowProc>(GetProcAddress(module, "ShowCreatureExperienceDialogV1")) : nullptr;
+    if (show)
+        show(rightClick ? 1 : 0);
+    else
+        CDECL_0(signed int, native::SHOW_EXPERIENCE_DIALOG);
+}
 
 CreatureDialogBuildContext *CurrentBuildContext()
 {
@@ -147,7 +145,6 @@ void __stdcall OnCreatureDialogsGameLeave(Era::TEvent *event)
     g_dialogHandlers.clear();
     std::fill(std::begin(g_buildContexts), std::end(g_buildContexts), CreatureDialogBuildContext());
     g_buildContextDepth = 0;
-    main_isRMC = false;
 }
 
 int CurrentPlayerColor()
@@ -539,18 +536,15 @@ int __stdcall H3CreatureInfoDlg_Proc(HiHook *hook, H3CreatureInfoDlg *dlg, H3Msg
         case WOG_CREATURE_EXP_BUTTON_ID:
             if (!dlg->GetH3DlgItem(WOG_CREATURE_EXP_BUTTON_ID))
                 return result;
-            {
-                RightClickDialogScope scope(msg->subtype == eMsgSubtype::RBUTTON_DOWN);
-                CDECL_0(signed int, native::SHOW_EXPERIENCE_DIALOG);
-            }
+            ShowCreatureExperience(msg->subtype == eMsgSubtype::RBUTTON_DOWN);
             if (auto *handler = GetDialogHandler(dlg))
                 handler->RefreshCreatureArtifact();
             break;
         case DLG_SPELLS_BTTN_ID:
             if (auto *item = dlg->GetH3DlgItem(DLG_SPELLS_BTTN_ID))
             {
-                RightClickDialogScope scope(msg->subtype == eMsgSubtype::RBUTTON_DOWN);
-                ShowStackActiveSpells(*reinterpret_cast<H3CombatCreature **>(native::CURRENT_CREATURE_STACK), main_isRMC, item);
+                ShowStackActiveSpells(*reinterpret_cast<H3CombatCreature **>(native::CURRENT_CREATURE_STACK),
+                                     msg->subtype == eMsgSubtype::RBUTTON_DOWN, item);
             }
             break;
         default:
@@ -643,32 +637,6 @@ H3CreatureInfoDlg *__stdcall H3CreatureInfoDlg_BuyCtor(HiHook *hook, H3CreatureI
     return result;
 }
 
-_LHF_(Wnd_BeforeExpoDlgShow)
-{
-    if (main_isRMC)
-    {
-        H3Dlg *wndDlg = reinterpret_cast<H3Dlg *>(c->esi);
-        wndDlg->RMB_Show();
-        c->return_address = h->GetAddress() + EXPERIENCE_RMB_HOOK_SKIP;
-        main_isRMC = false;
-        return NO_EXEC_DEFAULT;
-    }
-    return EXEC_DEFAULT;
-}
-
-_LHF_(Before_WndNPC_DLG)
-{
-    if (main_isRMC)
-    {
-        H3Dlg *wndDlg = reinterpret_cast<H3Dlg *>(c->esi);
-        wndDlg->RMB_Show();
-        c->return_address = h->GetAddress() + COMMANDER_RMB_HOOK_SKIP;
-        main_isRMC = false;
-        return NO_EXEC_DEFAULT;
-    }
-    return EXEC_DEFAULT;
-}
-
 } // namespace
 
 void Dlg_CreatureSpellInfo_HooksInit(PatcherInstance *pi)
@@ -700,14 +668,4 @@ void Dlg_CreatureInfo_HooksInit(PatcherInstance *pi)
     pi->WriteHiHook(native::BUTTON_CTOR, SPLICE_, EXTENDED_, THISCALL_, CreatureDlg_DefButtonCtor);
     pi->WriteHiHook(native::CUSTOM_BUTTON_CTOR, SPLICE_, EXTENDED_, THISCALL_, CreatureDlg_CustomButtonCtor);
 
-    H3DLL wndPlugin("wog native dialogs.era");
-    if (wndPlugin.dataSize)
-    {
-        int pluginHookAddress = wndPlugin.NeedleSearch<6>({0x0F, 0x8C, 0xC8, 0xFE, 0xFF, 0xFF}, EXPERIENCE_SHOW_PATTERN_OFFSET);
-        if (pluginHookAddress)
-            pi->WriteLoHook(pluginHookAddress, Wnd_BeforeExpoDlgShow);
-        pluginHookAddress = wndPlugin.NeedleSearch<3>({0x3D, 0x68, 0x02}, COMMANDER_SHOW_PATTERN_OFFSET);
-        if (pluginHookAddress)
-            pi->WriteLoHook(pluginHookAddress, Before_WndNPC_DLG);
-    }
 }
