@@ -284,7 +284,7 @@ class SystemOptionsDlg : public H3Dlg
             LPCSTR descriptionPtr = info.descriptionKey.empty() ? h3_NullString : EraJS::read(info.descriptionKey);
 
             auto button = callbackButtons[i]->captionButton;
-            button->SetText(namePtr);
+            callbackButtons[i]->SetCaption(namePtr);
             button->SetRightClickHint(descriptionPtr);
             callbackButtons[i]->SetOnChange(nullptr);
             if (const int ermFunctionId = info.ermFunctionId)

@@ -682,21 +682,17 @@ void SystemOptionsDlg::CreateImportedSettingsPanel(SettingsPage *page, const int
                 const auto oldCodePage = Era::GetCodePage();
                 const BOOL languageChanged = callLocaleSelectionDlg(it->GetAbsoluteX() + it->GetWidth(), -1, 0);
                 LPCSTR newLangDisplayedName = getDisplayedName();
-                if (languageChanged || libc::strcmpi(it->GetText(), newLangDisplayedName) != 0 ||
+                const auto newCaption = CaptionButtonSetting::FormatCaption(newLangDisplayedName);
+                if (languageChanged || libc::strcmpi(it->GetText(), newCaption.c_str()) != 0 ||
                     oldCodePage != Era::GetCodePage())
                 {
-                    it->SetText(newLangDisplayedName);
+                    dynamic_cast<CaptionButtonSetting *>(setting)->SetCaption(newLangDisplayedName);
                     // LocaleManager already saved the selection to heroes3.ini.
                     RefreshLanguage();
                 }
             });
         }
     }
-
-    RegisteredButtonInfo wogOptionsInfo = {ERA_OPT(system, wogOptions, name), ERA_OPT(system, wogOptions, hint), 0,
-                                           CallWogOptionsDlg};
-
-    ExternalButtonsManager::GetPluginsInfo().RegisterButton("system_wog_option", wogOptionsInfo);
 
     ExternalButtonsManager *buttonsInfos[] = {&ExternalButtonsManager::GetPluginsInfo(),
                                               &ExternalButtonsManager::GetErmInfo()};

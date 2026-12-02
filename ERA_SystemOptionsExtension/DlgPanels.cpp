@@ -114,7 +114,8 @@ CaptionButtonSetting *CaptionButtonSetting::Create(const SettingsInfo &info, H3V
 
     x = x + ((WIDTH - def->widthDEF) >> 1);
 
-    auto bttn = H3DlgCaptionButton::Create(x, y - 1, info.firstItemId, def->GetName(), EraJS::read(info.displayedName),
+    const auto caption = CaptionButtonSetting::FormatCaption(EraJS::read(info.displayedName));
+    auto bttn = H3DlgCaptionButton::Create(x, y - 1, info.firstItemId, def->GetName(), caption.c_str(),
                                            NH3Dlg::Text::MEDIUM, 0, 0, false, 0, eTextColor::REGULAR);
     bttn->SetClickFrame(1);
 
@@ -124,8 +125,10 @@ CaptionButtonSetting *CaptionButtonSetting::Create(const SettingsInfo &info, H3V
     itemsVec += CreateThickFrameOverItem(bttn);
     itemsVec += bttn;
     setting->captionButton = bttn;
-    if (!info.uuid || std::strcmp(info.uuid, "system_select_language"))
-        setting->BindText(bttn, info.displayedName);
+    if (info.displayedName && *info.displayedName &&
+        (!info.uuid || std::strcmp(info.uuid, "system_select_language")))
+        setting->languageUpdates.emplace_back(
+            [setting, key = std::string(info.displayedName)] { setting->SetCaption(EraJS::read(key)); });
     setting->BindHint(bttn, info.rmcHint);
     def->Dereference();
     return setting;

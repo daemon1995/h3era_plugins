@@ -351,6 +351,18 @@ struct CaptionButtonSetting : public ISetting
     virtual ~CaptionButtonSetting() {};
 
   public:
+    static std::string FormatCaption(LPCSTR text)
+    {
+        std::string caption = text ? text : "";
+        if (caption.empty() || (caption.front() == '{' && caption.back() == '}'))
+            return caption;
+        return "{" + caption + "}";
+    }
+    void SetCaption(LPCSTR text)
+    {
+        captionButton->SetText(FormatCaption(text).c_str());
+    }
+
     virtual BOOL ProcessMessage(H3Msg &msg) noexcept override
     {
         if (msg.IsLeftClick() && msg.itemId == firstClickableItemId)
