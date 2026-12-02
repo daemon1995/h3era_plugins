@@ -13,6 +13,7 @@ std::vector<std::string> &Snapshot() { static auto *lines = new std::vector<std:
 std::array<int, 232> originalLimits;
 std::array<int, OBJECT_TYPE_LIMIT> subtypeCounts{};
 bool captured = false;
+size_t baseDefinitionCount = 0;
 unsigned __stdcall DefinitionCount() { return unsigned(Snapshot().size()); }
 const char *__stdcall DefinitionAt(int index) { return index >= 0 && unsigned(index) < Snapshot().size() ? Snapshot()[index].c_str() : nullptr; }
 int __stdcall OriginalLimit(int type) { return captured && type >= 0 && type < 232 ? originalLimits[type] : -1; }
@@ -35,7 +36,7 @@ const std::vector<std::string> &ObjectDefinitions::Properties()
 std::vector<std::string> ObjectDefinitions::ReadProperties()
 {
     return object_config::CollectDefinitions([](const char *key) { return EraJS::read(key); },
-        modList::GetEraModList(modList::CASE_TO_LOWER));
+        modList::GetEraModList(modList::CASE_TO_LOWER), nullptr, &baseDefinitionCount);
 }
 
 H3TextFile *__stdcall ObjectDefinitions::LoadObjectPrototypes(HiHook *h, LPCSTR fileName)
@@ -70,7 +71,7 @@ H3TextFile *__stdcall ObjectDefinitions::LoadObjectPrototypes(HiHook *h, LPCSTR 
             if (ParseObjectProperty(lines[i], property)) originalLimits[property.type] = (std::max)(originalLimits[property.type], property.subtype);
         captured = true;
     }
-    MergeObjectProperties(lines, additions);
+    MergeObjectProperties(lines, additions, nullptr, nullptr, baseDefinitionCount);
     ArtifactHandler::AppendObjectDefinitions(lines);
     if (!additions.empty() || lines.size() != size_t(count) + 1)
     {
