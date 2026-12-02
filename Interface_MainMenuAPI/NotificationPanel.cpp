@@ -113,8 +113,7 @@ void NotificationPanel::PrepareAppearance(H3BaseDlg *dlg, H3LoadedPcx16 *cleanSc
         themeDirty = false;
         return;
     }
-    if (!themeReady || themeDirty)
-        PlaceAtPictureCorner();
+    PlaceAtPictureCorner();
     const int absoluteX = x + dlg->GetX(), absoluteY = y + dlg->GetY();
     if (absoluteX < 0 || absoluteY < 0 || absoluteX + width > cleanScreen->width ||
         absoluteY + height > cleanScreen->height)
@@ -645,16 +644,18 @@ void NotificationPanel::PlaceAtPictureCorner() noexcept
 {
     // Resolve against the fitted picture on the first draw. Constructor
     // coordinates can still describe the original 800x600 menu.
-    const auto layout = mainmenu::background::GetLayout(parentDlg, mainmenu::background::Enabled());
-    const bool custom = layout.custom && layout.assetWidth >= 480 && layout.assetHeight >= 440;
-    const int left = custom ? layout.assetX : layout.x;
-    const int top = custom ? layout.assetY : layout.y;
-    const int pictureWidth = custom ? layout.assetWidth : layout.width;
-    const int pictureHeight = custom ? layout.assetHeight : layout.height;
+    const auto layout = mainmenu::background::GetPictureLayout(parentDlg, 480, 440);
+    const int left = layout.x;
+    const int top = layout.y;
+    const int pictureWidth = layout.width;
+    const int pictureHeight = layout.height;
     const int bottom = top + pictureHeight - 32;
     const int newX = left + std::min(20, std::max(0, pictureWidth - width)) - parentDlg->GetX();
     const int newY = std::max(top, bottom - height) - parentDlg->GetY();
     const int dx = newX - x, dy = newY - y;
+    if (!dx && !dy)
+        return;
+    themeReady = false;
     std::vector<H3DlgItem *> moved;
     const auto move = [&](H3DlgItem *item) {
         if (item && std::find(moved.begin(), moved.end(), item) == moved.end())
@@ -1219,13 +1220,11 @@ NotificationPanel *NotificationPanel::Init(H3BaseDlg *parrent, const int x, cons
         delete instance;
         instance = nullptr;
     }
-    auto layout = mainmenu::background::GetLayout(parrent, mainmenu::background::Enabled());
-    if (layout.custom && (layout.assetWidth < 480 || layout.assetHeight < 440))
-        layout = mainmenu::background::GetLayout(parrent, false);
-    const int pictureX = layout.custom ? layout.assetX : layout.x;
-    const int pictureY = layout.custom ? layout.assetY : layout.y;
-    const int pictureWidth = layout.custom ? layout.assetWidth : layout.width;
-    const int pictureHeight = layout.custom ? layout.assetHeight : layout.height;
+    const auto layout = mainmenu::background::GetPictureLayout(parrent, 480, 440);
+    const int pictureX = layout.x;
+    const int pictureY = layout.y;
+    const int pictureWidth = layout.width;
+    const int pictureHeight = layout.height;
     const int panelWidth = std::min(width, std::max(200, pictureWidth - 40));
     const int panelHeight = std::min(height, std::max(160, pictureHeight - 64));
     const int panelX = pictureX + std::min(20, std::max(0, pictureWidth - panelWidth)) - parrent->GetX();

@@ -180,35 +180,14 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
         std::swap(createdWidgets[hideWidgetInd], createdWidgets[0]);
     }
 
-    const bool customBackground = mainmenu::background::Enabled();
-    const auto layout = mainmenu::background::GetLayout(dlg, customBackground);
     auto *screen = P_WindowManager->GetDrawBuffer();
     const int gameWidth = screen->width;
     const int gameHeight = screen->height;
-    const int backgroundWidth = layout.width;
-    const int backgroundHeight = layout.height;
     constexpr int minimalGreyHeight = 608;
     constexpr int frameWidth = 4;
     constexpr int scrollbarOffset = 0;
-
     constexpr int scrollbarWidth = 16;
     constexpr int arrowHeight = 16;
-
-    const int backgroundX = layout.x;
-    const int backgroundY = layout.y;
-    const int backgroundRight = backgroundX + backgroundWidth;
-    const int frameOffset = backgroundX >= frameWidth && backgroundY >= frameWidth &&
-                                    backgroundRight + frameWidth <= gameWidth &&
-                                    backgroundY + backgroundHeight + frameWidth <= gameHeight
-                                ? frameWidth
-                                : 0;
-
-    // struct PanelStyle
-    //{
-
-    //    BOOL bigAssets = false;
-    //    LPCSTR backgroundName = NH3Dlg::Assets::DIBOXBACK;
-    //} panelStyle;
 
     LPCSTR backgroundName = NH3Dlg::Assets::DIBOXBACK;
 
@@ -229,47 +208,74 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
     assetName = assetNameStr.String();
 
     H3DefLoader def(assetName);
-    // widgetWidth = def->widthDEF;
+    widgetWidth = def->widthDEF;
     widgetHeight = def->heightDEF;
-    //    widgetStartX = backgroundWidth + xFrameOffset;
-
-    const int panelWidth = widgetWidth + frameWidth * 2;
-    int panelX = backgroundRight + frameOffset;
-    int outsideSpace = gameWidth - (layout.frame ? frameWidth : 0) - panelX;
-    placedOutside = outsideSpace >= panelWidth;
-    if (!placedOutside && layout.custom)
-    {
-        // Prefer the right-hand canvas margin, then the space after the
-        // actual native controls. Their linked list also includes items that
-        // the game creates without H3API's AddItem/GetList helpers.
-        const int imageRight = layout.assetX + layout.assetWidth;
-        if (backgroundRight - imageRight >= panelWidth)
+    const auto backgroundLayout = mainmenu::background::GetLayout(dlg, mainmenu::background::Enabled());
+    mainmenu::background::Layout layout;
+    int panelWidth, backgroundWidth, backgroundHeight, backgroundX, backgroundY;
+    int frameOffset, panelX, outsideSpace;
+    const auto placePanel = [&]() {
+        panelWidth = widgetWidth + frameWidth * 2;
+        layout = mainmenu::background::GetPictureLayout(dlg, panelWidth,
+                                                        widgetHeight + frameWidth * 2 + arrowHeight * 2);
+        backgroundWidth = layout.width;
+        backgroundHeight = layout.height;
+        backgroundX = layout.x;
+        backgroundY = layout.y;
+        const int backgroundRight = backgroundX + backgroundWidth;
+        // Custom frames exist only when enabled. The native HD menu keeps its
+        // own frame when there is enough room outside the dialog.
+        frameOffset = layout.custom ? (layout.frame ? frameWidth : 0)
+            : (backgroundX >= frameWidth && backgroundY >= frameWidth &&
+               backgroundRight + frameWidth <= gameWidth &&
+               backgroundY + backgroundHeight + frameWidth <= gameHeight ? frameWidth : 0);
+        const int windowBorder = backgroundLayout.frame ? frameWidth : 0;
+        panelX = backgroundRight + frameOffset;
+        outsideSpace = gameWidth - windowBorder - panelX;
+        placedOutside = outsideSpace >= panelWidth;
+        if (!placedOutside)
         {
-            panelX = backgroundRight - panelWidth;
-            outsideSpace = panelWidth;
-            placedOutside = true;
-        }
-        else
-        {
-            int controlsRight = 0;
-            auto &items = dlg->GetList();
-            auto *item = items.Count() ? items[0] : nullptr;
-            if (item)
-                while (item->GetNextItem()) item = item->GetNextItem();
-            for (; item; item = item->GetPreviousItem())
-                if (*reinterpret_cast<const h3::ADDRESS *>(item) == H3DlgDefButton::VTABLE)
-                    controlsRight = std::max(controlsRight, item->GetAbsoluteX() + item->GetWidth());
-            if (controlsRight && backgroundRight - controlsRight >= panelWidth)
+            panelX = backgroundX;
+            outsideSpace = std::min(backgroundWidth, gameWidth - windowBorder - panelX);
+            if (layout.custom)
             {
-                panelX = backgroundRight - panelWidth;
-                outsideSpace = panelWidth;
+                // A panel over the picture may use the free area after native
+                // controls. Inspect the linked list, including non-H3API items.
+                int controlsRight = 0;
+                auto &items = dlg->GetList();
+                auto *item = items.Count() ? items[0] : nullptr;
+                if (item)
+                    while (item->GetNextItem()) item = item->GetNextItem();
+                for (; item; item = item->GetPreviousItem())
+                    if (*reinterpret_cast<const h3::ADDRESS *>(item) == H3DlgDefButton::VTABLE)
+                        controlsRight = std::max(controlsRight, item->GetAbsoluteX() + item->GetWidth());
+                if (controlsRight && backgroundRight - controlsRight >= panelWidth)
+                {
+                    panelX = backgroundRight - panelWidth;
+                    outsideSpace = panelWidth;
+                }
             }
-            else
-                panelX = backgroundX;
         }
+
+    };
+    placePanel();
+    // Our renderer fills everything outside the picture with DlgGreyBk,
+    // even at a 600-pixel window height. Match buttons to that backing.
+    if (dlgStyle != 2 && backgroundLayout.custom &&
+        (panelX >= backgroundLayout.assetX + backgroundLayout.assetWidth ||
+         panelX + panelWidth <= backgroundLayout.assetX))
+    {
+        dlgStyle = 2;
+        backgroundName = "DlgGreyBk.pcx";
+        libc::sprintf(h3_TextBuffer, isBigAsset ? assets::BIG_BUTTON_FORMAT : assets::SMALL_BUTTON_FORMAT, dlgStyle);
+        assetNameStr = h3_TextBuffer;
+        assetName = assetNameStr.String();
+        def.Set(H3LoadedDef::Load(assetName));
+        widgetWidth = def->widthDEF;
+        widgetHeight = def->heightDEF;
+        // Recalculate with the selected resource's actual dimensions.
+        placePanel();
     }
-    else if (!placedOutside)
-        panelX = backgroundX;
 
     if (placedOutside && hideWidgetInd >= 0)
     {
@@ -281,14 +287,14 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
     frameStartX = panelX - dlg->GetX();
     frameStartY = backgroundY - dlg->GetY() - (placedOutside ? frameOffset : 0);
 
-    const int availableHeight = backgroundHeight - frameWidth * 2;
+    const int availableHeight = backgroundHeight + (placedOutside ? frameOffset * 2 : 0) - frameWidth * 2;
 
     enum ScrollType
     {
         SLIDER,
         ARROWS
     };
-    const ScrollType scrollType = outsideSpace < panelWidth + scrollbarWidth && panelX != backgroundX ? ARROWS : SLIDER;
+    const ScrollType scrollType = outsideSpace < panelWidth + scrollbarWidth ? ARROWS : SLIDER;
 
     BOOL createScrollbar = false;
     INT widgetsToDraw = currentMenuTypeWidgets;
@@ -346,7 +352,7 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
     {
         if (outsideBackupScreenPcx == nullptr)
         {
-            outsideBackupScreenPcx = H3LoadedPcx16::Create(backgroundAreaWidth, backgroundHeight + frameOffset * 2);
+            outsideBackupScreenPcx = H3LoadedPcx16::Create(backgroundAreaWidth, backgroundAreaHeight);
         }
     }
     else
@@ -356,6 +362,9 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
     // HD installs its cached frame during vShow, after this constructor.
     // Capture on the first full redraw, before any panel items are drawn.
     backupDialog = dlg;
+    dialogOriginX = dlg->GetX();
+    dialogOriginY = dlg->GetY();
+    pictureAnchored = layout.custom;
     backupPending = true;
 
     framedBackground->Show();
@@ -430,6 +439,32 @@ void MenuWidgetManager::CaptureBackground(H3BaseDlg *dlg)
 {
     if (!backupPending || backupDialog != dlg || !framedBackground)
         return;
+    // HD can finish centering the native dialog during Show. Keep the
+    // panel's absolute picture anchor, including negative dialog offsets.
+    const int dx = pictureAnchored ? dialogOriginX - dlg->GetX() : 0;
+    const int dy = pictureAnchored ? dialogOriginY - dlg->GetY() : 0;
+    if (dx || dy)
+    {
+        const auto move = [dx, dy](H3DlgItem *item) {
+            if (item)
+            {
+                item->SetX(item->GetX() + dx);
+                item->SetY(item->GetY() + dy);
+            }
+        };
+        move(framedBackground);
+        move(scrollbar);
+        for (auto *arrow : arrows)
+            move(arrow);
+        for (auto *widget : createdWidgets)
+            move(widget->uiElement);
+        frameStartX += dx;
+        frameStartY += dy;
+        widgetStartX += dx;
+        widgetStartY += dy;
+        dialogOriginX = dlg->GetX();
+        dialogOriginY = dlg->GetY();
+    }
     auto *backup = placedOutside ? outsideBackupScreenPcx : insideBackupScreenPcx;
     if (!backup)
         return;

@@ -1,6 +1,41 @@
 #include "H3DlgTextPcxLocale.h"
 
-H3LoadedPcx16 *H3DlgPcx16Locale::backgroundPcx = nullptr;
+namespace
+{
+bool DrawCallerBackground(H3LoadedPcx16 *target, H3DlgCaptionButton *caller, const DlgStyle &style)
+{
+    auto *def = caller ? caller->GetDef() : nullptr;
+    const int bpp = H3BitMode::Get();
+    if (!def || def->widthDEF <= 8 || def->heightDEF <= 8 ||
+        !def->groups || def->groupsCount < 1 || !def->groups[0] ||
+        def->groups[0]->count < 1 || !def->groups[0]->frames || !def->groups[0]->frames[0] ||
+        (bpp != 2 && bpp != 4))
+        return false;
+    auto *source = H3LoadedPcx16::Create(def->widthDEF, def->heightDEF);
+    if (!source)
+        return false;
+    source->BackgroundRegion(0, 0, source->width, source->height, style.isBlueBack);
+    // Absolute DEF renderer: retain ERA's PNG replacement chain without
+    // adding the active dialog origin to this off-screen buffer. Frame 0
+    // contains no caption and does not depend on the caller's pressed state.
+    THISCALL_15(void, 0x47B610, def, 0, 0, 0, 0, source->width, source->height,
+               source->buffer, 0, 0, source->width, source->height, source->scanlineSize, FALSE, TRUE);
+    // Exclude the four-pixel button border and fit its clean texture to a row.
+    for (int y = 0; y < target->height; ++y)
+    {
+        const int sy = 4 + y * (source->height - 8) / target->height;
+        for (int x = 0; x < target->width; ++x)
+        {
+            const int sx = 4 + x * (source->width - 8) / target->width;
+            libc::memcpy(target->buffer + y * target->scanlineSize + x * bpp,
+                         source->buffer + sy * source->scanlineSize + sx * bpp, bpp);
+        }
+    }
+    source->Destroy();
+    return true;
+}
+} // namespace
+
 void H3DlgPcx16Locale::SetLocale(const Locale *locale)
 {
     m_locale = locale;
@@ -31,7 +66,7 @@ const Locale *H3DlgPcx16Locale::GetLocale() const noexcept
 }
 
 H3DlgPcx16Locale *H3DlgPcx16Locale::Create(const INT32 x, const INT32 y, const DlgStyle &style, const Locale *locale,
-                                           H3Font *font, INT32 id, eTextAlignment align)
+                                           H3Font *font, INT32 id, H3LoadedPcx16 *background, eTextAlignment align)
 {
     H3DlgPcx16Locale *t = H3ObjectAllocator<H3DlgPcx16Locale>().allocate(1);
     if (t)
@@ -44,6 +79,7 @@ H3DlgPcx16Locale *H3DlgPcx16Locale::Create(const INT32 x, const INT32 y, const D
             return nullptr;
         }
         t->m_locale = nullptr;
+        t->backgroundPcx = background;
         t->isBlueBack = style.isBlueBack;
         t->SetPcx(pcx);
         t->font = font;
@@ -53,26 +89,15 @@ H3DlgPcx16Locale *H3DlgPcx16Locale::Create(const INT32 x, const INT32 y, const D
     return t;
 }
 
-void H3DlgPcx16Locale::CreateBackgroundPcx(const DlgStyle &style)
+H3LoadedPcx16 *H3DlgPcx16Locale::CreateBackgroundPcx(const DlgStyle &style, H3DlgCaptionButton *caller)
 {
-
-    if (!backgroundPcx)
+    auto *background = H3LoadedPcx16::Create(style.width, style.height);
+    if (background)
     {
-        backgroundPcx = H3LoadedPcx16::Create(style.width, style.height);
-        if (backgroundPcx)
-        {
-            backgroundPcx->BackgroundRegion(0, 0, style.width, style.height, style.isBlueBack);
-            backgroundPcx->DarkenArea(0, 0, style.width, style.height, 50);
-            backgroundPcx->BevelArea(1, 1, style.width - 2, style.height - 2);
-        }
+        if (!DrawCallerBackground(background, caller, style))
+            background->BackgroundRegion(0, 0, style.width, style.height, style.isBlueBack);
+        background->DarkenArea(0, 0, style.width, style.height, 50);
+        background->BevelArea(1, 1, style.width - 2, style.height - 2);
     }
-}
-
-void H3DlgPcx16Locale::DeleteBackgroundPcx() noexcept
-{
-    if (backgroundPcx)
-    {
-        backgroundPcx->Destroy();
-        backgroundPcx = nullptr;
-    }
+    return background;
 }

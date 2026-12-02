@@ -89,6 +89,23 @@ inline Layout GetLayout(h3::H3BaseDlg *dlg, bool configured)
 }
 
 bool Draw(h3::H3BaseDlg *dlg);
+// Panels anchor to the visible picture, never to unused canvas texture.
+// Fall back to the native menu when the picture cannot hold the panel.
+inline Layout GetPictureLayout(h3::H3BaseDlg *dlg, int minimumWidth = 0, int minimumHeight = 0)
+{
+    auto layout = GetLayout(dlg, Enabled());
+    if (layout.custom)
+    {
+        if (layout.assetWidth < minimumWidth || layout.assetHeight < minimumHeight)
+            return GetLayout(dlg, false);
+        layout.x = layout.assetX;
+        layout.y = layout.assetY;
+        layout.width = layout.assetWidth;
+        layout.height = layout.assetHeight;
+    }
+    return layout;
+}
+
 h3::H3LoadedPcx16 *GetBuffer(h3::H3BaseDlg *dlg = nullptr);
 void ReleaseCache();
 } // namespace background

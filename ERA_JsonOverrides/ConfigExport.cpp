@@ -19,13 +19,18 @@ void CollectTowns(Category &category)
     }
 
     auto *randomNames = *reinterpret_cast<LPCSTR **>(0x4CA9D0 + 3);
+    const int randomNameCount = EraJS::GameTables::TownRandomNameCount();
     auto *specialNames = *reinterpret_cast<LPCSTR **>(0x5B98BC + 2);
     auto *specialDescriptions = *reinterpret_cast<LPCSTR **>(0x5B98C7 + 2);
+    const int specialBlocks = EraJS::GameTables::TownSpecialBuildingCapacity() / 11;
+    const int specialTextCount = EraJS::GameTables::TownSpecialBuildingTextCount();
     auto *blacksmithDescriptions = *reinterpret_cast<LPCSTR **>(0x5D2E64 + 3);
+    const int blacksmithCount = EraJS::GameTables::TownBlacksmithCount();
     auto *dwellingNames = *reinterpret_cast<LPCSTR **>(0x5B9923 + 2);
     auto *dwellingDescriptions = *reinterpret_cast<LPCSTR **>(0x5B9957 + 2);
     const int dwellingsPerTown = ByteAt(0x5B995F + 2);
-    const int dwellingTownCount = dwellingsPerTown ? DwordAt(0x5B9962 + 2) / dwellingsPerTown : 0;
+    const int dwellingBlocks = dwellingsPerTown ? EraJS::GameTables::TownDwellingTextCapacity() / dwellingsPerTown : 0;
+    const int dwellingTextCount = EraJS::GameTables::TownDwellingTextCount();
     for (int town = 0; town <= townCount; ++town)
     {
         const bool neutral = town == townCount;
@@ -34,23 +39,50 @@ void CollectTowns(Category &category)
         Put(record.text, key + ".name", H3TownNames::Get()[neutral ? -1 : town]);
         if (!neutral)
             for (int index = 0; index < 16; ++index)
-                Put(record.text, key + ".names." + std::to_string(index), randomNames[town * 16 + index]);
+            {
+                const auto nameKey = key + ".names." + std::to_string(index);
+                if (randomNames && town * 16 + index < randomNameCount)
+                    Put(record.text, nameKey, randomNames[town * 16 + index]);
+                else CopyText(record.text, nameKey);
+            }
+        // Each native building table ends with its own neutral block. Extra
+        // town types do not move that block or imply extra native text rows.
+        const int specialTown = neutral ? specialBlocks - 1 : town;
         for (int special = 0; special < 11; ++special)
         {
             const int building = special == 10 ? eBuildings::RESOURCE_SILO : eBuildings::SPEC17 + special;
             const auto buildingKey = key + ".buildings." + std::to_string(building);
-            Put(record.text, buildingKey + ".name", specialNames[town * 11 + special]);
-            Put(record.text, buildingKey + ".description", specialDescriptions[town * 11 + special]);
-        }
-        Put(record.text, key + ".buildings." + std::to_string(eBuildings::BLACKSMITH) + ".description", blacksmithDescriptions[town]);
-        if (town < dwellingTownCount)
-            for (int dwelling = 0; dwelling < dwellingsPerTown; ++dwelling)
+            const int index = specialTown * 11 + special;
+            if (specialTown >= 0 && (neutral || town < specialBlocks - 1) && index < specialTextCount)
             {
-                const auto buildingKey = key + ".buildings." + std::to_string(30 + dwelling);
-                Put(record.text, buildingKey + ".name", dwellingNames[town * dwellingsPerTown + dwelling]);
-                Put(record.text, buildingKey + ".description", dwellingDescriptions[town * dwellingsPerTown + dwelling]);
+                Put(record.text, buildingKey + ".name", specialNames[index]);
+                Put(record.text, buildingKey + ".description", specialDescriptions[index]);
             }
-
+            else
+            {
+                CopyText(record.text, buildingKey + ".name");
+                CopyText(record.text, buildingKey + ".description");
+            }
+        }
+        const auto blacksmithKey = key + ".buildings." + std::to_string(eBuildings::BLACKSMITH) + ".description";
+        if (!neutral && town < blacksmithCount) Put(record.text, blacksmithKey, blacksmithDescriptions[town]);
+        else CopyText(record.text, blacksmithKey);
+        const int dwellingTown = neutral ? dwellingBlocks - 1 : town;
+        for (int dwelling = 0; dwelling < dwellingsPerTown; ++dwelling)
+        {
+            const auto buildingKey = key + ".buildings." + std::to_string(30 + dwelling);
+            const int index = dwellingTown * dwellingsPerTown + dwelling;
+            if (dwellingTown >= 0 && (neutral || town < dwellingBlocks - 1) && index < dwellingTextCount)
+            {
+                Put(record.text, buildingKey + ".name", dwellingNames[index]);
+                Put(record.text, buildingKey + ".description", dwellingDescriptions[index]);
+            }
+            else
+            {
+                CopyText(record.text, buildingKey + ".name");
+                CopyText(record.text, buildingKey + ".description");
+            }
+        }
     }
 }
 void CollectNativeObjects(std::vector<Category> &categories)
@@ -121,6 +153,7 @@ void Build(const era_config::Sink *sink)
     }
     const int artifactCount = (std::max)(0, IntAt(0x717020));
     const auto *events = EraJS::GameTables::ArtifactEvents();
+    const int eventTextCount = EraJS::GameTables::ArtifactEventTextCount();
     for (int id = 0; !artifactOwner && id < artifactCount; ++id)
     {
         Record record{categories[1], Original(id, "artifacts", 170)};
@@ -130,7 +163,8 @@ void Build(const era_config::Sink *sink)
             if constexpr (std::is_convertible_v<decltype(value), LPCSTR>) Put(record.text, key + "." + field, value);
             else if (overrides) Put(record.data, key + "." + field, value);
         });
-        if (events && id < EraJS::GameTables::ArtifactEventCapacity()) Put(record.text, key + ".event", events[id]);
+        if (events && id < eventTextCount) Put(record.text, key + ".event", events[id]);
+        else CopyText(record.text, key + ".event");
 
     }
     CollectNativeObjects(categories);

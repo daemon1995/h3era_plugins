@@ -347,7 +347,7 @@ _LHF_(DrawGroupRelative)
     const auto *a = reinterpret_cast<const int *>(c->esp);
     if (!HasBackdrop(reinterpret_cast<void *>(a[7])))
         return EXEC_DEFAULT;
-    auto *dlg = H3WindowManager::Get()->lastDlg;
+    auto *dlg = capturingMenu ? capturingMenu : H3WindowManager::Get()->lastDlg;
     if (dlg && Draw(reinterpret_cast<H3LoadedDef *>(c->ecx), a[1], a[2], a[3], a[4], a[5], a[6],
                     reinterpret_cast<void *>(a[7]), a[8] + dlg->GetX(), a[9] + dlg->GetY(), a[10], a[11],
                     a[12], (a[13] & 0xFF) != 0))

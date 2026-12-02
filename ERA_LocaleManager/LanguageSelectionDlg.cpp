@@ -35,7 +35,7 @@ bool LanguageSelectionDlg::CreateAssets(const BOOL forceRecreate)
     return !styles.empty();
 }
 
-Era::int32_bool StartDlg(const int x, const int y, const int styleIndex, const H3DlgItem *callerItem)
+Era::int32_bool StartDlg(const int x, const int y, const int styleIndex, H3DlgCaptionButton *callerItem)
 {
     if (styleIndex < 0 || static_cast<size_t>(styleIndex) >= LanguageSelectionDlg::styles.size())
     {
@@ -58,36 +58,28 @@ Era::int32_bool StartDlg(const int x, const int y, const int styleIndex, const H
         const UINT16 dlgWidth = style.width + 16 * createSlider;
         const UINT16 dlgHeight = style.height * itemsToDisplay;
 
-        INT16 dlgX = x;
-        INT16 dlgY = y;
+        int dlgX = x;
+        int dlgY = y;
         if (callerItem)
         {
             const int callerX = callerItem->GetAbsoluteX();
             const int callerY = callerItem->GetAbsoluteY();
             const int callerWidth = callerItem->GetWidth();
-            const int callerHeight = callerItem->GetHeight();
-            const int gameWidth = H3GameWidth::Get();
-            const int gameHeight = H3GameHeight::Get();
-            constexpr int backgroundWidth = 800;
-            constexpr int backgroundHeight = 600;
-            const int backgroundX = (gameWidth - backgroundWidth) >> 1;
-            const int backgroundY = (gameHeight - backgroundHeight) >> 1;
+            auto *screen = H3WindowManager::Get()->GetDrawBuffer();
+            const int maxX = std::max(0, screen->width - dlgWidth);
+            const int maxY = std::max(0, screen->height - dlgHeight);
 
+            // Menu API buttons may be outside the native 800x600 dialog.
+            // Anchor to the actual button, using screen bounds for clipping.
             dlgX = callerX + callerWidth;
-
-            // calculate dialog position
-            if (dlgX + dlgWidth > backgroundX + backgroundWidth)
-            {
-                dlgX = backgroundX + backgroundWidth - dlgWidth;
-            }
-            // dlgX = callerItem->GetAbsoluteX();
-            // const INT16 dlgY = bttn->GetAbsoluteY();// +yOffset;
-            //   dlgX = callerItem->GetAbsoluteX() - style.width;
-            dlgY = backgroundY;
+            if (dlgX > maxX)
+                dlgX = callerX - dlgWidth;
+            dlgX = Clamp(0, dlgX, maxX);
+            dlgY = Clamp(0, callerY, maxY);
         }
 
         const std::string currentLocale = LocaleManager::ReadCurrentLanguage();
-        LanguageSelectionDlg langDlg(dlgX, dlgY, dlgWidth, dlgHeight, style, &localeManager);
+        LanguageSelectionDlg langDlg(dlgX, dlgY, dlgWidth, dlgHeight, style, &localeManager, callerItem);
         langDlg.Start();
 
         const std::string selectedLocale = LocaleManager::ReadCurrentLanguage();
@@ -122,12 +114,13 @@ int __fastcall CurrentDlg_HandleLocaleDlgStart(void *_msg)
 }
 
 LanguageSelectionDlg::LanguageSelectionDlg(const int x, const int y, const int width, const int height,
-                                           const DlgStyle &style, LocaleManager *handler)
+                                           const DlgStyle &style, LocaleManager *handler, H3DlgCaptionButton *caller)
     : H3Dlg(width, height, x, y, false, false), style(style), localeManager(handler)
 {
 
     flags ^= 0x10; // disable dlg shadow
     fontLoader = style.fontName.String();
+    rowBackground = H3DlgPcx16Locale::CreateBackgroundPcx(style, caller);
 
     CreateDlgItems();
     dlgText.Load();
@@ -161,14 +154,13 @@ void LanguageSelectionDlg::CreateDlgItems()
         static_assert(FIRST_SELECTION_WIDGET_ID > 2, "First selection widget ID must be > 2");
         firstLocaleItemId = FIRST_SELECTION_WIDGET_ID;
         lastLocaleItemId = firstLocaleItemId - 1;
-        H3DlgPcx16Locale::CreateBackgroundPcx(style);
         for (size_t i = 0; i < localesToDraw; i++)
         {
             const int y = i * widgetHeight;
             const int itemId = firstLocaleItemId + i;
 
             auto textPcx = H3DlgPcx16Locale::Create(0, y, style, &localeManager->LocaleAt(i), fontLoader.Get(),
-                                                    ++lastLocaleItemId);
+                                                    ++lastLocaleItemId, rowBackground);
             if (!textPcx) continue;
             displayedLocales.push_back(textPcx);
             AddItem(textPcx);
@@ -192,10 +184,11 @@ void LanguageSelectionDlg::CreateDlgItems()
             return;
         }
         libc::memset(pcx->buffer, 0, pcx->buffSize);
+        if (rowBackground)
+            pcx->CopyRegion(rowBackground, 0, 0);
+        else
+            pcx->BackgroundRegion(0, 0, exportButtonWidth, exportButtonHeight, style.isBlueBack);
         pcx->SimpleFrameRegion(0, 0, exportButtonWidth, exportButtonHeight);
-
-        pcx->BackgroundRegion(4, 4, exportButtonWidth - 8, exportButtonHeight - 8,
-                              true); // H3RGB888(0xFF, 0xFF, 0xFF));
 
         if (fontLoader.Get()) fontLoader->TextDraw(pcx, EraJS::read(ExportDlg::BUTTON_NAME), 0, 0, exportButtonWidth, exportButtonHeight);
         exportDlgPcx->SetPcx(pcx);
@@ -353,7 +346,8 @@ LanguageSelectionDlg::~LanguageSelectionDlg()
             i->SetPcx(nullptr);
         }
     }
-    H3DlgPcx16Locale::DeleteBackgroundPcx();
+    if (rowBackground)
+        rowBackground->Destroy();
 }
 
 void LanguageSelectionDlg::DlgText::Load() noexcept

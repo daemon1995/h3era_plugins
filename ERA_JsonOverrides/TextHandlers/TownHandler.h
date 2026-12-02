@@ -84,84 +84,58 @@ class TownHandler
     }
     static void OverrideTownText(const int townTypeId, const int jsonIndex)
     {
-
-        // const int jsonIndex = townTypeId; // == NEUTRAL_TOWN_ID;// ? 0 : townTypeId + 1; // Neutral town is 0 in
-        // JSON, others are 1-indexed
-
         bool readSuccess = false;
-        LPCSTR readResult = nullptr;
-
-        // auto textArrayPtr
-
-        // handle town type name
-        // neutral town has -1 offset in the array adderss
         libc::sprintf(h3_TextBuffer, formats::TOWN_TYPE_NAME, jsonIndex);
         EraJS::ReadSingleValue<LPCSTR>(GetTownNames()[jsonIndex], h3_TextBuffer);
 
-        // handle random town names
-        if (jsonIndex >= 0) // only for non-neutral towns
+        if (jsonIndex >= 0)
         {
-            auto randomTownNames = GetRandomTownNames();
-            for (UINT j = 0; j < RANDOM_NAMES_PER_TOWN; j++)
+            auto *names = GetRandomTownNames();
+            const UINT count = EraJS::GameTables::TownRandomNameCount();
+            for (UINT index = 0; index < RANDOM_NAMES_PER_TOWN &&
+                                 townTypeId * RANDOM_NAMES_PER_TOWN + index < count; ++index)
             {
-                libc::sprintf(h3_TextBuffer, formats::TOWN_RANDOM_NAME, jsonIndex, j);
-                EraJS::ReadSingleValue(randomTownNames[townTypeId * RANDOM_NAMES_PER_TOWN + j], h3_TextBuffer);
+                libc::sprintf(h3_TextBuffer, formats::TOWN_RANDOM_NAME, jsonIndex, index);
+                EraJS::ReadSingleValue(names[townTypeId * RANDOM_NAMES_PER_TOWN + index], h3_TextBuffer);
             }
         }
 
-        // handle town building names and descriptions
+        auto *specialNames = GetTownSpecBuildingNames();
+        auto *specialDescriptions = GetTownSpecBuildingDescriptions();
+        const int specialBlocks = EraJS::GameTables::TownSpecialBuildingCapacity() / SPEC_BUILDINGS_PER_TOWN;
+        const int specialTown = jsonIndex < 0 ? specialBlocks - 1 : townTypeId;
+        const int specialCount = EraJS::GameTables::TownSpecialBuildingTextCount();
+        if (specialTown >= 0 && (jsonIndex < 0 || specialTown < specialBlocks - 1))
+            for (UINT index = 0; index < SPEC_BUILDINGS_PER_TOWN; ++index)
+            {
+                const int stringId = specialTown * SPEC_BUILDINGS_PER_TOWN + index;
+                if (stringId >= specialCount) break;
+                const int building = index == 10 ? eBuildings::RESOURCE_SILO : eBuildings::SPEC17 + index;
+                libc::sprintf(h3_TextBuffer, formats::BUILDING_NAME, jsonIndex, building);
+                EraJS::ReadSingleValue<LPCSTR>(specialNames[stringId], h3_TextBuffer, readSuccess);
+                libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, building);
+                EraJS::ReadSingleValue<LPCSTR>(specialDescriptions[stringId], h3_TextBuffer, readSuccess);
+            }
 
-        const auto townSpecBuildingNames = GetTownSpecBuildingNames();
-        const auto townSpecBuildingDescriptions = GetTownSpecBuildingDescriptions();
-
-        UINT stringId = townTypeId * SPEC_BUILDINGS_PER_TOWN + 10; // silo has weird offset, so we handle it separately
-
-        libc::sprintf(h3_TextBuffer, formats::BUILDING_NAME, jsonIndex, eBuildings::RESOURCE_SILO);
-        EraJS::ReadSingleValue<LPCSTR>(townSpecBuildingNames[stringId], h3_TextBuffer, readSuccess);
-
-        libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, eBuildings::RESOURCE_SILO);
-        EraJS::ReadSingleValue<LPCSTR>(townSpecBuildingDescriptions[stringId], h3_TextBuffer, readSuccess);
-
-        // blacksmith is a special case, and it stored int the bldgneut.txt
-        // libc::sprintf(h3_TextBuffer, formats::BUILDING_NAME, jsonIndex, eBuildings::BLACKSMITH);
-        // EraJS::ReadSingleValue<LPCSTR>(GetBlackSmithNames()[townTypeId], h3_TextBuffer, readSuccess);
-
-        libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, eBuildings::BLACKSMITH);
-        EraJS::ReadSingleValue<LPCSTR>(GetBlackSmithDescriptions()[townTypeId], h3_TextBuffer, readSuccess);
-
-        UINT buildingId = eBuildings::SPEC17;
-        stringId = townTypeId * SPEC_BUILDINGS_PER_TOWN;
-        constexpr UINT LAST_INDEXED_SPEC_BUILDING = 10;
-        for (size_t i = 0; i < LAST_INDEXED_SPEC_BUILDING; i++)
+        if (jsonIndex >= 0 && townTypeId < EraJS::GameTables::TownBlacksmithCount())
         {
-            libc::sprintf(h3_TextBuffer, formats::BUILDING_NAME, jsonIndex, buildingId);
-            EraJS::ReadSingleValue<LPCSTR>(townSpecBuildingNames[stringId], h3_TextBuffer, readSuccess);
-
-            libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, buildingId);
-            EraJS::ReadSingleValue<LPCSTR>(townSpecBuildingDescriptions[stringId], h3_TextBuffer, readSuccess);
-
-            buildingId++;
-            stringId++;
+            libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, eBuildings::BLACKSMITH);
+            EraJS::ReadSingleValue<LPCSTR>(GetBlackSmithDescriptions()[townTypeId], h3_TextBuffer, readSuccess);
         }
 
-        const auto townDwellingNames = GetTownDwellingNames();
-        const auto townDwellingDescriptions = GetTownDwellingDescriptions();
-
-        // handle town dwelling names and descriptions
-        buildingId = eBuildings::DWELL1;
-        stringId = townTypeId * DWELLINGS_PER_TOWN;
-
-        for (size_t i = 0; i < DWELLINGS_PER_TOWN; i++)
-        {
-            libc::sprintf(h3_TextBuffer, formats::BUILDING_NAME, jsonIndex, buildingId);
-            EraJS::ReadTownDwelling(townDwellingNames[stringId], jsonIndex, static_cast<int>(i), false);
-
-            libc::sprintf(h3_TextBuffer, formats::BUILDING_DESCRIPTION, jsonIndex, buildingId);
-            EraJS::ReadTownDwelling(townDwellingDescriptions[stringId], jsonIndex, static_cast<int>(i), true);
-
-            buildingId++;
-            stringId++;
-        }
+        auto *dwellingNames = GetTownDwellingNames();
+        auto *dwellingDescriptions = GetTownDwellingDescriptions();
+        const int dwellingBlocks = EraJS::GameTables::TownDwellingTextCapacity() / DWELLINGS_PER_TOWN;
+        const int dwellingTown = jsonIndex < 0 ? dwellingBlocks - 1 : townTypeId;
+        const int dwellingCount = EraJS::GameTables::TownDwellingTextCount();
+        if (dwellingTown >= 0 && (jsonIndex < 0 || dwellingTown < dwellingBlocks - 1))
+            for (UINT index = 0; index < DWELLINGS_PER_TOWN; ++index)
+            {
+                const int stringId = dwellingTown * DWELLINGS_PER_TOWN + index;
+                if (stringId >= dwellingCount) break;
+                EraJS::ReadTownDwelling(dwellingNames[stringId], jsonIndex, index, false);
+                EraJS::ReadTownDwelling(dwellingDescriptions[stringId], jsonIndex, index, true);
+            }
     }
     static void Init()
     {

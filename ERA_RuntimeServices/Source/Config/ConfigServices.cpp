@@ -71,6 +71,16 @@ int TypedFail(TypedContext &context, const char *message, int result = Invalid) 
     context.error = message;
     return result;
 }
+int FieldFail(TypedContext &context, RecordHandle handle, const char *path, const char *message) {
+    std::string detail = message;
+    if (handle && handle <= context.records.size()) {
+        const auto &record = context.records[handle - 1];
+        detail += " [" + record.category + ", record=" + record.identity;
+        detail += ", path=" + std::string(path ? path : "<null>");
+        detail += "]";
+    }
+    return TypedFail(context, detail.c_str(), ProviderFailed);
+}
 int __stdcall BeginRecord(void *opaque, const char *category, const char *stem,
     const char *identity, int original, RecordHandle *handle) {
     auto &context = *static_cast<TypedContext *>(opaque);
@@ -109,8 +119,8 @@ int __stdcall Field(void *opaque, RecordHandle handle, unsigned section, const c
         }
         jsonExport::At(context.records[handle - 1].fields[section], path) = std::move(converted);
         return Ok;
-    } catch (const std::exception &error) { return TypedFail(context, error.what(), ProviderFailed); }
-    catch (...) { return TypedFail(context, "Cannot build export field", ProviderFailed); }
+    } catch (const std::exception &error) { return FieldFail(context, handle, path, error.what()); }
+    catch (...) { return FieldFail(context, handle, path, "Cannot build export field"); }
 }
 bool CollectProvider(const Entry &entry, Snapshot &snapshot) {
     TypedContext context;
@@ -137,8 +147,11 @@ int __stdcall CollectSnapshot(SnapshotHandle *output) {
         for (const auto &provider : state.providers) {
             const auto &entry = provider.second;
             const bool success = CollectProvider(entry, *snapshot);
-            if (!success || !snapshot->error.empty())
-                return Fail(snapshot->error.empty() ? "Export provider failed" : snapshot->error.c_str());
+            if (!success || !snapshot->error.empty()) {
+                const auto message = provider.first + ": " + (snapshot->error.empty() ? "Export provider failed" : snapshot->error);
+                if (Era::WriteLog) Era::WriteLog("ERA_RuntimeServices", "Configuration export", message.c_str());
+                return Fail(message.c_str());
+            }
         }
         do { ++state.nextSnapshot; } while (!state.nextSnapshot || state.snapshots.count(state.nextSnapshot));
         state.snapshots.emplace(state.nextSnapshot, std::move(snapshot));

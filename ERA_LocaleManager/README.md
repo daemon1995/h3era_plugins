@@ -1,3 +1,18 @@
+# Language selection
+
+The main-menu language popup opens beside the actual button: on its right when
+it fits, otherwise on its left, clamped to the game draw buffer. Its top follows
+the button and moves upward only as needed to keep the popup on screen.
+The exported `CallLocaleSelectionDlg(x, y, styleIndex)` retains explicit coordinates
+and the native `-1` centering behavior when called without a menu button.
+
+When a caller button is supplied, the popup renders its normal DEF frame through
+the ERA renderer into a temporary PCX16. The inner texture, excluding the button
+border and caption, is fitted to a row, darkened and beveled. Language rows and
+the export command share that backing; scrolling restores it before drawing new
+text. Each popup owns its backing until it closes. Missing/unsupported caller
+images and calls without a button retain the selected dialog style.
+
 # JSON export
 
 Configuration export is a separate component hosted in the existing DLL. The language menu opens it in

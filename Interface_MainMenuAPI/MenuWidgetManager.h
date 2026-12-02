@@ -56,6 +56,9 @@ class MenuWidgetManager
     H3DlgDefButton *arrows[2] = {nullptr, nullptr};
     H3DlgPcx16 *framedBackground = nullptr;
     H3BaseDlg *backupDialog = nullptr;
+    int dialogOriginX = 0;
+    int dialogOriginY = 0;
+    bool pictureAnchored = false;
     bool backupPending = false;
     std::unordered_map<std::string, int> widgetIndexes;
     std::vector<LocalMenuWidgetInfo> registeredWidgets;

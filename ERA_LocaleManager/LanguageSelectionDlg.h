@@ -13,6 +13,7 @@ class LanguageSelectionDlg : public H3Dlg
     const DlgStyle &style;
     H3FontLoader fontLoader{};
     LocaleManager *localeManager = nullptr;
+    H3LoadedPcx16 *rowBackground = nullptr;
     UINT16 firstLocaleItemId = -1;
     UINT16 lastLocaleItemId = -1;
     UINT localesToDraw = 0;
@@ -29,7 +30,7 @@ class LanguageSelectionDlg : public H3Dlg
 
   public:
     LanguageSelectionDlg(const int x, const int y, const int width, const int height, const DlgStyle &style,
-                         LocaleManager *handler);
+                         LocaleManager *handler, H3DlgCaptionButton *caller = nullptr);
     virtual ~LanguageSelectionDlg();
 
   protected:

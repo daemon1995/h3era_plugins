@@ -102,7 +102,7 @@ Boolean settings accept JSON booleans or numeric 0/1.
 | --- | --- | --- |
 | `background.enabled` | true | Draw the loaded Gamselbk.pcx using its actual size and the configured bounds. False retains the game/HD background renderer. |
 | `background.width`, `background.height` | 0, 0 | Inner canvas dimensions; zero/negative means the corresponding PCX dimension. The canvas is limited to the current game buffer. |
-| `background.frame.enabled` | false | Draw the four-pixel HD frame around the game window and outside the canvas, reserving room for all four edges. Coincident frames are drawn once. |
+| `background.frame.enabled` | false | Draw the four-pixel HD frame around the game window and outside the fitted picture, reserving room for all four edges. Unused canvas texture stays outside the picture frame. Coincident frames are drawn once. |
 | `widgets.frame.enabled` | true | Draw the same HD frame around the API button panel. |
 | `video.position.enabled` | true | Enable the former VideoPositioning compatibility fix for menu video 33. |
 | `video.position.x`, `video.position.y` | 0, 0 | Coordinates supplied to OpenVideo when that compatibility fix applies. |
@@ -183,11 +183,23 @@ menu-dialog origin plus (460, 10), bypassing HD's source translation.
 High scores
 with such a picture use a separate frame around the actual score dialog.
 
-API buttons prefer space to the right of the canvas, then its right picture
-margin, then space between native game controls and the right canvas edge.
+API buttons attach immediately to the right of the fitted picture and its
+enabled frame, including when the configured canvas contains unused texture.
+If that space is too narrow, they use space between native game controls and
+the right picture edge.
 If no right-hand space fits the panel, it keeps its left-hand placement.
 Narrow right-hand spaces use scroll arrows rather than widening the panel
-with a scrollbar.
+with a scrollbar. The same width check applies on the left. Panel height and
+scroll capacity follow the picture bounds; a picture too small for a button and scroll controls
+falls back to the native menu area. Disabling the custom frame removes its
+placement offset. The panel backup covers exactly its drawn rectangle.
+Panels on the renderer's grey side margins use `DlgGreyBk.pcx` and grey
+`ecptsml2.def` buttons (`ecptbig2.def` for multiline captions), including at
+600-pixel window height. Other placements retain the native height-based style.
+The first redraw compensates for dialog centering performed during Show.
+Notifications use the same picture/native fallback during creation and redraw.
+Relative PNG draws use the menu currently being composed, including its first
+Show before the window manager updates the active dialog.
 
 ## Rendering
 

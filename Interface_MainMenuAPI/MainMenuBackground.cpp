@@ -214,11 +214,12 @@ h3::H3LoadedPcx16 *GetBuffer(h3::H3BaseDlg *dlg)
     image->DrawToPcx16(layout.assetX, layout.assetY, FALSE, canvas);
     if (layout.frame)
     {
-        // When the fitted canvas fills the window, both outlines coincide.
-        // Otherwise retain its own frame as well as the window perimeter.
-        if (layout.x != 4 || layout.y != 4 || layout.width + 8 != canvas->width ||
-            layout.height + 8 != canvas->height)
-            canvas->SimpleFrameRegion(layout.x - 4, layout.y - 4, layout.width + 8, layout.height + 8);
+        // Frame the fitted picture, excluding unused texture in the canvas.
+        // When this outline matches the window perimeter, draw it only once.
+        if (layout.assetX != 4 || layout.assetY != 4 || layout.assetWidth + 8 != canvas->width ||
+            layout.assetHeight + 8 != canvas->height)
+            canvas->SimpleFrameRegion(layout.assetX - 4, layout.assetY - 4,
+                                      layout.assetWidth + 8, layout.assetHeight + 8);
         canvas->SimpleFrameRegion(0, 0, canvas->width, canvas->height);
     }
     return canvas;
