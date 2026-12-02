@@ -17565,7 +17565,7 @@ namespace h3
 
 		_H3API_ H3DlgDefButton* CreateOKButton(INT32 x, INT32 y);
 		_H3API_ H3DlgDefButton* CreateSaveButton(INT32 x, INT32 y, LPCSTR button_name = NH3Dlg::Assets::iSAVE_DEF);
-		_H3API_ H3DlgDef* CreateOnOffCheckbox(INT32 x, INT32 y, INT32 id, INT32 frame);
+		_H3API_ H3DlgDef* CreateOnOffCheckbox(INT32 x, INT32 y, INT32 id, BOOL32 isChecked);
 		_H3API_ H3DlgDefButton* CreateOKButton(); // adjust for hintBar
 		_H3API_ H3DlgDefButton* CreateOK32Button(INT32 x, INT32 y); // height is 32
 		_H3API_ H3DlgDefButton* CreateOKButton(INT32 x, INT32 y, INT32 id, BOOL closeDialog);
@@ -34413,9 +34413,9 @@ namespace h3
 		}
 		return button;
 	}
-	_H3API_ H3DlgDef* H3BaseDlg::CreateOnOffCheckbox(INT32 x, INT32 y, INT32 id, INT32 frame)
+	_H3API_ H3DlgDef* H3BaseDlg::CreateOnOffCheckbox(INT32 x, INT32 y, INT32 id, BOOL32 isChecked)
 	{
-		H3DlgDef* button = H3DlgDef::Create(x, y, id, NH3Dlg::Assets::ON_OFF_CHECKBOX);
+		H3DlgDef* button = H3DlgDef::Create(x, y, id, NH3Dlg::Assets::ON_OFF_CHECKBOX, isChecked ? 1 : 0);
 		if (button)
 			AddItem(button);
 		return button;
