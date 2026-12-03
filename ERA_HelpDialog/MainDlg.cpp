@@ -1,12 +1,12 @@
 #include "MainDlg.h"
+#include "../headers/EraPluginsAPI/NotificationLinks.hpp"
 #include "GuideDlg.h"
 #include "HeaderPage.h"
 #include "HotkeysPage.h"
-#include "ModPage.h"
 #include "ModListDlg.h"
+#include "ModPage.h"
 #include "PlaceholderPage.h"
 #include "SearchPanel.h"
-#include "../headers/EraPluginsAPI/NotificationLinks.hpp"
 // Stable undecorated API names for GetProcAddress, in addition to stdcall names.
 #pragma comment(linker, "/EXPORT:ERAHelp_ShowDialog=_ERAHelp_ShowDialog@8")
 #pragma comment(linker, "/EXPORT:ERAHelp_ShowObject=_ERAHelp_ShowObject@8")
@@ -83,7 +83,11 @@ void LoadSession()
 MainDlg::MainDlg(int width, int height, int x, int y, eHelpPage page, int subtype)
     : H3Dlg(width, height, x, y, false, false), initialPage(page), activePage(page), initialSubtype(subtype)
 {
-    flags &= ~16;
+
+    if (width + 5 >= H3GameWidth::Get() || height + 5 >= H3GameHeight::Get())
+    {
+        flags &= ~16;
+    }
     selectorBackground.Set(helpdlg::CreateSelectorBackground(width));
     helpdlg::AddSafeBackground(*this);
     instance = this;
@@ -111,8 +115,8 @@ MainDlg::MainDlg(int width, int height, int x, int y, eHelpPage page, int subtyp
     bottomBarY = height - outerMargin - footerHeight;
     const int okButtonX = contentX + contentWidth - okWidth - 1;
     const int okButtonY = bottomBarY + (footerHeight - okHeight) / 2;
-    auto *ok = H3DlgDefButton::Create(okButtonX, okButtonY, int(eControlId::OK), NH3Dlg::Assets::OKAY32_DEF,
-                                      0, 1, TRUE, eVKey::H3VK_ENTER);
+    auto *ok = H3DlgDefButton::Create(okButtonX, okButtonY, int(eControlId::OK), NH3Dlg::Assets::OKAY32_DEF, 0, 1, TRUE,
+                                      eVKey::H3VK_ENTER);
     const int okX = ok ? ok->GetX() : width - 82;
     bodyHeight = std::max(80, bottomBarY - bodyY - sectionGap);
     if (ok)
@@ -125,29 +129,29 @@ MainDlg::MainDlg(int width, int height, int x, int y, eHelpPage page, int subtyp
         ok->AddHotkey(eVKey::H3VK_F1);
     }
 
-    guideButton = H3DlgCaptionButton::Create(14, bottomBarY + (footerHeight - guideHeight) / 2, buttons::HELP,
-                                              "SECSK32.def", "{~>CRCOMBAT.def:0:5}",
-                                              NH3Dlg::Text::SMALL, 0, 0, false, 0, eTextColor::REGULAR);
+    guideButton =
+        H3DlgCaptionButton::Create(14, bottomBarY + (footerHeight - guideHeight) / 2, buttons::HELP, "SECSK32.def",
+                                   "{~>CRCOMBAT.def:0:5}", NH3Dlg::Text::SMALL, 0, 0, false, 0, eTextColor::REGULAR);
     if (guideButton)
     {
         AddItem(guideButton);
         guideButton->SetClickFrame(1);
-        helpdlg::GoldFrame(*this, guideButton->GetX() - 1, guideButton->GetY() - 1,
-                           guideButton->GetWidth() + 2, guideButton->GetHeight() + 2);
+        helpdlg::GoldFrame(*this, guideButton->GetX() - 1, guideButton->GetY() - 1, guideButton->GetWidth() + 2,
+                           guideButton->GetHeight() + 2);
         guideButton->SetHints(helpdlg::Text("help.ui.guide_hint"), nullptr, false);
     }
 
     constexpr int bottomGap = 8;
     const int resizeX = guideButton ? guideButton->GetX() + guideButton->GetWidth() + bottomGap : 14;
     const bool canResize = H3GameWidth::Get() != 800 || H3GameHeight::Get() != 600;
-    auto *resize = canResize ? H3DlgDefButton::Create(resizeX,
-                                          bottomBarY + (footerHeight - resizeHeight) / 2, buttons::RESIZE_DLG,
-                                          resizeDefName, 0, 1, FALSE, 0) : nullptr;
+    auto *resize = canResize ? H3DlgDefButton::Create(resizeX, bottomBarY + (footerHeight - resizeHeight) / 2,
+                                                      buttons::RESIZE_DLG, resizeDefName, 0, 1, FALSE, 0)
+                             : nullptr;
     if (resize)
     {
         AddItem(resize);
-        helpdlg::GoldFrame(*this, resize->GetX() - 1, resize->GetY() - 1,
-                           resize->GetWidth() + 2, resize->GetHeight() + 2);
+        helpdlg::GoldFrame(*this, resize->GetX() - 1, resize->GetY() - 1, resize->GetWidth() + 2,
+                           resize->GetHeight() + 2);
         resize->SetHints(helpdlg::Text("help.ui.resize"), nullptr, false);
     }
 
@@ -887,8 +891,9 @@ BOOL MainDlg::RunMainDlg(eHelpPage page, int subtype, BOOL remember, int objectI
         WriteIni("LastPage", std::to_string(static_cast<int>(page)));
         WriteIni("LastSubtype", "0");
     }
-    if (Era::SaveIni)
-        Era::SaveIni(iniPath);
+
+    Era::SaveIni(iniPath);
+
     P_WindowManager->resultItemID = savedResult;
     return TRUE;
 }

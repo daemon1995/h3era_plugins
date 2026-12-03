@@ -597,7 +597,7 @@ std::string CatalogueSection::CategoryCaption(int category, int count) const
     }
 
     const auto caption = helpdlg::FormatText("help.formats.category_count", name, count);
-    return "{~text align=left}" + prefix + caption + "}";
+    return "{~text align=left} " + prefix + caption + "}";
 }
 
 void CatalogueSection::RefreshCategories()

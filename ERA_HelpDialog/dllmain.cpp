@@ -34,16 +34,20 @@ _LHF_(InitializeHelp)
     return EXEC_DEFAULT;
 }
 } // namespace
-BOOL APIENTRY DllMain(HMODULE, DWORD reason, LPVOID)
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID lpReserved)
 {
-    if (reason == DLL_PROCESS_ATTACH)
+    static bool initialized = false;
+    if (reason == DLL_PROCESS_ATTACH && !initialized)
     {
+        initialized = true;
         globalPatcher = GetPatcher();
         if (!globalPatcher)
             return FALSE;
-        _PI = globalPatcher->CreateInstance("EraPlugin.Help.daemon_n");
+        constexpr LPCSTR INSTANCE_NAME = "EraPlugin.Help.daemon_n";
+        _PI = globalPatcher->CreateInstance(INSTANCE_NAME);
         if (!_PI)
             return FALSE;
+        Era::ConnectEra(hModule, INSTANCE_NAME);
         _PI->WriteLoHook(0x4EEAF2, InitializeHelp);
     }
     return TRUE;
