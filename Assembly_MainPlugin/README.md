@@ -16,9 +16,9 @@ A nonempty `current_version.custom_version` explicitly overrides that value.
 The registry is never read; custom display text does not prevent loading the
 actual version used for comparison.
 
-The row touches the bottom-right corner of the fitted menu picture. ERA stays
-at its bottom-left corner. MainMenuAPI image bounds exclude the surrounding
-canvas, frame and HD texture; native dialog bounds are the fallback when its
+The row touches the bottom-right corner of the padded menu picture. ERA stays
+at its bottom-left corner. MainMenuAPI bounds include black padding and exclude
+the frame and HD texture; native dialog bounds are the fallback when its
 background rendering is disabled or MainMenuAPI is absent.
 
 Geometry is fixed in code, independent of JSON and translated text: the title

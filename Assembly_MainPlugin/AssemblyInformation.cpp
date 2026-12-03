@@ -23,17 +23,8 @@ AssemblyInformation *AssemblyInformation::instance = nullptr;
 static mainmenu::background::Layout GetVersionLabelBounds(H3BaseDlg *dlg)
 {
     const bool customBackground = GetModuleHandleA("Interface_MainMenuAPI.era") && mainmenu::background::Enabled();
-    auto bounds = mainmenu::background::GetLayout(dlg, customBackground);
-    if (bounds.custom)
-    {
-        // Anchor to the fitted picture itself, not its surrounding canvas,
-        // frame or the HD texture around it.
-        bounds.x = bounds.assetX;
-        bounds.y = bounds.assetY;
-        bounds.width = bounds.assetWidth;
-        bounds.height = bounds.assetHeight;
-    }
-    return bounds;
+    // Black padding is part of the picture, just as for menu panels/logos.
+    return mainmenu::background::GetLayout(dlg, customBackground);
 }
 AssemblyInformation::AssemblyInformation(PatcherInstance *_pi)
     : IGamePatch(_pi), versions{&m_eraVersion, &m_localVersion, &m_remoteVersion}
