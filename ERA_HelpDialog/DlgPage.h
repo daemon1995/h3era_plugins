@@ -32,7 +32,7 @@ class DlgSection
     virtual void Redraw() = 0;
 };
 
-// A page owns ordinary H3 dialog items registered in MainDlg. It is not an
+// A page tracks ordinary H3 dialog items owned by MainDlg. It is not an
 // H3 dialog/panel and never draws directly to the screen.
 class DlgPage
 {

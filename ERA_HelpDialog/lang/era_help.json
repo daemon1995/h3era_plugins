@@ -1,202 +1,20 @@
 {
   "help": {
-    "dlg": {
-      "main": {
-        "header": [
-          {
-            "name": "Mods",
-            "hint": "Open the mods reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Hotkeys",
-            "hint": "Open the hotkeys reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Creatures",
-            "hint": "Open the creatures reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Artifacts",
-            "hint": "Open the artifacts reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Heroes",
-            "hint": "Open the heroes reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Secondary skills",
-            "hint": "Open the secondary skills reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Spells",
-            "hint": "Open the spells reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          },
-          {
-            "name": "Towns",
-            "hint": "Open the towns reference.",
-            "rmc": "Browse, combine filters and open an object card."
-          }
-        ]
-      }
-    },
     "creatures": {
-      "categories": [
-        {
-          "name": "All",
-          "hint": "Show all creatures.",
-          "rmc": "Available creatures. Use Sort to choose name, ID or faction/level/ID. Faction/level/ID orders creatures by faction, then level, then ID; creatures without a faction (-1) follow in ID order."
+      "categories": {
+        "0": {
+          "name": "All"
         },
-        {
-          "name": "Castle",
-          "hint": "Show Castle creatures.",
-          "rmc": "Castle creature portraits."
+        "10": {
+          "name": "Neutral"
         },
-        {
-          "name": "Rampart",
-          "hint": "Show Rampart creatures.",
-          "rmc": "Rampart creature portraits."
+        "11": {
+          "name": "War Machines"
         },
-        {
-          "name": "Tower",
-          "hint": "Show Tower creatures.",
-          "rmc": "Tower creature portraits."
-        },
-        {
-          "name": "Inferno",
-          "hint": "Show Inferno creatures.",
-          "rmc": "Inferno creature portraits."
-        },
-        {
-          "name": "Necropolis",
-          "hint": "Show Necropolis creatures.",
-          "rmc": "Necropolis creature portraits."
-        },
-        {
-          "name": "Dungeon",
-          "hint": "Show Dungeon creatures.",
-          "rmc": "Dungeon creature portraits."
-        },
-        {
-          "name": "Stronghold",
-          "hint": "Show Stronghold creatures.",
-          "rmc": "Stronghold creature portraits."
-        },
-        {
-          "name": "Fortress",
-          "hint": "Show Fortress creatures.",
-          "rmc": "Fortress creature portraits."
-        },
-        {
-          "name": "Conflux",
-          "hint": "Show Conflux creatures.",
-          "rmc": "Conflux creature portraits."
-        },
-        {
-          "name": "Neutral",
-          "hint": "Show neutral creatures.",
-          "rmc": "Creatures which do not belong to a town."
-        },
-        {
-          "name": "War Machines",
-          "hint": "Show war machines.",
-          "rmc": "Creatures registered with the siege weapon flag."
-        },
-        {
-          "name": "Commanders",
-          "hint": "Show commanders.",
-          "rmc": "Creatures registered as ERA commanders."
+        "12": {
+          "name": "Commanders"
         }
-      ],
-      "levels": [
-        {
-          "hint": "Show level 1 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 2 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 3 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 4 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 5 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 6 creatures.",
-          "rmc": "Click again to clear the level filter."
-        },
-        {
-          "hint": "Show level 7 creatures.",
-          "rmc": "Click again to clear the level filter."
-        }
-      ],
-      "towns": [
-        {
-          "name": "Castle",
-          "hint": "Show Castle creatures.",
-          "rmc": "Castle creature portraits."
-        },
-        {
-          "name": "Rampart",
-          "hint": "Show Rampart creatures.",
-          "rmc": "Rampart creature portraits."
-        },
-        {
-          "name": "Tower",
-          "hint": "Show Tower creatures.",
-          "rmc": "Tower creature portraits."
-        },
-        {
-          "name": "Inferno",
-          "hint": "Show Inferno creatures.",
-          "rmc": "Inferno creature portraits."
-        },
-        {
-          "name": "Necropolis",
-          "hint": "Show Necropolis creatures.",
-          "rmc": "Necropolis creature portraits."
-        },
-        {
-          "name": "Dungeon",
-          "hint": "Show Dungeon creatures.",
-          "rmc": "Dungeon creature portraits."
-        },
-        {
-          "name": "Stronghold",
-          "hint": "Show Stronghold creatures.",
-          "rmc": "Stronghold creature portraits."
-        },
-        {
-          "name": "Fortress",
-          "hint": "Show Fortress creatures.",
-          "rmc": "Fortress creature portraits."
-        },
-        {
-          "name": "Conflux",
-          "hint": "Show Conflux creatures.",
-          "rmc": "Conflux creature portraits."
-        },
-        {
-          "name": "Neutral",
-          "hint": "Show neutral creatures.",
-          "rmc": "Neutral creature portraits."
-        }
-      ],
-      "entries": {},
+      },
       "facets": [
         {
           "name": "Movement",
@@ -217,7 +35,6 @@
       ]
     },
     "ui": {
-      "title": "ERA reference library",
       "menu_button": "Help and reference",
       "mods": "Mods",
       "hotkeys": "Hotkeys",
@@ -230,33 +47,21 @@
       "all": "All",
       "neutral": "Neutral / independent",
       "search": "Search (Ctrl+F)",
-      "search_title": "Search the help catalogue",
-      "search_scope": "Search in",
       "resize": "Resize",
       "guide": "User guide",
       "clear": "Clear",
-      "results": "results",
       "reset_filters": "Reset filters",
-      "all_levels": "All levels",
-      "filter_hint": "Filter titles only.",
       "level_hint": "Click to toggle a level.",
       "no_results": "No matches.",
       "no_hotkeys": "No matching hotkeys.",
       "no_mods": "No mod help available.",
-      "filter": "Filter:",
-      "all_mods": "All mods",
-      "hotkey_source": "Hotkey source",
-      "filter_cycle_hint": "Press the left mouse button to choose a value.",
-      "search_label": "Search:",
       "search_hint": "Titles only. Ctrl+F: focus. Results: left to go, right for preview.",
       "search_result_hint": "Left: go to and highlight. Right: hold for preview.",
       "object_hint": "Left: open details. Right: hold for preview.",
       "plugins": "Plugins",
       "plugins_intro": "Plugin and patch files supplied by this mod:",
-      "plugins_empty": "\n\nNo .era, .dll or .bin files in this mod's EraPlugins folders.",
       "overview": "Overview",
       "search_placeholder": "Search",
-      "settings": "Settings",
       "mod_select_hint": "Choose the active mod.",
       "guide_hint": "Open the user guide.",
       "sort": "Sort:",
@@ -266,13 +71,8 @@
       "mana": "Mana",
       "strength": "Strength",
       "effect": "Effect",
-      "category": "Category",
       "help": "Help",
-      "notes": "Notes",
-      "symbol_clear": "X",
-      "symbol_search": ">",
-      "symbol_resize": "<>",
-      "symbol_settings": "*"
+      "notes": "Notes"
     },
     "contexts": {
       "0": "Unspecified",
@@ -341,8 +141,8 @@
               "action": "creatures:0",
               "x": 12,
               "y": 64,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -350,8 +150,8 @@
               "action": "artifacts:7",
               "x": 208,
               "y": 64,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -359,8 +159,8 @@
               "action": "heroes:0",
               "x": 12,
               "y": 100,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -368,8 +168,8 @@
               "action": "spells:15",
               "x": 208,
               "y": 100,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -377,8 +177,8 @@
               "action": "skills:2",
               "x": 12,
               "y": 136,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -386,8 +186,8 @@
               "action": "towns:0",
               "x": 208,
               "y": 136,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -395,8 +195,8 @@
               "action": "search",
               "x": 12,
               "y": 172,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
@@ -404,17 +204,17 @@
               "action": "guide",
               "x": 208,
               "y": 172,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "button",
               "value": "Back to quick guide",
-              "action": "mod:era help:1",
+              "action": "mod:era help:0",
               "x": 12,
               "y": 208,
-              "width": 376,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "image",
@@ -447,15 +247,15 @@
         },
         {
           "name": "Writing mod help",
-          "content": "Put the English JSON in Mods/<folder>/Lang/my_help.json and its Russian translation in Mods/<folder>/Lang/ru/my_help.json. Use the same filename and the actual lower-case folder key under help. Files must be UTF-8. See examples/help_authoring.json and AUTHORING.md.\n\nname is the displayed mod name; when absent the folder name is used. description adds an Overview article. categories contains articles with name and content. hotkeys is an object with a name and numeric records: keys, name, description, type. These entries document shortcuts; they do not install key handlers.\n\nContexts: EVERYWHERE, ADV_MAP, HERO, TOWN, COMBAT, MAIN_MENU, OTHER. Use consecutive numeric IDs. Reading ends after 32 missing records or index 4095. A nonempty hotkey list adds category 0 before the authored articles. Generated Overview and Plugins sections are appended.\n\nKeep descriptions with their own mod. Do not copy UI translations, another mod's content or this whole reference into your file."
+          "content": "Put the English JSON in Mods/<folder>/Lang/my_help.json and its Russian translation in Mods/<folder>/Lang/ru/my_help.json. Use the same filename and the actual lower-case folder key under help. Files must be UTF-8. See examples/help_authoring.json and AUTHORING.md.\n\nname is the displayed mod name; when absent the folder name is used. description adds an Overview article. categories contains articles with name and content. hotkeys is an object with a name and numeric records: keys, name, description, type. These entries document shortcuts; they do not install key handlers.\n\nContexts: EVERYWHERE, ADV_MAP, HERO, TOWN, COMBAT, MAIN_MENU, OTHER. Use consecutive numeric IDs. Reading ends after 32 missing records or index 4095. Overview comes first when present, followed by authored articles, Hotkeys and the dynamic Plugins list. Without Overview, the first authored article has index 0.\n\nKeep descriptions with their own mod. Do not copy UI translations, another mod's content or this whole reference into your file."
         },
         {
           "name": "Objects and actions",
-          "content": "objects supports text, image, button, link, erm and ErmFunction. A plain text object is appended to the article; overlay: 1 places it at x/y. Width, height and zOrder define its rectangle and drawing order inside the content panel. DEF images use group 0. Keep native image sizes and leave gaps between controls.\n\nButton/link actions run on left-button release. Object portraits and search results open on press. Actions: creatures:0, artifacts:7, heroes:0, spells:15, skills:2, towns:0, search, guide, mod:<folder>:<category>, http://..., https://... and erm:<function>. An external URL always asks for confirmation first.\n\nERM actions require a started map and an installed function. Merely reading JSON never executes actions. The working examples need no additional ERM script."
+          "content": "objects supports text, image, button, link, erm and ErmFunction. A plain text object is appended to the article; overlay: 1 places it at x/y. Width/height define text and image areas. Buttons use the native iHlpPage.def size; place them with x/y. zOrder defines drawing order inside the content panel. DEF images use group 0. Keep native image sizes and leave gaps between controls.\n\nButton/link actions run on left-button release. Object portraits and search results open on press. Actions: creatures:0, artifacts:7, heroes:0, spells:15, skills:2, towns:0, search, guide, mod:<folder>:<category>, http://..., https://... and erm:<function>. An external URL always asks for confirmation first.\n\nERM actions require a started map and an installed function. Merely reading JSON never executes actions. The working examples need no additional ERM script."
         },
         {
           "name": "API and compatibility",
-          "content": "Include headers/EraPluginsAPI/HelpDialogAPI.hpp in another plugin. ERAHelp_ShowDialog(page, subtype) opens the library; ERAHelp_ShowObject(page, id) reveals an object; ERAHelp_ShowObjectHint(page, id, popup) opens its card. Call after ERA initialization on the game UI thread.\n\nPage IDs: Mods 100, Hotkeys 101, Creatures 102, Artifacts 103, Towns 104, Heroes 107, Secondary skills 108 and Spells 109. A popup hint uses RMB_Show and requires the right button to be held. Modal cards have a close button; creatures use their native window only when the combat DEF is available; otherwise the compact card opens as a normal dialog. Invalid or unused IDs are rejected.\n\nCreature and artifact counts come from the game. Fixed tables support 163 heroes, 28 skills, 9 towns and 81 spells. Additional scripted tables need explicit integration. Cards show current table values and defaults, not predicted combat results.\n\nDocuments use the canonical help.<folder> root. Missing translations display their JSON key, as returned by ERA; there are no substitute labels. Legacy categories.hotkeys.content accepts key or keys; a usable preferred hotkeys list wins. Contexts also accept numeric values -1 through 6 and the documented aliases.\n\nMissing optional fields stay empty. Absent images and invalid DEF frames are skipped. Reading JSON and previewing search results never execute actions."
+          "content": "Include headers/EraPluginsAPI/HelpDialogAPI.hpp in another plugin. ERAHelp_ShowDialog(page, subtype) opens the library; ERAHelp_ShowObject(page, id) reveals an object; ERAHelp_ShowObjectHint(page, id, popup) opens its card. Call after ERA initialization on the game UI thread.\n\nPage IDs: Mods 100, Hotkeys 101, Creatures 102, Artifacts 103, Towns 104, Heroes 107, Secondary skills 108 and Spells 109. A popup hint uses RMB_Show and requires the right button to be held. Modal cards have a close button; creatures use their native window only when the combat DEF is available; otherwise the compact card opens as a normal dialog. Invalid or unused IDs are rejected.\n\nCreature and artifact counts come from the game. Fixed tables support 163 heroes, 28 skills, 9 towns and 81 spells. Additional scripted tables need explicit integration. Cards show current table values and defaults, not predicted combat results.\n\nDocuments use the canonical help.<folder> root. Missing UI translations use readable English fallback labels. Missing mod-authored translations may display their JSON key, as returned by ERA. Legacy categories.hotkeys.content accepts key or keys; a usable preferred hotkeys list wins. Contexts also accept numeric values -1 through 6 and the documented aliases.\n\nMissing optional fields stay empty. Absent images and invalid DEF frames are skipped. Reading JSON and previewing search results never execute actions."
         }
       ]
     },
@@ -476,8 +276,7 @@
         {
           "name": "Neutral alignment"
         }
-      ],
-      "entries": {}
+      ]
     },
     "artifacts": {
       "categories": [
@@ -500,7 +299,6 @@
           "name": "Special / other"
         }
       ],
-      "entries": {},
       "facets": [
         {
           "name": "Position",
@@ -535,39 +333,11 @@
       ]
     },
     "heroes": {
-      "categories": [
-        {
+      "categories": {
+        "0": {
           "name": "All"
-        },
-        {
-          "name": "Castle"
-        },
-        {
-          "name": "Rampart"
-        },
-        {
-          "name": "Tower"
-        },
-        {
-          "name": "Inferno"
-        },
-        {
-          "name": "Necropolis"
-        },
-        {
-          "name": "Dungeon"
-        },
-        {
-          "name": "Stronghold"
-        },
-        {
-          "name": "Fortress"
-        },
-        {
-          "name": "Conflux"
         }
-      ],
-      "entries": {}
+      }
     },
     "spells": {
       "categories": [
@@ -590,7 +360,6 @@
           "name": "Creature abilities"
         }
       ],
-      "entries": {},
       "facets": [
         {
           "name": "Use",
@@ -627,8 +396,7 @@
         {
           "name": "Economy / leadership"
         }
-      ],
-      "entries": {}
+      ]
     },
     "heroes iii": {
       "name": "Heroes III",
@@ -1248,8 +1016,8 @@
               "action": "https://sites.google.com/site/heroes3hd/eng/functionality",
               "x": 8,
               "y": 166,
-              "width": 180,
-              "height": 25
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "link",
@@ -1257,8 +1025,8 @@
               "action": "https://sites.google.com/site/heroes3hd/eng/tweaks",
               "x": 192,
               "y": 166,
-              "width": 145,
-              "height": 25
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "link",
@@ -1266,8 +1034,8 @@
               "action": "https://sites.google.com/site/heroes3hd/eng/description",
               "x": 8,
               "y": 199,
-              "width": 180,
-              "height": 25
+              "width": 175,
+              "height": 24
             }
           ]
         }

@@ -328,10 +328,10 @@ inline void ShowDetailsDialog(H3Dlg &dialog, bool popup)
     }
 }
 
-inline H3DlgCaptionButton *Button(H3Dlg *dialog, int x, int y, int width, int height, int id, LPCSTR text,
+inline H3DlgCaptionButton *Button(H3Dlg *dialog, int x, int y, int id, LPCSTR text,
                                   LPCSTR defName = "OVBUTN3.def")
 {
-    auto *button = H3DlgCaptionButton::Create(x, y, width, height, id, defName, text, NH3Dlg::Text::SMALL, 0, 0, false,
+    auto *button = H3DlgCaptionButton::Create(x, y, id, defName, text, NH3Dlg::Text::SMALL, 0, 0, false,
                                               0, eTextColor::REGULAR);
     if (button)
     {
@@ -350,7 +350,7 @@ inline H3DlgItem *IconButton(H3Dlg *dialog, int x, int y, int width, int height,
     if (def.Get() && def->widthDEF > 0 && def->heightDEF > 0)
         item = H3DlgDefButton::Create(x, y, width, height, id, defName, 0, 1, FALSE, 0);
     if (!item)
-        item = Button(nullptr, x, y, width, height, id, fallbackText, "OVBUTN2.def");
+        item = Button(nullptr, x, y, id, fallbackText, "OVBUTN2.def");
     if (item && dialog)
         dialog->AddItem(item);
     return item;

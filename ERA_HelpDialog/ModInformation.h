@@ -65,6 +65,8 @@ struct ModInformation
     H3String path;
     ModJsonDocument document;
     HotKeysCategory *hotkeysCategory = nullptr;
+    Category *overviewCategory = nullptr;
+    int authoredCategoryCount = 0;
     std::vector<Category *> categories;
     ModInformation(LPCSTR folder, UINT id, bool physicalMod = true);
     ~ModInformation();

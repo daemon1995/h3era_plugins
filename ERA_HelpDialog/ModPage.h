@@ -13,7 +13,6 @@ enum eItem
 {
     CATEGORY_FIRST = 16000,
     CATEGORY_SCROLLBAR = 15998,
-    CONTENT_SCROLLBAR = 15999,
     HOTKEY_CONTENT_SCROLLBAR = 15997
 };
 } // namespace modpage
@@ -76,8 +75,13 @@ class ModContentPage final : public DlgPage
     const Category *renderedCategory = nullptr;
     struct ObjectControls
     {
+        struct Action
+        {
+            H3DlgItem *item; // Borrowed from the parent H3Dlg.
+            const HelpObject *object; // Owned by ModInformation, which outlives this page.
+        };
         std::vector<H3DlgItem *> items;
-        std::vector<std::pair<int, const HelpObject *>> actions;
+        std::vector<Action> actions;
     };
     std::map<const Category *, ObjectControls> objectCache;
     ObjectControls *activeObjects = nullptr;

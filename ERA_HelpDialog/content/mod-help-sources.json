@@ -21,7 +21,8 @@
         "en_US": "readme.txt",
         "ru_RU": "readme_ru.txt"
       },
-      "filename": "era_help_trainer.json"
+      "filename": "era_help_trainer.json",
+      "hotkey_source": "Installed Data/s/lib/trainer.erm, 1000 trainerx - consts.erm, custom battlefield.erm; TrainerXNative source and README. Audited 2026-12-03. X and F12 are not TrainerX handlers."
     },
     "game enhancement mod": {
       "folder": "Game Enhancement Mod",

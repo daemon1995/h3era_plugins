@@ -117,7 +117,16 @@ ModInformation::ModInformation(LPCSTR folder, UINT identifier, bool physicalMod)
         hotkeysCategory->hotkeys.swap(hotkeys);
         hotkeysCategory->name = document.Read("hotkeys.name");
         hotkeysCategory->content = new Content();
-        categories.push_back(hotkeysCategory);
+    }
+    bool hasDescription = false;
+    const LPCSTR description = document.Read("description", hasDescription);
+    if (hasDescription && *description)
+    {
+        overviewCategory = new Category();
+        overviewCategory->name = helpdlg::Text("help.ui.overview");
+        overviewCategory->content = new Content();
+        overviewCategory->content->text = description;
+        categories.push_back(overviewCategory);
     }
     int missing = 0;
     for (int index = 0; index < kMaxEntries && missing < 32; ++index)
@@ -141,17 +150,10 @@ ModInformation::ModInformation(LPCSTR folder, UINT identifier, bool physicalMod)
         ReadObjects(document, prefix, *category->content);
         categories.push_back(category);
     }
-    bool hasDescription = false;
-    const LPCSTR description = document.Read("description", hasDescription);
-    if (hasDescription && *description)
-    {
-        auto *overview = new Category();
-        overview->name = helpdlg::Text("help.ui.overview");
-        overview->content = new Content();
-        overview->content->text = description;
-        categories.push_back(overview);
-    }
-    // Append generated sections so existing navigation indices stay valid.
+    authoredCategoryCount = static_cast<int>(categories.size()) - (overviewCategory ? 1 : 0);
+    // Overview, authored articles, hotkeys, then dynamic plugins.
+    if (hotkeysCategory)
+        categories.push_back(hotkeysCategory);
     if (physicalMod)
         if (auto *plugins = MakePluginsCategory(folder, document))
             categories.push_back(plugins);

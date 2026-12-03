@@ -139,9 +139,10 @@ MainDlg::MainDlg(int width, int height, int x, int y, eHelpPage page, int subtyp
 
     constexpr int bottomGap = 8;
     const int resizeX = guideButton ? guideButton->GetX() + guideButton->GetWidth() + bottomGap : 14;
-    auto *resize = H3DlgDefButton::Create(resizeX,
+    const bool canResize = H3GameWidth::Get() != 800 || H3GameHeight::Get() != 600;
+    auto *resize = canResize ? H3DlgDefButton::Create(resizeX,
                                           bottomBarY + (footerHeight - resizeHeight) / 2, buttons::RESIZE_DLG,
-                                          resizeDefName, 0, 1, FALSE, 0);
+                                          resizeDefName, 0, 1, FALSE, 0) : nullptr;
     if (resize)
     {
         AddItem(resize);
@@ -150,7 +151,7 @@ MainDlg::MainDlg(int width, int height, int x, int y, eHelpPage page, int subtyp
         resize->SetHints(helpdlg::Text("help.ui.resize"), nullptr, false);
     }
 
-    const int hintX = std::max(contentX, resizeX + resizeWidth + bottomGap);
+    const int hintX = std::max(contentX, resizeX + (resize ? resizeWidth + bottomGap : 0));
     const int hintWidth = std::max(100, okX - hintX - 6);
     const int hintY = bottomBarY + 1, hintHeight = footerHeight - 2;
     hintBackground.Set(helpdlg::CreateSelectorBackground(hintWidth, "ERAHDBAR.PCX", hintHeight, true));
@@ -235,7 +236,33 @@ bool MainDlg::EnsureModsLoaded()
     {
         const std::string folder = mod->path.String();
         if (session.modCategories.find(folder) == session.modCategories.end())
-            session.modCategories[folder] = ReadInt(("Mod." + folder + ".Category").c_str());
+        {
+            const std::string prefix = "Mod." + folder;
+            const std::string savedCategory = ReadIni((prefix + ".Category").c_str());
+            int category = helpdlg::ParseInt(savedCategory, 0);
+            const int schema = ReadInt((prefix + ".CategorySchema").c_str());
+            if (schema < 2)
+            {
+                const int overview = mod->overviewCategory ? 1 : 0;
+                const int hotkeys = mod->hotkeysCategory ? 1 : 0;
+                const int savedIndex = category;
+                for (int index = 0; index < static_cast<int>(mod->categories.size()); ++index)
+                {
+                    int oldIndex = index;
+                    if (overview && index == 0)
+                        oldIndex = mod->authoredCategoryCount + (schema == 0 ? hotkeys : 0);
+                    else if (index < overview + mod->authoredCategoryCount)
+                        oldIndex = index - overview + (schema == 0 ? hotkeys : 0);
+                    else if (schema == 0 && hotkeys && index == overview + mod->authoredCategoryCount)
+                        oldIndex = 0;
+                    if (!savedCategory.empty() && oldIndex == savedIndex)
+                        category = index;
+                    session.modScroll[folder + "." + std::to_string(index)] =
+                        ReadInt(("ModScroll." + folder + "." + std::to_string(oldIndex)).c_str());
+                }
+            }
+            session.modCategories[folder] = category;
+        }
         if (session.modFolder == mod->path.String())
             activeMod = mod;
     }
@@ -772,7 +799,10 @@ void MainDlg::StoreState()
                      std::to_string(filter.facets[facet]));
     }
     for (const auto &mod : session.modCategories)
+    {
         WriteIni(("Mod." + mod.first + ".Category").c_str(), std::to_string(mod.second));
+        WriteIni(("Mod." + mod.first + ".CategorySchema").c_str(), "2");
+    }
     for (const auto &scroll : session.modScroll)
         WriteIni(("ModScroll." + scroll.first).c_str(), std::to_string(scroll.second));
 }

@@ -136,7 +136,8 @@ ModContentPage::ModContentPage(const int x, const int y, const int width, const 
 {
     hotkeyInstance = this;
     AddFrame(pageX, pageY, pageWidth, pageHeight);
-    textScroll = H3DlgScrollableText::Create(h3_NullString, pageX + 10, pageY + 8, pageWidth - 28, pageHeight - 16,
+    // Width includes the native scrollbar: textX + textWidth - 16 == pageX + pageWidth - 22.
+    textScroll = H3DlgScrollableText::Create(h3_NullString, pageX + 10, pageY + 8, pageWidth - 16, pageHeight - 16,
                                              NH3Dlg::Text::MEDIUM, eTextColor::REGULAR, false);
     AddScrollableText(textScroll);
 
@@ -187,11 +188,8 @@ void ModContentPage::SetCategory(const int index)
 {
     if (renderedCategory)
         scrollPositions[renderedCategory] = ScrollPosition();
-    const Category *previous = renderedCategory;
     activeCategory = std::max(0, index);
     RebuildText();
-    if (renderedCategory && renderedCategory != previous)
-        SetScrollPosition(scrollPositions[renderedCategory]);
 }
 
 void ModContentPage::RefreshVisibility()
@@ -290,9 +288,9 @@ void ModContentPage::RebuildObjects(const Category *category)
         }
         else
         {
-            item = helpdlg::Button(nullptr, left, top, width, height, id, object.value, PAGE_BUTTON_DEF);
+            item = helpdlg::Button(nullptr, left, top, id, object.value, PAGE_BUTTON_DEF);
             if (item && *object.action)
-                actions.emplace_back(id, &object);
+                actions.push_back({item, &object});
         }
         if (item)
         {
@@ -309,9 +307,8 @@ void ModContentPage::RebuildHotkeyRows()
     std::vector<helpdlg::HotkeyLine> entries;
     if (activeMod && activeMod->hotkeysCategory)
     {
-        const LPCSTR source = activeMod->name;
         for (const auto &hotkey : activeMod->hotkeysCategory->hotkeys)
-            entries.push_back({helpdlg::HotkeyContext(hotkey.type), source, hotkey.keys, hotkey.name,
+            entries.push_back({helpdlg::HotkeyContext(hotkey.type), h3_NullString, hotkey.keys, hotkey.name,
                                static_cast<int>(activeMod->id), hotkey.id, hotkey.description});
     }
     std::stable_sort(entries.begin(), entries.end(), [](const helpdlg::HotkeyLine &a, const helpdlg::HotkeyLine &b) {
@@ -334,8 +331,6 @@ void ModContentPage::RebuildHotkeyRows()
         HotkeyDisplayLine row;
         row.left = std::string("[") + entry.keys + "]";
         row.right = entry.name;
-        if (*entry.source)
-            row.right += std::string(" (") + entry.source + ")";
         hotkeyLines.push_back(std::move(row));
     }
     if (hotkeyLines.empty())
@@ -488,6 +483,8 @@ void ModContentPage::SetScrollPosition(int position)
 
 void ModContentPage::SetVisible(BOOL state) noexcept
 {
+    if (isVisible == state)
+        return;
     DlgPage::SetVisible(state);
     // DlgPage tracks controls from every previously rendered mod category.
     // Re-apply the current rendering mode immediately after its broad show/hide pass.
@@ -531,14 +528,14 @@ BOOL ModContentPage::ProcessMessage(H3Msg &msg)
     // overlay. Resolve the visible action by its rectangle, in reverse z-order.
     for (auto action = activeObjects->actions.rbegin(); action != activeObjects->actions.rend(); ++action)
     {
-        auto *item = dialog->GetH3DlgItem(action->first);
-        if (!item || !item->IsVisible())
+        auto *item = action->item;
+        if (!item || !item->IsVisible() || !item->IsEnabled() || !item->IsActive())
             continue;
         const bool inside = mouseX >= item->GetX() && mouseX < item->GetX() + item->GetWidth() &&
                             mouseY >= item->GetY() && mouseY < item->GetY() + item->GetHeight();
-        if (action->first == msg.itemId || inside)
+        if (item->GetID() == msg.itemId || inside)
         {
-            const auto &object = *action->second;
+            const auto &object = *action->object;
             pendingAction = object.action;
             if (object.kind == eHelpObjectKind::ErmFunction && strncmp(object.action, "erm:", 4))
                 pendingAction = H3String::Format("erm:%s", object.action);
@@ -554,6 +551,7 @@ void __fastcall ModContentPage::HotkeyScrollProc(INT32 tick, H3BaseDlg *)
     {
         hotkeyInstance->hotkeyFirstLine = tick;
         hotkeyInstance->RenderHotkeyRows();
+        // SetText updates the controls; the native scrollbar redraws only itself.
         hotkeyInstance->RedrawDialog();
     }
 }

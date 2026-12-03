@@ -36,8 +36,8 @@
               "action": "creatures:0",
               "x": 12,
               "y": 72,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             },
             {
               "kind": "image",
@@ -69,8 +69,8 @@
               "action": "HelpDialog_Example",
               "x": 12,
               "y": 112,
-              "width": 180,
-              "height": 30
+              "width": 175,
+              "height": 24
             }
           ]
         }
