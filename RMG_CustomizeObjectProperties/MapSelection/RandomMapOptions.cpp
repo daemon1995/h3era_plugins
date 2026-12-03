@@ -416,6 +416,8 @@ H3SelectScenarioDialog *__stdcall ScenarioCtor(HiHook *h, H3SelectScenarioDialog
     settingsLoaded = false;
     restorePlayers = false;
     auto *result = THISCALL_2(H3SelectScenarioDialog *, h->GetDefaultFunc(), dlg, mode);
+    // Other constructor hooks may finish installing their menu handlers during the call above.
+    InitHdMenu();
     if (IsNewLocalGame(dlg) && ReadInt("XXL", "RememberSettings", -1) == -1)
         SetRememberSettings(false);
     CreateRememberSettingsControl(dlg);

@@ -225,19 +225,16 @@ struct GeneratedInfo
 {
   private:
     const H3RmgRandomMapGenerator *activeRmg = nullptr;
-    int maxObjectSubtype = NULL;
+    int totalSubtypeCount = 0;
+    UINT zoneCount = 0;
+    std::array<int, H3_MAX_OBJECTS + 1> typeOffsets{};
+    std::array<int, H3_MAX_OBJECTS> subtypeCounts{};
     int FindLimitIndex(int type, int subtype, bool pandoraVariant) const noexcept;
     // allocated fields
-    union {
-        struct
-        {
-            int *mapGeneratedBySubtype;
-            int *eachZoneGeneratedBySubtype;
-            int *zoneLimitsBySubtype;
-            int *mapLimitsBySubtype;
-        };
-        int *arrays[4];
-    };
+    int *mapGeneratedBySubtype = nullptr;
+    int *eachZoneGeneratedBySubtype = nullptr;
+    int *zoneLimitsBySubtype = nullptr;
+    int *mapLimitsBySubtype = nullptr;
     std::unordered_map<const H3RmgObject *, int> generatedObjectVirtualSubtypes;
 
   public:

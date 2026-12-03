@@ -13,6 +13,14 @@ namespace mapselection
 namespace
 {
 DWORD hdBase = 0;
+struct HdMenuOffsets
+{
+    DWORD preview, templates, alliances, broadcast;
+    DWORD templateChoice, templateCount, templateLabels, teams, roads;
+};
+HdMenuOffsets hdMenu{};
+HiHook* menuHook = nullptr;
+HiHook* receiveHook = nullptr;
 std::deque<void*> deferredPackets;
 int modalDepth = 0;
 constexpr int TEMPLATE_MAX_ROWS = 20;
@@ -28,9 +36,9 @@ LPCSTR __stdcall ScenarioName(HiHook* hook, H3SelectScenarioDialog* dlg, int ind
 {
     if (hdBase && IsNewGame(dlg) && dlg->randomMapGeneration)
     {
-        const int choice = IntAt(hdBase + 0xFAE88);
-        const int count = IntAt(hdBase + 0x28C32C);
-        auto** labels = reinterpret_cast<LPCSTR*>(DwordAt(hdBase + 0x28C2CC));
+        const int choice = IntAt(hdBase + hdMenu.templateChoice);
+        const int count = IntAt(hdBase + hdMenu.templateCount);
+        auto** labels = reinterpret_cast<LPCSTR*>(DwordAt(hdBase + hdMenu.templateLabels));
         if (labels && choice >= 0 && choice < count && count <= 4096 && labels[choice] && labels[choice][0])
             return labels[choice];
     }
@@ -139,7 +147,7 @@ class TemplateDialog : public MenuDialog
             if (msg.itemId >= 100 && msg.itemId < 100 + rows && top + msg.itemId - 100 < int(filtered.size()))
             {
                 choice = filtered[top + msg.itemId - 100];
-                IntAt(hdBase + 0xFAE88) = choice;
+                IntAt(hdBase + hdMenu.templateChoice) = choice;
                 Stop();
             }
             else if (msg.itemId == 2) Stop();
@@ -169,8 +177,8 @@ class TemplateDialog : public MenuDialog
     }
   public:
     TemplateDialog(H3SelectScenarioDialog* owner, int x, int y)
-        : MenuDialog(owner, TemplateWidth(owner), (TemplateRows() + 1) * ROW_HEIGHT, false), rows(TemplateRows()), count(IntAt(hdBase + 0x28C32C)),
-          choice(IntAt(hdBase + 0xFAE88)), labels(reinterpret_cast<LPCSTR*>(DwordAt(hdBase + 0x28C2CC)))
+        : MenuDialog(owner, TemplateWidth(owner), (TemplateRows() + 1) * ROW_HEIGHT, false), rows(TemplateRows()), count(IntAt(hdBase + hdMenu.templateCount)),
+          choice(IntAt(hdBase + hdMenu.templateChoice)), labels(reinterpret_cast<LPCSTR*>(DwordAt(hdBase + hdMenu.templateLabels)))
     {
         if (count < 0 || count > 4096 || !labels) count = 0;
         xDlg = std::max(0, std::min(x, H3GameWidth::Get() - widthDlg));
@@ -255,7 +263,7 @@ class AllianceDialog : public MenuDialog
             for (int row = 0; row < count; ++row)
                 if (teams[rows[row]] == team && mapping[team] == 0xFF) mapping[team] = next++;
         for (int row = 0; row < count; ++row) teams[rows[row]] = mapping[teams[rows[row]]];
-        std::memcpy(reinterpret_cast<void*>(hdBase + 0xF4C28), teams, sizeof(teams));
+        std::memcpy(reinterpret_cast<void*>(hdBase + hdMenu.teams), teams, sizeof(teams));
         Stop();
     }
     virtual BOOL DialogProc(H3Msg& msg) override
@@ -276,7 +284,7 @@ class AllianceDialog : public MenuDialog
     AllianceDialog(H3SelectScenarioDialog* owner) : MenuDialog(owner, AllianceWidth(), AllianceHeight())
     {
         flags |= 0x10;
-        std::memcpy(teams, reinterpret_cast<void*>(hdBase + 0xF4C28), sizeof(teams));
+        std::memcpy(teams, reinterpret_cast<void*>(hdBase + hdMenu.teams), sizeof(teams));
         CreateText(0, 32, AllianceWidth(), 42, Text("title.alliances"), NH3Dlg::Text::MEDIUM,
                    eTextColor::GOLD, 10);
         for (int color = 0; color < 8; ++color)
@@ -368,10 +376,10 @@ int __stdcall MenuProc(HiHook* hook, H3SelectScenarioDialog* dlg, H3Msg* msg)
         }
         if (msg->command == eMsgCommand::MOUSE_BUTTON)
         {
-            if (id == REMEMBER_SETTINGS_ID && msg->IsLeftDown())
+            if (id == REMEMBER_SETTINGS_ID && msg->IsLeftClick())
             {
                 ToggleRememberSettings(dlg);
-                return 1;
+                return 0;
             }
             const int color = PlayerControlColor(id);
             const bool left = msg->IsLeftDown() || msg->IsLeftClick();
@@ -396,21 +404,19 @@ int __stdcall MenuProc(HiHook* hook, H3SelectScenarioDialog* dlg, H3Msg* msg)
                 auto* item = dlg->GetH3DlgItem(id);
                 if (item && item->IsVisible() && item->IsEnabled())
                 {
-                    BYTE* roads = reinterpret_cast<BYTE*>(hdBase + 0xF4BD8);
+                    BYTE* roads = reinterpret_cast<BYTE*>(hdBase + hdMenu.roads);
                     roads[id - 7007] = !roads[id - 7007];
                     // The native HD road control's frame is a dword at +0x34.
                     IntAt(DWORD(item) + 0x34) = roads[id - 7007];
                     item->Draw(); item->Refresh();
-                    CDECL_6(int, hdBase + 0xB1DF0, eNetwork::HD_LOBBY_MESSAGE, 4, 6, int(roads[0]), int(roads[1]), int(roads[2]));
+                    CDECL_6(int, hdBase + hdMenu.broadcast, eNetwork::HD_LOBBY_MESSAGE, 4, 6, int(roads[0]), int(roads[1]), int(roads[2]));
                 }
                 return 1;
             }
         }
     }
-    // Preserve HD's folder browser, timer controls, map validation and backend
-    // notifications. Its former native hook is undone; this is the sole entry.
-    const int result = hdBase ? STDCALL_3(int, hdBase + 0xA3750, hook, dlg, msg)
-                              : THISCALL_2(int, hook->GetDefaultFunc(), dlg, msg);
+    // Keep HD and other plugins in the normal patcher chain, exactly once.
+    const int result = THISCALL_2(int, hook->GetDefaultFunc(), dlg, msg);
     UpdateMenuControls(dlg);
     return result;
 }
@@ -431,6 +437,53 @@ HdPatch FindHdAt(DWORD address, int type)
             found = {patch, position};
     }
     return found;
+}
+
+bool PlaceLast(HiHook* hook)
+{
+    if (hook->IsApplied() && globalPatcher->GetLastHiHookAt(hook->GetAddress()) == hook)
+        return true;
+
+    const bool wasApplied = hook->IsApplied() != FALSE;
+    int previousPosition = 0;
+    if (wasApplied)
+    {
+        for (Patch* patch = globalPatcher->GetFirstPatchAt(hook->GetAddress()); patch && patch != hook;
+             patch = patch->GetAppliedAfter())
+            ++previousPosition;
+        hook->Undo();
+        if (hook->IsApplied())
+            return false;
+    }
+    int position = 0;
+    for (Patch* patch = globalPatcher->GetFirstPatchAt(hook->GetAddress()); patch; patch = patch->GetAppliedAfter())
+        ++position;
+    // Last applied HiHook executes first. Only move our hook; keep all other ordering intact.
+    if (hook->ApplyInsert(position) >= 0 && hook->IsApplied())
+        return true;
+    if (hook->IsApplied())
+        hook->Undo();
+    if (wasApplied)
+        hook->ApplyInsert(previousPosition);
+    return false;
+}
+
+bool EnsureMenuHooks()
+{
+    if (menuHook && receiveHook)
+        return PlaceLast(menuHook) && PlaceLast(receiveHook);
+
+    auto* menu = _PI->CreateHiHook(0x587FD0, SPLICE_, EXTENDED_, THISCALL_, reinterpret_cast<void*>(MenuProc));
+    auto* receive = _PI->CreateHiHook(0x5547F0, SPLICE_, EXTENDED_, FASTCALL_, reinterpret_cast<void*>(ReceivePacket));
+    if (!menu || !receive || !PlaceLast(menu) || !PlaceLast(receive))
+    {
+        if (receive) receive->Destroy();
+        if (menu) menu->Destroy();
+        return false;
+    }
+    menuHook = menu;
+    receiveHook = receive;
+    return true;
 }
 }
 
@@ -523,10 +576,10 @@ INT MenuDialog::vDialogProc(H3Msg& msg)
 void PreviewHero(int hero)
 {
     if (hdBase && hero >= 0 && hero < limits::TOTAL_HEROES)
-        STDCALL_1(int, hdBase + 0x97180, hero);
+        STDCALL_1(int, hdBase + hdMenu.preview, hero);
 }
 
-bool InstallHdMenu(HMODULE module)
+bool InstallHdFeatures(HMODULE module)
 {
     if (hdBase) return true;
     auto* base = reinterpret_cast<BYTE*>(module);
@@ -537,21 +590,33 @@ bool InstallHdMenu(HMODULE module)
     // Verified against D29DFFE0...7DB9AF1A. Old IDB addresses are never used.
     static const BYTE preview[] = {0x55,0x8B,0xEC,0x81,0xEC,0xC0,1,0,0,0x56,0x69,0x45,8,0x92,4,0};
     static const BYTE templates[] = {0x55,0x8B,0xEC,0x83,0xEC,0x4C,0xC6,0x45,0xFD,0xE8};
-    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386 ||
-        nt->FileHeader.TimeDateStamp != 0x6ADDE7AD || nt->OptionalHeader.SizeOfImage != 0x2B1000 ||
-        std::memcmp(base + 0x97180, preview, sizeof(preview)) ||
-        std::memcmp(base + 0xA1920, templates, sizeof(templates)))
+    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->FileHeader.Machine != IMAGE_FILE_MACHINE_I386)
+        return false;
+    HdMenuOffsets offsets{};
+    if (nt->FileHeader.TimeDateStamp == 0x6ADDE7AD && nt->OptionalHeader.SizeOfImage == 0x2B1000)
+        offsets = {0x97180, 0xA1920, 0xA1FD0, 0xB1DF0,
+                   0xFAE88, 0x28C32C, 0x28C2CC, 0xF4C28, 0xF4BD8};
+    // F225AEDF...24165553: installed HD_WOG, built 2026-11-25.
+    else if (nt->FileHeader.TimeDateStamp == 0x6B072685 && nt->OptionalHeader.SizeOfImage == 0x2B2000)
+        offsets = {0x971F0, 0xA1990, 0xA2040, 0xB2060,
+                   0xFBE88, 0x28D32C, 0x28D2CC, 0xF5C28, 0xF5BD8};
+    else
+        return false;
+    static const BYTE alliances[] = {0x55,0x8B,0xEC,0x81,0xEC,0x8C,1,0,0};
+    static const BYTE broadcast[] = {0x55,0x8B,0xEC,0x53,0x56,0x57,0x8B,0x7D,0x0C,0xB8,0x92,0x74,0x61,0};
+    if (std::memcmp(base + offsets.preview, preview, sizeof(preview)) ||
+        std::memcmp(base + offsets.templates, templates, sizeof(templates)) ||
+        std::memcmp(base + offsets.alliances, alliances, sizeof(alliances)) ||
+        std::memcmp(base + offsets.broadcast, broadcast, sizeof(broadcast)))
     {
         return false;
     }
-    HdPatch previous[] = {FindHdAt(0x587FD0, HIHOOK_), FindHdAt(0x586103, LOHOOK_), FindHdAt(0x5854BE, LOHOOK_)};
-    if (!previous[0].patch) return false; // HD.TE can finish initialization later.
+    HdPatch previous[] = {FindHdAt(0x586103, LOHOOK_), FindHdAt(0x5854BE, LOHOOK_)};
     hdBase = DWORD(base);
+    hdMenu = offsets;
     Patch* replacements[] = {
-        _PI->CreateHiHook(0x587FD0, SPLICE_, EXTENDED_, THISCALL_, reinterpret_cast<void*>(MenuProc)),
-        _PI->CreateHiHook(hdBase + 0xA1920, SPLICE_, EXTENDED_, STDCALL_, reinterpret_cast<void*>(Templates)),
-        _PI->CreateHiHook(hdBase + 0xA1FD0, SPLICE_, EXTENDED_, CDECL_, reinterpret_cast<void*>(Alliances)),
-        _PI->CreateHiHook(0x5547F0, SPLICE_, EXTENDED_, FASTCALL_, reinterpret_cast<void*>(ReceivePacket))};
+        _PI->CreateHiHook(hdBase + hdMenu.templates, SPLICE_, EXTENDED_, STDCALL_, reinterpret_cast<void*>(Templates)),
+        _PI->CreateHiHook(hdBase + hdMenu.alliances, SPLICE_, EXTENDED_, CDECL_, reinterpret_cast<void*>(Alliances))};
     bool ok = true;
     for (auto* patch : replacements) if (!patch) ok = false;
     if (ok)
@@ -566,7 +631,7 @@ bool InstallHdMenu(HMODULE module)
             if (patch->Apply() < 0 || !patch->IsApplied()) { ok = false; break; }
     if (!ok)
     {
-        for (int i = 3; i >= 0; --i)
+        for (int i = 1; i >= 0; --i)
             if (replacements[i]) replacements[i]->Destroy();
         for (const auto& saved : previous)
             if (saved.patch && !saved.patch->IsApplied()) saved.patch->ApplyInsert(saved.position);
@@ -578,15 +643,15 @@ bool InstallHdMenu(HMODULE module)
 
 bool InitHdMenu()
 {
-    HMODULE module = GetModuleHandleA("HD_WOG.dll");
-    if (module) return InstallHdMenu(module);
-    static bool nativeInstalled = false;
-    if (!nativeInstalled)
+    if (!EnsureMenuHooks())
     {
-        _PI->WriteHiHook(0x587FD0, SPLICE_, EXTENDED_, THISCALL_, MenuProc);
-        _PI->WriteHiHook(0x5547F0, SPLICE_, EXTENDED_, FASTCALL_, ReceivePacket);
-        nativeInstalled = true;
+        if (Era::WriteLog)
+            Era::WriteLog("RMG.MapSelection", "Menu hooks", "Failed to install/order the menu hook chain.");
+        return false;
     }
+    HMODULE module = GetModuleHandleA("HD_WOG.dll");
+    if (module)
+        InstallHdFeatures(module);
     return true;
 }
 }

@@ -1,5 +1,6 @@
-#include <process.h>
 #include <unordered_map>
+#include <memory>
+#include <new>
 
 #include "Assets.h"
 #include "pch.h"
@@ -216,9 +217,29 @@ H3MainSetup *RMG_SettingsDlg::mainSetup = nullptr;
 BOOL RMG_SettingsDlg::isDlgTextEditInput = false;
 BOOL RMG_SettingsDlg::userHasAccessToDlg = false;
 
+RMGDialogDataManager::~RMGDialogDataManager()
+{
+    for (auto &page : pageObjects)
+    {
+        for (auto &root : page)
+        {
+            auto *node = root.next;
+            while (node && node != &root)
+            {
+                auto *next = node->next;
+                delete node;
+                node = next;
+            }
+            root.next = nullptr;
+        }
+    }
+}
+
 RMG_SettingsDlg::RMG_SettingsDlg(int width, int height, int x = -1, int y = -1)
     : H3Dlg(width, height, x, y, false, false), m_currentPage(nullptr)
 {
+    if (mainSetup)
+        CopyOriginalObjectDefsIntoPcx16();
 
     RMG_SettingsDlg::ObjectsPanel::id = 0;
 
@@ -1008,8 +1029,7 @@ int __fastcall RMG_SettingsDlg::RMGDlgOptionsButtonProc(void *msg)
     {
         if (h3msg->IsLeftClick())
         {
-            RMG_SettingsDlg dlg(800, 600);
-            dlg.Start();
+            ShowDialog();
         }
     }
 
@@ -1030,8 +1050,17 @@ RMG_SettingsDlg::~RMG_SettingsDlg()
 
     RMG_SettingsDlg::Page::dlg = nullptr;
     instance = nullptr;
+
 }
 
+void RMG_SettingsDlg::ShowDialog()
+{
+    {
+        RMG_SettingsDlg dlg(800, 600);
+        dlg.Start();
+    } // Destroy native dialog items before releasing their shared previews.
+    ReleaseOriginalObjectPcx16();
+}
 void RMG_SettingsDlg::ObjectsPage::SetVisible(const BOOL state)
 {
     // hide items step by step
@@ -1776,11 +1805,6 @@ void __fastcall RMG_SettingsDlg::ObjectsPage::HorizontalScrollBarProc(INT32 tick
 
 BOOL RMG_SettingsDlg::OnCreate()
 {
-    const size_t size = m_pages.size();
-
-    if (!size)
-        return true;
-
     for (Page *page : m_pages)
     {
         page->FillObjects(0);
@@ -2082,6 +2106,29 @@ extender::eRmgDlgObjectPage RMG_SettingsDlg::GetObjectAttributesPageByObjectType
 
 namespace
 {
+constexpr int OBJECT_PCX_WIDTH = 44;
+constexpr int OBJECT_PCX_HEIGHT = 44;
+
+struct PreviewPcxDeleter
+{
+    void operator()(H3LoadedPcx16 *pcx) const noexcept
+    {
+        if (pcx)
+            pcx->Destroy();
+    }
+};
+
+using PreviewPcxOwner = std::unique_ptr<H3LoadedPcx16, PreviewPcxDeleter>;
+
+std::unordered_map<std::string, PreviewPcxOwner> &GetPreviewPcxCache()
+{
+    // Raw pointers borrow these images only while a settings dialog is open.
+    static std::unordered_map<std::string, PreviewPcxOwner> cache;
+    return cache;
+}
+
+void ResizeObjectPcx(GraphicalAttributes &attributes);
+
 H3LoadedPcx16 *CopyDefFrameWithoutTransparentBorder(H3LoadedDef *def, H3DefFrame *frame)
 {
     if (!def || !frame || frame->width <= 0 || frame->height <= 0)
@@ -2164,24 +2211,77 @@ H3LoadedPcx16 *CopyDefFrameWithoutTransparentBorder(H3LoadedDef *def, H3DefFrame
 
 void RMG_SettingsDlg::CopyOriginalObjectDefsIntoPcx16()
 {
+    auto &cache = GetPreviewPcxCache();
     for (auto &vec : m_data.GetPages())
     {
         for (auto &attributes : vec)
         {
             auto *workingAttributes = &attributes;
-
             do
             {
-                H3LoadedDef *def = H3LoadedDef::Load(workingAttributes->attributes->defName.String());
-                if (def)
+                std::string key(workingAttributes->attributes->defName.String());
+                if (!key.empty())
+                    CharLowerBuffA(&key[0], static_cast<DWORD>(key.size()));
+                // Include every render-affecting input in the shared image identity.
+                key += "|g=0|f=0|w=" + std::to_string(OBJECT_PCX_WIDTH) + "|h=" +
+                       std::to_string(OBJECT_PCX_HEIGHT) + "|b=" + std::to_string(H3BitMode::Get());
+                auto cached = cache.find(key);
+                if (cached != cache.end())
                 {
-                    const auto frame = def->GetGroupFrame(0, 0);
-                    workingAttributes->objectPcx = CopyDefFrameWithoutTransparentBorder(def, frame);
-                    def->Dereference();
+                    workingAttributes->objectPcx = cached->second.get();
                 }
-                // if we have more graphics
-            } while (workingAttributes = workingAttributes->next);
+                else
+                {
+                    // Never resize an image borrowed from a previous preparation.
+                    workingAttributes->objectPcx = nullptr;
+                    H3LoadedDef *def = H3LoadedDef::Load(workingAttributes->attributes->defName.String());
+                    if (def)
+                    {
+                        const auto frame = def->GetGroupFrame(0, 0);
+                        workingAttributes->objectPcx = CopyDefFrameWithoutTransparentBorder(def, frame);
+                        def->Dereference();
+                    }
+                    ResizeObjectPcx(*workingAttributes);
+                    if (workingAttributes->objectPcx)
+                    {
+                        auto inserted = cache.emplace(key, PreviewPcxOwner(workingAttributes->objectPcx));
+                        workingAttributes->objectPcx = inserted.first->second.get();
+                    }
+                }
+                // Publish a complete circular chain before the dialog can use it.
+                auto *next = workingAttributes->next;
+                if (!next || next == &attributes)
+                {
+                    workingAttributes->next = &attributes;
+                    break;
+                }
+                workingAttributes = next;
+            } while (workingAttributes);
         }
+    }
+}
+void RMG_SettingsDlg::ReleaseOriginalObjectPcx16() noexcept
+{
+    for (auto &page : m_data.GetPages())
+    {
+        for (auto &root : page)
+        {
+            auto *node = &root;
+            do
+            {
+                node->objectPcx = nullptr;
+                node = node->next;
+            } while (node && node != &root);
+        }
+    }
+    auto &cache = GetPreviewPcxCache();
+    cache.clear(); // Images and keys must be freed even if an empty map cannot be allocated.
+    try
+    {
+        std::unordered_map<std::string, PreviewPcxOwner>().swap(cache);
+    }
+    catch (const std::bad_alloc &)
+    {
     }
 }
 
@@ -2310,8 +2410,7 @@ _LHF_(RMG_SettingsDlg::Dlg_SelectScenario_Proc)
         if (itemId == itemIds::DLG_SETTINGS_BUTTON_ID && subtype == eMsgSubtype::LBUTTON_CLICK &&
             mapselection::IsSelectionAuthority())
         {
-            RMG_SettingsDlg dlg(800, 600);
-            dlg.Start();
+            ShowDialog();
         }
 
         if (auto dlg = msg->GetDlg())
@@ -2530,9 +2629,6 @@ void __stdcall RMG_SettingsDlg::NewScenarioDlg_Create(HiHook *hook, H3SelectScen
 
 namespace
 {
-constexpr int OBJECT_PCX_WIDTH = 44;
-constexpr int OBJECT_PCX_HEIGHT = 44;
-
 void ResizeObjectPcx(GraphicalAttributes &attributes)
 {
     H3LoadedPcx16 *sourcePcx = attributes.objectPcx;
@@ -2565,32 +2661,6 @@ void ResizeObjectPcx(GraphicalAttributes &attributes)
 }
 } // namespace
 
-void __cdecl CreateResizedObjectPcx(void *)
-{
-
-    auto &objectAttributes = RMG_SettingsDlg::GetObjectAttributes();
-
-    for (auto &attributesVector : objectAttributes)
-    {
-        for (auto &attributes : attributesVector)
-        {
-            GraphicalAttributes *current = &attributes;
-            while (current)
-            {
-                ResizeObjectPcx(*current);
-
-                GraphicalAttributes *next = current->next;
-                if (!next || next == &attributes)
-                {
-                    current->next = &attributes;
-                    break;
-                }
-                current = next;
-            }
-        }
-    }
-}
-
 // create resized graphics for dialog
 void __stdcall GameStart(HiHook *hook, const DWORD a1)
 {
@@ -2601,11 +2671,7 @@ void __stdcall GameStart(HiHook *hook, const DWORD a1)
 
     //    auto replaceObjectTxtWithZaobjectTxtPatch = _PI->Write
 
-    if (RMG_SettingsDlg::CreateObjectPrototypesLists(genList))
-    {
-        RMG_SettingsDlg::CopyOriginalObjectDefsIntoPcx16();
-        _beginthread(CreateResizedObjectPcx, 0, nullptr);
-    }
+    RMG_SettingsDlg::CreateObjectPrototypesLists(genList);
 }
 _ERH_(RMG_SettingsDlg::OnAfterReloadLanguageData)
 {

@@ -4,6 +4,7 @@ namespace mapselection
 {
 constexpr int REQUEST_PLAYER_CHOICE = 0x524D4701;
 LPCSTR Text(LPCSTR key);
+// Ensure the version-independent menu/receive chain; attach verified HD extras when available.
 bool InitHdMenu();
 void InstallScenarioName();
 void PreviewHero(int hero);

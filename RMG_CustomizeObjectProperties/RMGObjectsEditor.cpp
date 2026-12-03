@@ -1,4 +1,7 @@
 #include <unordered_set>
+#include <limits>
+#include <new>
+#include <stdexcept>
 
 #include "pch.h"
 
@@ -1110,25 +1113,21 @@ void RMGObjectsEditor::CreatePatches()
 
 } // namespace editor
 
-inline int index3D(const int zoneId, const int objType, const int objSubtype, const int typesNum, const int lineSize)
-{
-    return zoneId * typesNum * lineSize + objType * lineSize + objSubtype;
-}
-inline int index2D(const int objType, const int objSubtype, const int lineSize)
-{
-    return objType * lineSize + objSubtype;
-}
-
 void GeneratedInfo::IncreaseObjectsCounters(const H3RmgObjectProperties *prop, const int zoneId,
                                             const int settingsSubtype)
 {
     const int subtype = settingsSubtype >= 0 ? settingsSubtype : prop->subtype;
+    // Placement also visits objects without a tracked generator (for example, zone connections).
+    if (prop->type < 0 || prop->type >= H3_MAX_OBJECTS || subtype < 0 || subtype >= subtypeCounts[prop->type] ||
+        zoneId < 0 || UINT(zoneId) >= zoneCount)
+        return;
     // increment number of zone generated subtypes of that obj type
-    const int index3 = index3D(zoneId, prop->type, subtype, H3_MAX_OBJECTS, maxObjectSubtype);
+    const size_t index3 = static_cast<size_t>(zoneId) * static_cast<size_t>(totalSubtypeCount) +
+                          static_cast<size_t>(typeOffsets[prop->type] + subtype);
     eachZoneGeneratedBySubtype[index3]++;
 
     // increment number of map generated subtypes of that obj type
-    const int index2 = index2D(prop->type, subtype, maxObjectSubtype);
+    const int index2 = typeOffsets[prop->type] + subtype;
     mapGeneratedBySubtype[index2]++;
 }
 
@@ -1667,20 +1666,11 @@ LPCSTR RMGObjectInfo::GetObjectDescription(const INT32 type, const INT32 subtype
         return description;
     return h3_NullString;
 }
-static inline int *create3DArray(int X, int Y, int Z)
-{
-    return new int[X * Y * Z];
-}
-
-static inline int *create2DArray(int X, int Y)
-{
-    return new int[X * Y];
-}
-
 void GeneratedInfo::Assign(const H3RmgRandomMapGenerator *rmg,
                            std::vector<RMGObjectInfo> (&userRmgInfoSet)[h3::limits::OBJECTS])
 {
 
+    Clear();
     const UINT templateBaseZoneAmount = rmg->zoneGenerators.Size();
     if (!templateBaseZoneAmount)
         return;
@@ -1705,16 +1695,19 @@ void GeneratedInfo::Assign(const H3RmgRandomMapGenerator *rmg,
         }
     }
 
+    if (totalZoneConnectionsAmount > std::numeric_limits<UINT>::max() - templateBaseZoneAmount)
+        throw std::length_error("RMG zone count overflow");
     const UINT zonesAmount = templateBaseZoneAmount + totalZoneConnectionsAmount;
+    zoneCount = zonesAmount;
 
-    maxObjectSubtype = 0;
-    // create max subtype value for all object gens
-    INT16 maxSubtypes[H3_MAX_OBJECTS] = {};
-    // and init as -1 like if there is no objects
-    // memset(maxSubtypes, -1, sizeof(maxSubtypes));
+    totalSubtypeCount = 0;
+    // Each type needs only its own highest tracked subtype plus one.
+    int maxSubtypes[H3_MAX_OBJECTS] = {};
 
     for (auto *p_ObjGen : rmg->objectGenerators)
     {
+        if (!p_ObjGen || p_ObjGen->type < 0 || p_ObjGen->type >= H3_MAX_OBJECTS)
+            continue;
         // Prison limits and counters are handled by MGF.
         if (p_ObjGen->type == eObject::SEER_HUT || p_ObjGen->type == eObject::PRISON)
             continue;
@@ -1722,37 +1715,71 @@ void GeneratedInfo::Assign(const H3RmgRandomMapGenerator *rmg,
         const int objSubtype = RMGObjectInfo::GetSettingsSubtype(p_ObjGen);
         if (objSubtype < 0)
             continue;
+        if (objSubtype == std::numeric_limits<int>::max())
+        {
+            Clear();
+            throw std::length_error("RMG subtype range overflow");
+        }
         const int objType = p_ObjGen->type;
         // each object gen of that type has higher subtype
-        if (objSubtype >= maxSubtypes[objType])
-            // assume that object t/s must be max limit array m_size
-            maxSubtypes[objType] = objSubtype;
-
-        if (objSubtype >= maxObjectSubtype)
-            maxObjectSubtype = objSubtype + 1;
+        maxSubtypes[objType] = std::max(maxSubtypes[objType], objSubtype + 1);
     }
 
     for (const auto &record : PandoraVariants::GetRecords())
-        maxObjectSubtype = std::max(maxObjectSubtype, record.virtualSubtype + 1);
+    {
+        if (record.virtualSubtype < 0 || record.virtualSubtype == std::numeric_limits<int>::max())
+        {
+            Clear();
+            throw std::length_error("RMG Pandora subtype range overflow");
+        }
+        maxSubtypes[eObject::PANDORAS_BOX] = std::max(maxSubtypes[eObject::PANDORAS_BOX], record.virtualSubtype + 1);
+    }
 
-    maxObjectSubtype = std::max(1, maxObjectSubtype);
+    typeOffsets.fill(0);
+    for (int type = 0; type < H3_MAX_OBJECTS; ++type)
+    {
+        subtypeCounts[type] = std::max<int>(0, maxSubtypes[type]);
+        if (subtypeCounts[type] > std::numeric_limits<int>::max() - typeOffsets[type])
+        {
+            Clear();
+            throw std::length_error("RMG subtype slot overflow");
+        }
+        typeOffsets[type + 1] = typeOffsets[type] + subtypeCounts[type];
+    }
+    totalSubtypeCount = typeOffsets[H3_MAX_OBJECTS];
 
-    // create counters and limits
-    eachZoneGeneratedBySubtype = create3DArray(zonesAmount, H3_MAX_OBJECTS, maxObjectSubtype);
-    mapGeneratedBySubtype = create2DArray(H3_MAX_OBJECTS, maxObjectSubtype);
-    zoneLimitsBySubtype = create2DArray(H3_MAX_OBJECTS, maxObjectSubtype);
-    mapLimitsBySubtype = create2DArray(H3_MAX_OBJECTS, maxObjectSubtype);
+    const size_t slotCount = static_cast<size_t>(totalSubtypeCount);
+    const size_t maxSize = std::numeric_limits<size_t>::max();
+    if (slotCount && static_cast<size_t>(zonesAmount) > maxSize / slotCount)
+    {
+        Clear();
+        throw std::length_error("RMG zone slot overflow");
+    }
+    const size_t zoneCellCount = static_cast<size_t>(zonesAmount) * slotCount;
+    if (slotCount > maxSize / sizeof(int) || zoneCellCount > maxSize / sizeof(int))
+    {
+        Clear();
+        throw std::length_error("RMG counter byte size overflow");
+    }
 
-    const int arraylength = H3_MAX_OBJECTS * maxObjectSubtype * sizeof(int);
+    try
+    {
+        eachZoneGeneratedBySubtype = new int[zoneCellCount];
+        mapGeneratedBySubtype = new int[slotCount];
+        zoneLimitsBySubtype = new int[slotCount];
+        mapLimitsBySubtype = new int[slotCount];
+    }
+    catch (const std::bad_alloc &)
+    {
+        Clear();
+        throw;
+    }
 
-    libc::memset(eachZoneGeneratedBySubtype, 0, zonesAmount * arraylength);
-    libc::memset(mapGeneratedBySubtype, 0, arraylength);
-    libc::memset(zoneLimitsBySubtype, 0, arraylength);
-    libc::memset(mapLimitsBySubtype, 0, arraylength);
+    libc::memset(eachZoneGeneratedBySubtype, 0, zoneCellCount * sizeof(int));
+    libc::memset(mapGeneratedBySubtype, 0, slotCount * sizeof(int));
+    libc::memset(zoneLimitsBySubtype, 0, slotCount * sizeof(int));
+    libc::memset(mapLimitsBySubtype, 0, slotCount * sizeof(int));
 
-    const int maxSubtype = maxObjectSubtype;
-    int index = 0;
-    int indexB = 0;
     for (const auto &vec : userRmgInfoSet)
     {
         for (const auto &info : vec)
@@ -1760,10 +1787,11 @@ void GeneratedInfo::Assign(const H3RmgRandomMapGenerator *rmg,
             if (info.type == eObject::PRISON)
                 continue;
             const int objSubtype = info.subtype;
-            if (objSubtype < 0 || objSubtype >= maxSubtype)
+            if (info.type < 0 || info.type >= H3_MAX_OBJECTS || objSubtype < 0 ||
+                objSubtype >= subtypeCounts[info.type])
                 continue;
 
-            const int index2 = index2D(info.type, objSubtype, maxSubtype);
+            const int index2 = typeOffsets[info.type] + objSubtype;
             zoneLimitsBySubtype[index2] = info.zoneLimit;
             mapLimitsBySubtype[index2] = info.mapLimit;
         }
@@ -1771,18 +1799,19 @@ void GeneratedInfo::Assign(const H3RmgRandomMapGenerator *rmg,
 
     for (const auto &record : PandoraVariants::GetRecords())
     {
-        const int index2 = index2D(eObject::PANDORAS_BOX, record.virtualSubtype, maxSubtype);
+        const int index2 = typeOffsets[eObject::PANDORAS_BOX] + record.virtualSubtype;
         zoneLimitsBySubtype[index2] = record.currentInfo.zoneLimit;
         mapLimitsBySubtype[index2] = record.currentInfo.mapLimit;
     }
 
     activeRmg = rmg;
+
 }
 
 int GeneratedInfo::FindLimitIndex(int type, int subtype, bool pandoraVariant) const noexcept
 {
     if (!activeRmg || type < 0 || type >= H3_MAX_OBJECTS || type == eObject::SEER_HUT || type == eObject::PRISON ||
-        subtype < 0 || subtype >= maxObjectSubtype)
+        subtype < 0 || subtype >= subtypeCounts[type])
         return -1;
 
     // Variant records take precedence over the base Pandora slots in Assign.
@@ -1795,7 +1824,7 @@ int GeneratedInfo::FindLimitIndex(int type, int subtype, bool pandoraVariant) co
             continue;
         if ((PandoraVariants::Find(generator) != nullptr) == pandoraVariant &&
             RMGObjectInfo::GetSettingsSubtype(generator) == subtype)
-            return index2D(type, subtype, maxObjectSubtype);
+            return typeOffsets[type] + subtype;
     }
     return -1;
 }
@@ -1822,6 +1851,8 @@ bool GeneratedInfo::SetLimits(int type, int subtype, bool pandoraVariant, editor
 
 BOOL GeneratedInfo::ObjectCantBeGenerated(const H3RmgObjectGenerator *objGen, const int zoneId) const
 {
+    if (!activeRmg)
+        return FALSE;
     // Prison limits are handled by MGF.
     if (objGen->type == eObject::SEER_HUT || objGen->type == eObject::PRISON)
         return FALSE;
@@ -1831,9 +1862,13 @@ BOOL GeneratedInfo::ObjectCantBeGenerated(const H3RmgObjectGenerator *objGen, co
         return FALSE;
 
     // increment number of map generated subtypes of that obj type
-    const int index2 = index2D(objGen->type, subtype, maxObjectSubtype);
+    if (objGen->type < 0 || objGen->type >= H3_MAX_OBJECTS || subtype < 0 || subtype >= subtypeCounts[objGen->type] ||
+        zoneId < 0 || UINT(zoneId) >= zoneCount)
+        return TRUE;
+    const int index2 = typeOffsets[objGen->type] + subtype;
     // increment number of zone generated subtypes of that obj type
-    const int index3 = index3D(zoneId, objGen->type, subtype, H3_MAX_OBJECTS, maxObjectSubtype);
+    const size_t index3 = static_cast<size_t>(zoneId) * static_cast<size_t>(totalSubtypeCount) +
+                          static_cast<size_t>(index2);
     // return with that simple comparison function
     return mapGeneratedBySubtype[index2] >= mapLimitsBySubtype[index2]
                ? true
@@ -1844,10 +1879,22 @@ void GeneratedInfo::Clear() noexcept
 {
     activeRmg = nullptr;
     generatedObjectVirtualSubtypes.clear();
-    for (auto &arr : arrays)
+    // MSVC's empty unordered_map can allocate. Clear must also work during
+    // bad_alloc recovery, so dropping bucket capacity is best-effort only.
+    try
     {
-        delete[] arr;
-        arr = nullptr;
+        std::unordered_map<const H3RmgObject *, int>().swap(generatedObjectVirtualSubtypes);
     }
-    maxObjectSubtype = 0;
+    catch (const std::bad_alloc &)
+    {
+    }
+    delete[] mapGeneratedBySubtype;
+    delete[] eachZoneGeneratedBySubtype;
+    delete[] zoneLimitsBySubtype;
+    delete[] mapLimitsBySubtype;
+    mapGeneratedBySubtype = eachZoneGeneratedBySubtype = zoneLimitsBySubtype = mapLimitsBySubtype = nullptr;
+    totalSubtypeCount = 0;
+    zoneCount = 0;
+    typeOffsets.fill(0);
+    subtypeCounts.fill(0);
 }

@@ -29,6 +29,8 @@ class RMGDialogDataManager
     PageVectors pageObjects;
 
   public:
+    ~RMGDialogDataManager();
+
     ObjectVector &GetPage(const size_t pageId) noexcept
     {
         return pageObjects[pageId];
@@ -312,6 +314,7 @@ class RMG_SettingsDlg : public H3Dlg
     virtual ~RMG_SettingsDlg();
 
   private:
+    static void ShowDialog();
     BOOL ReadIniDlgSettings() noexcept;
     BOOL WriteIniDlgSettings() const noexcept;
 
@@ -354,6 +357,7 @@ class RMG_SettingsDlg : public H3Dlg
                                                                            const int subtype = -1) noexcept;
     static BOOL CreateObjectPrototypesLists(const H3Vector<H3RmgObjectGenerator *> *objectGenerators);
     static void CopyOriginalObjectDefsIntoPcx16();
+    static void ReleaseOriginalObjectPcx16() noexcept;
     static void AssignPrototypeToObjectGens(const H3RmgObjectGenerator *objGen,
                                             std::vector<GraphicalAttributes> *workingVector,
                                             std::unordered_map<UINT64, size_t> &uniqueObjectsIndex,
