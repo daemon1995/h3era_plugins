@@ -11,6 +11,64 @@ H3BaseDlg *MainMenuGraphics::showingMenu = nullptr;
 static int menuOriginX = 0, menuOriginY = 0;
 static int composingMenu = 0;
 
+static H3BaseDlg *shadowDialog = nullptr;
+static H3BaseDlg *shadowMenu = nullptr;
+static H3BaseDlg *pendingMenuRedraw = nullptr;
+
+static bool IsMenu(H3BaseDlg *dlg)
+{
+    if (!dlg)
+        return false;
+    const auto vtable = *reinterpret_cast<DWORD *>(dlg);
+    return vtable == 0x63FF60 || vtable == 0x63E6D8 || vtable == 0x63BC08;
+}
+
+static void __stdcall AddMenuDialog(HiHook *hook, H3WindowManager *wm, H3BaseDlg *dlg, int index, int draw)
+{
+    auto *parent = wm->lastDlg;
+    // A previous modal call in this same callback has finished restoring.
+    MainMenuGraphics::FinishMenuEvent(parent);
+    auto *mouse = H3MouseManager::Get();
+    const bool shade = !shadowDialog && IsMenu(parent) && !IsMenu(dlg) &&
+                       mainmenu::background::HasUncoveredArea(dlg) &&
+                       *reinterpret_cast<DWORD *>(dlg) != 0x63EB98; // records shade on every redraw
+    const bool hideMouse = shade && mouse && !mouse->cursorHidden;
+    if (hideMouse) mouse->TurnOff();
+    THISCALL_4(void, hook->GetDefaultFunc(), wm, dlg, index, draw);
+    // HD may restore its cached screen inside vShow. Shade only after that
+    // chain finishes, and touch no pixels belonging to the new dialog.
+    if (shade && wm->lastDlg == dlg && mainmenu::background::ShadeOutside(dlg))
+    {
+        shadowDialog = dlg;
+        shadowMenu = parent;
+        auto *screen = wm->GetDrawBuffer();
+        wm->H3Redraw(0, 0, screen->width, screen->height);
+    }
+    if (hideMouse) mouse->TurnOn();
+}
+
+static void __stdcall RemoveMenuDialog(HiHook *hook, H3WindowManager *wm, H3BaseDlg *dlg)
+{
+    auto *parent = dlg == shadowDialog ? shadowMenu : nullptr;
+    if (parent)
+        shadowDialog = shadowMenu = nullptr;
+    THISCALL_2(void, hook->GetDefaultFunc(), wm, dlg);
+    if (parent && wm->lastDlg == parent)
+        pendingMenuRedraw = parent;
+}
+
+void MainMenuGraphics::FinishMenuEvent(H3BaseDlg *dlg)
+{
+    // RemoveDialog returns before the modal loop resumes the underlying
+    // windows. Their HD snapshots can overwrite a redraw made there.
+    // Recompose/present the entire menu only after the button callback returns.
+    if (dlg && pendingMenuRedraw == dlg && !shadowDialog && H3WindowManager::Get()->lastDlg == dlg)
+    {
+        pendingMenuRedraw = nullptr;
+        dlg->Redraw();
+    }
+}
+
 static void __stdcall PresentMenu(HiHook *hook, H3WindowManager *wm, int x, int y, int width, int height)
 {
     if (!composingMenu)
@@ -79,26 +137,19 @@ static void __stdcall Credits_SaveBackground(HiHook *hook, H3LoadedPcx16 *source
 static int __stdcall HighScores_Redraw(HiHook *hook, H3BaseDlg *dlg, BOOL8 redrawScreen,
                                       int firstItemId, int lastItemId)
 {
-    auto *asset = mainmenu::background::GetAsset();
     auto *screen = H3WindowManager::Get()->GetDrawBuffer();
-    if (!mainmenu::background::Enabled() || !asset || !screen ||
-        (asset->width == 800 && asset->height == 600))
+    if (!screen || !mainmenu::background::HasUncoveredArea(dlg))
         return THISCALL_4(int, hook->GetDefaultFunc(), dlg, redrawScreen, firstItemId, lastItemId);
     auto *mouse = H3MouseManager::Get();
     const bool hideMouse = mouse && !mouse->cursorHidden;
     if (hideMouse) mouse->TurnOff();
     const int x = dlg->GetX(), y = dlg->GetY();
     const int right = x + dlg->GetWidth(), bottom = y + dlg->GetHeight();
-    screen->BackgroundRegion(0, 0, screen->width, y, "DlgGreyBk.pcx");
-    screen->BackgroundRegion(0, bottom, screen->width, screen->height - bottom, "DlgGreyBk.pcx");
-    screen->BackgroundRegion(0, y, x, dlg->GetHeight(), "DlgGreyBk.pcx");
-    screen->BackgroundRegion(right, y, screen->width - right, dlg->GetHeight(), "DlgGreyBk.pcx");
+    mainmenu::background::ShadeOutside(dlg, true);
     const int leftEdge = std::max(0, x - 4), topEdge = std::max(0, y - 4);
     screen->SimpleFrameRegion(leftEdge, topEdge, std::min(screen->width, right + 4) - leftEdge,
                               std::min(screen->height, bottom + 4) - topEdge);
     const int result = THISCALL_4(int, hook->GetDefaultFunc(), dlg, FALSE, firstItemId, lastItemId);
-    if (mainmenu::config::Enabled("era.main_menu.background.frame.enabled", false))
-        screen->SimpleFrameRegion(0, 0, screen->width, screen->height);
     if (redrawScreen)
         H3WindowManager::Get()->H3Redraw(0, 0, screen->width, screen->height);
     if (hideMouse) mouse->TurnOn();
@@ -177,10 +228,54 @@ _LHF_(MainMenuGraphics::SelectScenarioDlg_ShowAdvancedOptions)
 void MainMenuGraphics::CreateLogo(H3BaseDlg *dlg)
 {
     if (Get().mainMenu.enable)
-        H3BaseDlg__CreateLogo(dlg, Get().mainMenu);
+    {
+        if (auto *logo = H3BaseDlg__CreateLogo(dlg, Get().mainMenu))
+        {
+            const auto layout = mainmenu::background::GetLayout(dlg, mainmenu::background::Enabled());
+            logo->SetX(Get().mainMenu.x + layout.x - dlg->GetX());
+            logo->SetY(Get().mainMenu.y + layout.y - dlg->GetY());
+        }
+    }
 }
 
 
+
+void MainMenuGraphics::PositionTitle(H3BaseDlg *dlg)
+{
+    // Both native new/load constructors create the title as item 105.
+    // Check the resource too: other menus reuse that ID for buttons.
+    H3DlgItem *item = nullptr;
+    H3ResourceItem *asset = nullptr;
+    if (auto *title = dlg->GetPcx16(105))
+    {
+        item = title;
+        asset = title->GetPcx();
+    }
+    else if (auto *title = dlg->GetPcx(105))
+    {
+        item = title;
+        asset = title->GetPcx();
+    }
+    if (!asset)
+        return;
+    const char *name = asset->GetName();
+    const char *section = nullptr;
+    if (!lstrcmpiA(name, "znewgam.pcx") || !lstrcmpiA(name, "newgame.pcx"))
+        section = "new_game";
+    else if (!lstrcmpiA(name, "zloadgam.pcx") || !lstrcmpiA(name, "loadgame.pcx"))
+        section = "load_game";
+    if (!section)
+        return;
+
+    const auto layout = mainmenu::background::GetLayout(dlg, mainmenu::background::Enabled());
+    const auto prefix = H3String::Format("era.main_menu.titles.%s.", section);
+    const int x = mainmenu::config::Int(H3String::Format("%sx", prefix.String()).String(), 114);
+    const int y = mainmenu::config::Int(H3String::Format("%sy", prefix.String()).String(), 312);
+    // Keep the 800x600 menu's vertical coordinates, but align its title's
+    // horizontal origin with the padded picture instead of HD's center.
+    item->SetX(layout.x - dlg->GetX() + x);
+    item->SetY(y);
+}
 
 int __stdcall MainMenuGraphics::DlgMainMenu_Show(HiHook *h, H3BaseDlg *dlg, int zOrder, BOOL8 draw)
 {
@@ -197,6 +292,10 @@ int __stdcall MainMenuGraphics::DlgMainMenu_Show(HiHook *h, H3BaseDlg *dlg, int 
 
 int __stdcall MainMenuGraphics::DlgMainMenu_Hide(HiHook *h, H3BaseDlg *dlg, BOOL8 redrawScreen)
 {
+    if (pendingMenuRedraw == dlg)
+        pendingMenuRedraw = nullptr;
+    if (shadowMenu == dlg)
+        shadowDialog = shadowMenu = nullptr;
     RECT bounds;
     const bool haveVideo = mainmenu::video::GetBackground(bounds) != nullptr;
     // The native/HD hide chain restores a pre-menu snapshot. Keep that
@@ -220,6 +319,14 @@ int __stdcall MainMenuGraphics::DlgMainMenu_Redraw(HiHook *h, H3BaseDlg *dlg, BO
     if (fullRedraw)
     {
         ++composingMenu;
+        PositionTitle(dlg);
+        if (Get().mainMenu.enable)
+            if (auto *logo = dlg->GetPcx(Get().mainMenu.dlgItemId))
+            {
+                const auto layout = mainmenu::background::GetLayout(dlg, mainmenu::background::Enabled());
+                logo->SetX(Get().mainMenu.x + layout.x - dlg->GetX());
+                logo->SetY(Get().mainMenu.y + layout.y - dlg->GetY());
+            }
         if (hideMouse)
             mouse->TurnOff();
         replaced = mainmenu::background::Draw(dlg);
@@ -281,6 +388,8 @@ void MainMenuGraphics::CreatePatches()
         _PI->WriteHiHook(0x4EF7F4, CALL_, EXTENDED_, CDECL_, ShowCredits);
         _PI->WriteHiHook(0x4EE536, CALL_, EXTENDED_, THISCALL_, Credits_SaveBackground);
         _PI->WriteHiHook(0x603190, SPLICE_, EXTENDED_, THISCALL_, PresentMenu);
+        _PI->WriteHiHook(0x602970, SPLICE_, EXTENDED_, THISCALL_, AddMenuDialog);
+        _PI->WriteHiHook(0x602A60, SPLICE_, EXTENDED_, THISCALL_, RemoveMenuDialog);
         _PI->WriteHiHook(0x63EBAC, FUNCPTR_, EXTENDED_, THISCALL_, HighScores_Redraw);
 
         // Only these three menu vtables: retain HD's original redraw chain and

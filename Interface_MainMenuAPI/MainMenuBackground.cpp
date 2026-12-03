@@ -199,6 +199,8 @@ h3::H3LoadedPcx16 *GetBuffer(h3::H3BaseDlg *dlg)
         }
         image = cache.image;
     }
+    else if (cache.image)
+        ReleaseCache();
     if (canvas && (canvas->width != screen->width || canvas->height != screen->height))
     {
         canvas->Destroy();
@@ -211,15 +213,24 @@ h3::H3LoadedPcx16 *GetBuffer(h3::H3BaseDlg *dlg)
     // Rebuild the entire backing layer: HD's saved screen contains the old
     // 800x600 frame, which must not survive outside the fitted picture.
     canvas->BackgroundRegion(0, 0, canvas->width, canvas->height, "DlgGreyBk.pcx");
-    image->DrawToPcx16(layout.assetX, layout.assetY, FALSE, canvas);
+    canvas->FillRectangle(layout.x, layout.y, layout.width, layout.height, 0, 0, 0);
+    // Clip explicitly to the menu canvas, not just the screen: native-size
+    // backgrounds may extend beyond it into the grey texture/frame area.
+    const int left = std::max(layout.x, layout.assetX), top = std::max(layout.y, layout.assetY);
+    const int right = std::min(layout.x + layout.width, layout.assetX + layout.assetWidth);
+    const int bottom = std::min(layout.y + layout.height, layout.assetY + layout.assetHeight);
+    if (right > left && bottom > top)
+        THISCALL_12(void, 0x44DF80, image, left - layout.assetX, top - layout.assetY,
+                    right - left, bottom - top, canvas->buffer, left, top,
+                    canvas->width, canvas->height, canvas->scanlineSize, FALSE);
     if (layout.frame)
     {
-        // Frame the fitted picture, excluding unused texture in the canvas.
+        // Frame the menu canvas, including its minimum-size black padding.
         // When this outline matches the window perimeter, draw it only once.
-        if (layout.assetX != 4 || layout.assetY != 4 || layout.assetWidth + 8 != canvas->width ||
-            layout.assetHeight + 8 != canvas->height)
-            canvas->SimpleFrameRegion(layout.assetX - 4, layout.assetY - 4,
-                                      layout.assetWidth + 8, layout.assetHeight + 8);
+        if (layout.x != 4 || layout.y != 4 || layout.width + 8 != canvas->width ||
+            layout.height + 8 != canvas->height)
+            canvas->SimpleFrameRegion(layout.x - 4, layout.y - 4,
+                                      layout.width + 8, layout.height + 8);
         canvas->SimpleFrameRegion(0, 0, canvas->width, canvas->height);
     }
     return canvas;
@@ -231,6 +242,55 @@ bool Draw(h3::H3BaseDlg *dlg)
     if (!buffer)
         return false;
     buffer->DrawToPcx16(0, 0, FALSE, h3::H3WindowManager::Get()->GetDrawBuffer());
+    return true;
+}
+
+bool HasUncoveredArea(h3::H3BaseDlg *dlg)
+{
+    if (!dlg || dlg->GetWidth() < 800 || dlg->GetHeight() < 600)
+        return false;
+    const auto layout = GetLayout(nullptr, Enabled());
+    return layout.custom && (layout.width > 800 || layout.height > 600) &&
+           (layout.x < dlg->GetX() || layout.y < dlg->GetY() ||
+            layout.x + layout.width > dlg->GetX() + dlg->GetWidth() ||
+            layout.y + layout.height > dlg->GetY() + dlg->GetHeight());
+}
+
+bool ShadeOutside(h3::H3BaseDlg *dlg, bool restoreBackground)
+{
+    if (!HasUncoveredArea(dlg))
+        return false;
+    auto *screen = h3::H3WindowManager::Get()->GetDrawBuffer();
+    auto *backing = restoreBackground ? GetBuffer() : nullptr;
+    if (!screen || (restoreBackground && !backing))
+        return false;
+    const auto layout = GetLayout(nullptr, Enabled());
+    const int left = Clamp(0, dlg->GetX(), screen->width);
+    const int top = Clamp(0, dlg->GetY(), screen->height);
+    const int right = Clamp(left, dlg->GetX() + dlg->GetWidth(), screen->width);
+    const int bottom = Clamp(top, dlg->GetY() + dlg->GetHeight(), screen->height);
+    const int bpp = h3::H3BitMode::Get();
+    const int border = layout.frame ? 4 : 0;
+    const int menuLeft = layout.x - border, menuTop = layout.y - border;
+    const int menuRight = layout.x + layout.width + border;
+    const int menuBottom = layout.y + layout.height + border;
+    const auto strip = [&](int x, int y, int width, int height) {
+        if (backing)
+            for (int row = y; row < y + height; ++row)
+                libc::memcpy(screen->buffer + row * screen->scanlineSize + x * bpp,
+                             backing->buffer + row * backing->scanlineSize + x * bpp, width * bpp);
+        const auto shade = [&](int l, int t, int r, int b) {
+            const int sx = std::max(x, l), sy = std::max(y, t);
+            const int ex = std::min(x + width, r), ey = std::min(y + height, b);
+            if (ex > sx && ey > sy)
+                screen->DrawShadow(sx, sy, ex - sx, ey - sy);
+        };
+        shade(menuLeft, menuTop, menuRight, menuBottom);
+    };
+    strip(0, 0, screen->width, top);
+    strip(0, bottom, screen->width, screen->height - bottom);
+    strip(0, top, left, bottom - top);
+    strip(right, top, screen->width - right, bottom - top);
     return true;
 }
 } // namespace background

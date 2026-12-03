@@ -22,6 +22,9 @@
         "enabled": true,
         "width": 0,
         "height": 0,
+        "resize": {
+          "enabled": false
+        },
         "frame": {
           "enabled": false
         }
@@ -31,6 +34,16 @@
           "enabled": true,
           "x": 0,
           "y": 0
+        }
+      },
+      "titles": {
+        "new_game": {
+          "x": 114,
+          "y": 312
+        },
+        "load_game": {
+          "x": 114,
+          "y": 312
         }
       },
       "logos": {

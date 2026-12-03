@@ -70,7 +70,12 @@ ZIP lookup caches reset on language reload; screen snapshots are released
 with their menu dialogs. New/load title PNGs at
 `data\\pcx\\mainmenu\\znewgam.png` and `zloadgam.png` use the same runtime
 composition when listed in `era.png_backs`. Both PCX8/PCX16 drawing paths and
-the original `newgame.pcx`/`loadgame.pcx` aliases are supported. Other PCX
+the original `newgame.pcx`/`loadgame.pcx` aliases are supported. The separate
+`titles.new_game.x/y` and `titles.load_game.x/y` settings also position native
+PCX titles without a PNG replacement. Defaults retain the original 114/312
+offsets from an 800x600 menu, with X now anchored to the picture's left edge.
+Positions are refreshed before full redraw, after HD finishes centering.
+Other PCX
 images retain ERA's rendering, including the main menu background itself.
 Rendering entry hooks leave the original registers, flags and stack unchanged
 when a menu PNG is not handled, preserving the ERA/HD chain for ordinary ERM
@@ -101,7 +106,8 @@ Boolean settings accept JSON booleans or numeric 0/1.
 | Key below `era.main_menu` | Default | Meaning |
 | --- | --- | --- |
 | `background.enabled` | true | Draw the loaded Gamselbk.pcx using its actual size and the configured bounds. False retains the game/HD background renderer. |
-| `background.width`, `background.height` | 0, 0 | Inner canvas dimensions; zero/negative means the corresponding PCX dimension. The canvas is limited to the current game buffer. |
+| `background.width`, `background.height` | 0, 0 | Inner canvas dimensions; zero/negative means the corresponding PCX dimension. Minimum 800x600, limited to the current game buffer. |
+| `background.resize.enabled` | false | False keeps native image scale and center-crops overflow to the canvas. True proportionally fits the whole image inside the canvas, using the cached bicubic resize. Both modes center the image and fill uncovered canvas areas with black. |
 | `background.frame.enabled` | false | Draw the four-pixel HD frame around the game window and outside the fitted picture, reserving room for all four edges. Unused canvas texture stays outside the picture frame. Coincident frames are drawn once. |
 | `widgets.frame.enabled` | true | Draw the same HD frame around the API button panel. |
 | `video.position.enabled` | true | Enable the former VideoPositioning compatibility fix for menu video 33. |
@@ -109,8 +115,9 @@ Boolean settings accept JSON booleans or numeric 0/1.
 | `logos.main.enabled` | false | Add a logo in main/new/load/campaign menus. |
 | `logos.scenario.enabled` | false | Add a logo in scenario selection. |
 | `logos.{main,scenario}.asset` | empty | PCX resource name; an empty name disables the logo. |
-| `logos.{main,scenario}.x`, `.y` | 23, 23 | Logo position relative to the dialog. |
+| `logos.{main,scenario}.x`, `.y` | 23, 23 | Main logo: relative to the centered menu canvas. Scenario logo: relative to the scenario dialog. |
 | `logos.{main,scenario}.item_id` | 666 | Dialog item ID, clamped to 1..32767. |
+| `titles.{new_game,load_game}.x`, `.y` | 114, 312 | Separate positions for the New Game and Load Game pictures (native 800x600 offsets). X is measured from the padded picture's left edge; Y remains relative to the native menu dialog, preserving its vertical position. |
 | `widgets.visibility_toggle.enabled` | true | Create the hide-panel button. |
 | `widgets.system_options.enabled` | false | Create the system-options button. |
 | `widgets.wog_options.enabled` | true | Create the WoG-options button. |
@@ -162,11 +169,18 @@ names are unchanged, preserving the existing C++ API and its callers.
 ```
 
 With width/height zero, an 800x600 PCX stays 800x600; no 16:9 area is
-forced. Larger PCXs are fitted into the available window. Explicit dimensions
-set the canvas; the picture is centered and scaled proportionally to fit it,
-with a clean grey dialog texture in any unused area. The plugin does not fill
-the screen with black. The default native-size path does not resize.
-For example, 800x600 in a 1067x600 canvas remains 800x600 over the grey background.
+forced. The menu canvas is at least 800x600 (within the available screen).
+Smaller pictures retain their native size and are centered on black padding.
+The padding is part of the menu picture: panels, notifications and logos
+use the full padded canvas bounds, rather than the inner image edges.
+Larger PCXs are center-cropped at native scale by default. Explicit dimensions
+set the canvas. Set `background.resize.enabled` to true to fit the complete
+picture proportionally instead. Resizing is cached; cropping does not create
+a resized copy. Both modes use black padding in unused canvas areas.
+The area outside the canvas keeps
+the grey dialog texture. For example, 800x600 in a 1067x600 canvas remains
+800x600 over black padding. A four-pixel outer frame is reserved only when
+the screen can also hold the minimum 800x600 canvas.
 The former `background.widescreen.enabled` test switch is removed.
 
 Both frames use `H3LoadedPcx16::SimpleFrameRegion`, which loads HD Mod's
@@ -180,11 +194,18 @@ repaint and present only the original 340x600 strip at the menu origin plus
 Mainmenu.pcx overlay and replacements such as credits_unlink. Their 328x580
 scrolling backing is copied directly from that same canvas at the actual
 menu-dialog origin plus (460, 10), bypassing HD's source translation.
-High scores
-with such a picture use a separate frame around the actual score dialog.
+Dialogs opened over a menu dim the uncovered part of an enlarged menu canvas,
+including only the golden frame immediately around the picture when enabled,
+when both dialog dimensions are at least 800x600. Small popups, a standard
+800x600 canvas and dialogs covering the entire canvas retain their normal
+behavior. Closing the dialog requests one full menu redraw after the menu
+button callback returns, once the modal loop has finished restoring screens.
+High scores restore the same menu background and shadow around their own
+frame instead of replacing the picture with grey texture.
+The grey texture and the separate outer window frame are not dimmed.
 
-API buttons attach immediately to the right of the fitted picture and its
-enabled frame, including when the configured canvas contains unused texture.
+API buttons attach immediately to the right of the padded menu picture and
+its enabled frame.
 If that space is too narrow, they use space between native game controls and
 the right picture edge.
 If no right-hand space fits the panel, it keeps its left-hand placement.

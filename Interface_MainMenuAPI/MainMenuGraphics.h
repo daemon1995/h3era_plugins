@@ -25,6 +25,7 @@ public:
 private:
 
     void H3SelectScenarioDlg__HandleLogo(H3BaseDlg* dlg, const int loopCounter);
+    static void PositionTitle(H3BaseDlg *dlg);
     static int __stdcall DlgMainMenu_Redraw(HiHook* h, H3BaseDlg* dlg, BOOL8 redrawScreen,
                                            int firstItemId, int lastItemId);
     static int __stdcall DlgMainMenu_Show(HiHook* h, H3BaseDlg* dlg, int zOrder, BOOL8 draw);
@@ -39,6 +40,7 @@ private:
     MainMenuGraphics(PatcherInstance *_pi);
 public:
     static void CreateLogo(H3BaseDlg *dlg);
+    static void FinishMenuEvent(H3BaseDlg *dlg);
     virtual void CreatePatches() final override;
     static MainMenuGraphics& Get();
 

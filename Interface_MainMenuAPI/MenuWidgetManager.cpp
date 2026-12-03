@@ -247,8 +247,13 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
                 if (item)
                     while (item->GetNextItem()) item = item->GetNextItem();
                 for (; item; item = item->GetPreviousItem())
-                    if (*reinterpret_cast<const h3::ADDRESS *>(item) == H3DlgDefButton::VTABLE)
+                {
+                    const auto vtable = *reinterpret_cast<const h3::ADDRESS *>(item);
+                    // The campaign selector uses custom buttons, unlike
+                    // the main/new/load menus' ordinary DEF buttons.
+                    if (vtable == H3DlgDefButton::VTABLE || vtable == H3DlgCustomButton::VTABLE)
                         controlsRight = std::max(controlsRight, item->GetAbsoluteX() + item->GetWidth());
+                }
                 if (controlsRight && backgroundRight - controlsRight >= panelWidth)
                 {
                     panelX = backgroundRight - panelWidth;
@@ -262,8 +267,8 @@ void MenuWidgetManager::CreateWidgets(H3BaseDlg *dlg, const mainmenu::eMenuFlags
     // Our renderer fills everything outside the picture with DlgGreyBk,
     // even at a 600-pixel window height. Match buttons to that backing.
     if (dlgStyle != 2 && backgroundLayout.custom &&
-        (panelX >= backgroundLayout.assetX + backgroundLayout.assetWidth ||
-         panelX + panelWidth <= backgroundLayout.assetX))
+        (panelX >= backgroundLayout.x + backgroundLayout.width ||
+         panelX + panelWidth <= backgroundLayout.x))
     {
         dlgStyle = 2;
         backgroundName = "DlgGreyBk.pcx";

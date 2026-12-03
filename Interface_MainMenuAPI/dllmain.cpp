@@ -6,7 +6,7 @@
 
 namespace dllText
 {
-const char *PLUGIN_VERSION = "2.4.0";
+const char *PLUGIN_VERSION = "2.5.0";
 const char *INSTANCE_NAME = "EraPlugin.Interface_MainMenuAPI.daemon_n";
 const char *PLUGIN_AUTHOR = "daemon_n";
 const char *PLUGIN_DATA = __DATE__;
@@ -37,6 +37,7 @@ int __stdcall DlgMainMenu_NewLoad_Dtor(HiHook *h, H3BaseDlg *dlg)
 }
 int __stdcall DlgMainMenu_Proc(HiHook *h, H3Msg *msg)
 {
+    auto *menu = msg->GetDlg();
     mainmenu::CursorRequest cursor(msg);
     if (auto *panel = NotificationPanel::instance)
     {
@@ -53,6 +54,7 @@ int __stdcall DlgMainMenu_Proc(HiHook *h, H3Msg *msg)
         if (cursor.IsOwner() && (msg->GetX() || cursor.WantsHand()))
             mainmenu::ApplyHandCursor(cursor.WantsHand());
     }
+    MainMenuGraphics::FinishMenuEvent(menu);
     return result;
 }
 
@@ -101,12 +103,15 @@ int __stdcall DlgMainMenu_Campaign_Ctor(HiHook *h, H3BaseDlg *dlg)
 
 int __stdcall DlgMainMenu_Campaign_Proc(HiHook *h, H3Msg *msg)
 {
+    auto *menu = msg->GetDlg();
     // Custom processing for the campaign menu dialog
     if (campaignData.dlg == msg->GetDlg())
     {
         MenuWidgetManager::Get().HandleEvent(msg);
     }
-    return FASTCALL_1(int, h->GetDefaultFunc(), msg);
+    const int result = FASTCALL_1(int, h->GetDefaultFunc(), msg);
+    MainMenuGraphics::FinishMenuEvent(menu);
+    return result;
 }
 
 int __stdcall DlgMainMenu_Campaign_Dtor(HiHook *h, H3BaseDlg *dlg)

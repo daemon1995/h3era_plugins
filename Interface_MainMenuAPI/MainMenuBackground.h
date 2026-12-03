@@ -23,7 +23,7 @@ struct Layout
 };
 
 inline Layout Calculate(int assetWidth, int assetHeight, int screenWidth, int screenHeight,
-                        int requestedWidth = 0, int requestedHeight = 0, bool frame = false)
+                        int requestedWidth = 0, int requestedHeight = 0, bool frame = false, bool resize = false)
 {
     Layout result;
     if (assetWidth <= 0 || assetHeight <= 0 || screenWidth <= 0 || screenHeight <= 0)
@@ -31,26 +31,31 @@ inline Layout Calculate(int assetWidth, int assetHeight, int screenWidth, int sc
 
     // The frame is outside the image area. Reserve its four-pixel edges so
     // neither the image nor the frame is cropped at the window boundary.
-    result.frame = frame && screenWidth > 8 && screenHeight > 8;
+    result.frame = frame && screenWidth >= 808 && screenHeight >= 608;
     const int border = result.frame ? 4 : 0;
-    result.width = std::min(requestedWidth > 0 ? requestedWidth : assetWidth, screenWidth - border * 2);
-    result.height = std::min(requestedHeight > 0 ? requestedHeight : assetHeight, screenHeight - border * 2);
+    result.width = std::min(std::max(800, requestedWidth > 0 ? requestedWidth : assetWidth), screenWidth - border * 2);
+    result.height = std::min(std::max(600, requestedHeight > 0 ? requestedHeight : assetHeight), screenHeight - border * 2);
     result.x = (screenWidth - result.width) / 2;
     result.y = (screenHeight - result.height) / 2;
 
-    // Fit inside the configured canvas without distorting the image. With
-    // automatic dimensions, native-size images are never enlarged.
-    result.assetWidth = result.width;
-    const auto scaledHeight = static_cast<long long>(assetHeight) * result.width / assetWidth;
-    if (scaledHeight <= result.height)
-        result.assetHeight = std::max(1, static_cast<int>(scaledHeight));
-    else
+    // Keep native scale by default; the renderer clips to the padded canvas.
+    result.assetWidth = assetWidth;
+    result.assetHeight = assetHeight;
+    if (resize)
     {
-        result.assetHeight = result.height;
-        result.assetWidth = std::max(1, static_cast<int>(static_cast<long long>(assetWidth) * result.height / assetHeight));
+        // Optional proportional fit. Automatic dimensions never enlarge.
+        result.assetWidth = requestedWidth > 0 || requestedHeight > 0 ? result.width : std::min(assetWidth, result.width);
+        const auto scaledHeight = static_cast<long long>(assetHeight) * result.assetWidth / assetWidth;
+        if (scaledHeight <= result.height)
+            result.assetHeight = std::max(1, static_cast<int>(scaledHeight));
+        else
+        {
+            result.assetHeight = result.height;
+            result.assetWidth = std::max(1, static_cast<int>(static_cast<long long>(assetWidth) * result.height / assetHeight));
+        }
     }
-    result.assetX = (screenWidth - result.assetWidth) / 2;
-    result.assetY = (screenHeight - result.assetHeight) / 2;
+    result.assetX = result.x + (result.width - result.assetWidth) / 2;
+    result.assetY = result.y + (result.height - result.assetHeight) / 2;
     result.custom = true;
     return result;
 }
@@ -85,24 +90,20 @@ inline Layout GetLayout(h3::H3BaseDlg *dlg, bool configured)
     return Calculate(asset->width, asset->height, screen->width, screen->height,
                      config::Int("era.main_menu.background.width", 0),
                      config::Int("era.main_menu.background.height", 0),
-                     config::Enabled("era.main_menu.background.frame.enabled", false));
+                     config::Enabled("era.main_menu.background.frame.enabled", false),
+                     config::Enabled("era.main_menu.background.resize.enabled", false));
 }
 
 bool Draw(h3::H3BaseDlg *dlg);
-// Panels anchor to the visible picture, never to unused canvas texture.
-// Fall back to the native menu when the picture cannot hold the panel.
+bool HasUncoveredArea(h3::H3BaseDlg *dlg);
+bool ShadeOutside(h3::H3BaseDlg *dlg, bool restoreBackground = false);
+// Black padding belongs to the menu picture. All anchors use the same
+// padded bounds as the renderer, frame and logo.
 inline Layout GetPictureLayout(h3::H3BaseDlg *dlg, int minimumWidth = 0, int minimumHeight = 0)
 {
     auto layout = GetLayout(dlg, Enabled());
-    if (layout.custom)
-    {
-        if (layout.assetWidth < minimumWidth || layout.assetHeight < minimumHeight)
-            return GetLayout(dlg, false);
-        layout.x = layout.assetX;
-        layout.y = layout.assetY;
-        layout.width = layout.assetWidth;
-        layout.height = layout.assetHeight;
-    }
+    if (layout.custom && (layout.width < minimumWidth || layout.height < minimumHeight))
+        return GetLayout(dlg, false);
     return layout;
 }
 
