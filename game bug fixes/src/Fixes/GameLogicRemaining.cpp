@@ -58,7 +58,7 @@ int __stdcall BattleStack_AtGettingResurrectionResistance(LoHook *, HookContext 
     // если кастует стек
     if (IntAt(c->ebp + 0x1C))
     {
-        if (const auto activeStack = h3::H3CombatManager::Get()->activeStack)
+        if (const auto activeStack = h3::H3CombatManager::Get()->GetCurrentStack())
         {
             // если кастует Пожиратель Душ
             if (activeStack->type == 178 || activeStack->type == 187)
@@ -104,8 +104,9 @@ int __stdcall js_BattleMgr_CastSpell_BeforeSwitchCase(LoHook *, HookContext *c)
     {
         // set active hero from function return
         auto *mgr = h3::H3CombatManager::Get();
-        *reinterpret_cast<h3::H3Hero **>(c->ebp - 0x14) =
-            THISCALL_1(h3::H3Hero *, 0x04423B0, &mgr->stacks[mgr->currentActiveSide][mgr->currentMonIndex]);
+        if (auto *stack = mgr->GetCurrentStack())
+            *reinterpret_cast<h3::H3Hero **>(c->ebp - 0x14) =
+                THISCALL_1(h3::H3Hero *, 0x04423B0, stack);
     }
     return EXEC_DEFAULT;
 }
@@ -517,7 +518,7 @@ void __stdcall OnAfterAttackDrawActionPlay(HiHook *h, h3::H3CombatManager *mgr, 
 {
 
     THISCALL_3(void, h->GetDefaultFunc(), mgr, anim, showAttack);
-    h3::H3CombatCreature *atkStack = &mgr->stacks[mgr->currentActiveSide][mgr->currentMonIndex];
+    h3::H3CombatCreature *atkStack = mgr->GetCurrentStack();
 
     if (atkStack != combatActionAttacker || !combatActionAttacker)
     {
