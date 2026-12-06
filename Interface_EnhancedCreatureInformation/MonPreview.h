@@ -14,14 +14,16 @@ enum BattlePreviewItemId : int
     NATIVE_LUCK_ICON_ID = 2213,
     NATIVE_SPELL_FIRST_ID = 2215,
     NATIVE_SPELL_LAST_ID = 2218,
-    HEALTH_LABEL_ID = 4000,
-    HEALTH_VALUE_ID = 4001,
-    LOSSES_LABEL_ID = 4002,
-    LOSSES_VALUE_ID = 4003,
-    STATUS_FIRST_LABEL_ID = 4004,
-    STATUS_FIRST_VALUE_ID = 4005,
-    EXTENSION_BG_ID = 4090,
-    SPELL_FIRST_ITEM_ID = 4100
+    // Native panel redraw visits the parent's entire min/max ID range.
+    // Keep extensions next to 2200..2218, away from other battlefield widgets.
+    HEALTH_LABEL_ID = 2219,
+    HEALTH_VALUE_ID = 2220,
+    LOSSES_LABEL_ID = 2221,
+    LOSSES_VALUE_ID = 2222,
+    STATUS_FIRST_LABEL_ID = 2223,
+    STATUS_FIRST_VALUE_ID = 2224,
+    EXTENSION_BG_ID = 2231,
+    SPELL_FIRST_ITEM_ID = 2232
 };
 
 enum class BattleStatusRow : unsigned
@@ -36,6 +38,11 @@ enum class BattleStatusRow : unsigned
 constexpr int BATTLE_PREVIEW_SPELL_SLOTS = 12;
 constexpr unsigned BATTLE_PREVIEW_STATUS_ROWS = static_cast<unsigned>(BattleStatusRow::Count);
 constexpr int NATIVE_PREVIEW_SPELL_ITEMS = NATIVE_SPELL_LAST_ID - NATIVE_SPELL_FIRST_ID + 1;
+static_assert(STATUS_FIRST_LABEL_ID + BATTLE_PREVIEW_STATUS_ROWS * 2 == EXTENSION_BG_ID,
+              "Battle status rows overlap the panel background ID");
+static_assert(EXTENSION_BG_ID + 1 == SPELL_FIRST_ITEM_ID &&
+                  SPELL_FIRST_ITEM_ID + BATTLE_PREVIEW_SPELL_SLOTS * 2 <= 2300,
+              "Battle preview item IDs must stay within 22xx");
 
 class MonPreview : public IGamePatch
 {
