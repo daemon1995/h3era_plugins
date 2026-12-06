@@ -1,6 +1,6 @@
-#include <unordered_map>
 #include <memory>
 #include <new>
+#include <unordered_map>
 
 #include "Assets.h"
 #include "pch.h"
@@ -1050,7 +1050,6 @@ RMG_SettingsDlg::~RMG_SettingsDlg()
 
     RMG_SettingsDlg::Page::dlg = nullptr;
     instance = nullptr;
-
 }
 
 void RMG_SettingsDlg::ShowDialog()
@@ -2223,8 +2222,8 @@ void RMG_SettingsDlg::CopyOriginalObjectDefsIntoPcx16()
                 if (!key.empty())
                     CharLowerBuffA(&key[0], static_cast<DWORD>(key.size()));
                 // Include every render-affecting input in the shared image identity.
-                key += "|g=0|f=0|w=" + std::to_string(OBJECT_PCX_WIDTH) + "|h=" +
-                       std::to_string(OBJECT_PCX_HEIGHT) + "|b=" + std::to_string(H3BitMode::Get());
+                key += "|g=0|f=0|w=" + std::to_string(OBJECT_PCX_WIDTH) + "|h=" + std::to_string(OBJECT_PCX_HEIGHT) +
+                       "|b=" + std::to_string(H3BitMode::Get());
                 auto cached = cache.find(key);
                 if (cached != cache.end())
                 {
@@ -2680,42 +2679,42 @@ _ERH_(RMG_SettingsDlg::OnAfterReloadLanguageData)
 
 void RMG_SettingsDlg::SetPatches(PatcherInstance *_pi)
 {
-    if (_pi)
+    if (!_pi)
+        return;
+
+    // H3DLL wndPlugin = h3::H3DLL::H3DLL("wog native dialogs.era")
+    if (GetModuleHandleA("HD_WOG.dll"))
     {
-        // H3DLL wndPlugin = h3::H3DLL::H3DLL("wog native dialogs.era")
-        if (GetModuleHandleA("HD_WOG.dll"))
-        {
-            userHasAccessToDlg = true;
-            _pi->WriteHiHook(0x579CE0, THISCALL_, NewScenarioDlg_Create);
+        userHasAccessToDlg = true;
+        _pi->WriteHiHook(0x579CE0, THISCALL_, NewScenarioDlg_Create);
 
-            _pi->WriteHiHook(0x0536630, CDECL_, RMG_SetRandSeed);
-            _pi->WriteLoHook(0x58698B, H3SelectScenarioDialog_StartButtonClick);
+        _pi->WriteHiHook(0x0536630, CDECL_, RMG_SetRandSeed);
+        _pi->WriteLoHook(0x58698B, H3SelectScenarioDialog_StartButtonClick);
 
-            _pi->WriteLoHook(0x5806D4, H3SelectScenarioDialog_ShowRandomMapsSettings);
-            _pi->WriteLoHook(0x58207F, H3SelectScenarioDialog_HideRandomMapsSettings);
-            //_pi->WriteLoHook(0x58207F, H3SelectScenarioDialog_HideRandomMapsSettings);
-            _pi->WriteLoHook(0x0588469, Dlg_SelectScenario_Proc);
+        _pi->WriteLoHook(0x5806D4, H3SelectScenarioDialog_ShowRandomMapsSettings);
+        _pi->WriteLoHook(0x58207F, H3SelectScenarioDialog_HideRandomMapsSettings);
+        //_pi->WriteLoHook(0x58207F, H3SelectScenarioDialog_HideRandomMapsSettings);
+        _pi->WriteLoHook(0x0588469, Dlg_SelectScenario_Proc);
 
-            _pi->WriteHiHook(0x5BB1D1, THISCALL_, H3DlgEdit__TranslateInputKey);
+        _pi->WriteHiHook(0x5BB1D1, THISCALL_, H3DlgEdit__TranslateInputKey);
 
-            Era::RegisterHandler(OnAfterReloadLanguageData, "OnAfterReloadLanguageData");
-        }
-        _pi->WriteHiHook(0x4FB930, THISCALL_, GameStart);
+        Era::RegisterHandler(OnAfterReloadLanguageData, "OnAfterReloadLanguageData");
+    }
+    _pi->WriteHiHook(0x4FB930, THISCALL_, GameStart);
 
-        using namespace mainmenu;
-        MenuWidgetInfo widgetInfo;
-        widgetInfo.name = MAIN_MENU_WIDGET_UUID;
-        widgetInfo.customProc = RMG_SettingsDlg::RMGDlgOptionsButtonProc;
-        const eMenuFlags flags = static_cast<eMenuFlags>(eMenuFlags::NEW_GAME | eMenuFlags::AT_BOTTOM);
-        // const eMenuFlags flags = static_cast<eMenuFlags>(eMenuFlags::ALL | eMenuFlags::AT_BOTTOM);
+    using namespace mainmenu;
+    MenuWidgetInfo widgetInfo;
+    widgetInfo.name = MAIN_MENU_WIDGET_UUID;
+    widgetInfo.customProc = RMG_SettingsDlg::RMGDlgOptionsButtonProc;
+    const eMenuFlags flags = static_cast<eMenuFlags>(eMenuFlags::NEW_GAME | eMenuFlags::AT_BOTTOM);
+    // const eMenuFlags flags = static_cast<eMenuFlags>(eMenuFlags::ALL | eMenuFlags::AT_BOTTOM);
 
-        widgetInfo.menuList = flags;
-        widgetInfo.text = EraJS::read(MAIN_MENU_JSON_KEY);
+    widgetInfo.menuList = flags;
+    widgetInfo.text = EraJS::read(MAIN_MENU_JSON_KEY);
 
-        if (mainmenu::MainMenu_RegisterWidget(widgetInfo))
-        {
-            userHasAccessToDlg = true;
-        }
+    if (mainmenu::MainMenu_RegisterWidget(widgetInfo))
+    {
+        userHasAccessToDlg = true;
     }
 }
 
@@ -2813,8 +2812,8 @@ const RMGObjectInfo *FindApiObject(const rmg_api::ObjectKey *key, int &settingsS
     if (key->kind >= rmg_api::PANDORA_GOLD && key->kind <= rmg_api::PANDORA_MONSTERS)
     {
         const auto kind = static_cast<ePandoraGeneratorKind>(key->kind - 1);
-        return MatchApiVariant(PandoraVariants::FindRecord({kind, key->first, key->second, key->third}),
-                               *key, settingsSubtype);
+        return MatchApiVariant(PandoraVariants::FindRecord({kind, key->first, key->second, key->third}), *key,
+                               settingsSubtype);
     }
     if (key->second != 0 || key->third != 0)
         return nullptr;
@@ -2943,8 +2942,8 @@ DllExport BOOL __stdcall RMG_GetObjectLimitsByKey(const rmg_api::ObjectKey *key,
     int settingsSubtype;
     editor::TypeGenerationLimits limits;
     const auto *info = FindApiObject(key, settingsSubtype);
-    if (!info || !editor::RMGObjectsEditor::GetObjectLimits(info->type, settingsSubtype, key->kind != rmg_api::OBJECT,
-                                                           limits))
+    if (!info ||
+        !editor::RMGObjectsEditor::GetObjectLimits(info->type, settingsSubtype, key->kind != rmg_api::OBJECT, limits))
         return FALSE;
     *out = {sizeof(*out), limits.map, limits.zone};
     return TRUE;
