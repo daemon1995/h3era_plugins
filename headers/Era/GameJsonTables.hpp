@@ -4,6 +4,8 @@ namespace EraJS
 {
 namespace GameTables
 {
+// Patched CRTRAITS allocation/loader bound, including added towns and neutrals.
+inline int CreatureCount() noexcept { return (std::max)(0,h3::IntAt(0x4A1657)); }
 inline int ArtifactEventCapacity() noexcept { return h3::DwordAt(0x49DD8E + 2) / sizeof(LPCSTR); }
 inline LPCSTR *ArtifactEvents() noexcept { return *reinterpret_cast<LPCSTR **>(0x49F51B + 3); }
 // The loader's loop bound is allocation capacity, not the number of TXT rows.

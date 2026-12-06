@@ -18036,6 +18036,7 @@ namespace h3
 			BOOL makeBackground = TRUE, INT32 colorIndex = IntAt(0x69CCF4));
 		_H3API_ ~H3Dlg();
 		_H3API_ VOID  PlaceAtMouse();
+		_H3API_ VOID  CenterAtMouse();
 		_H3API_ VOID  Start();
 		_H3API_ VOID  Stop();
 		_H3API_ VOID  RMB_Show();
@@ -34746,6 +34747,12 @@ namespace h3
 			this->background->Destroy(); // destroy background
 		vDestroy();
 		STDCALL_0(VOID, 0x597B50); // resume video animation
+	}
+	_H3API_ VOID H3Dlg::CenterAtMouse()
+	{
+		H3POINT p = H3POINT::GetCursorPosition();
+		xDlg = Clamp(0, p.x - (widthDlg >>1 ), H3GameWidth::Get() - widthDlg - 200);  // 200 is width of adventure bar on right
+		yDlg = Clamp(0, p.y - (heightDlg >>1 ), H3GameHeight::Get() - heightDlg - 48); // 48 is height of resource bar on bottom
 	}
 	_H3API_ VOID H3Dlg::PlaceAtMouse()
 	{
