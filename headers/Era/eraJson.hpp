@@ -4,8 +4,8 @@
 #else
 #include "era.h"
 #endif
-#include <cerrno>
 #include <cctype>
+#include <cerrno>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -38,16 +38,42 @@ inline char *read(const char *key, bool &success) noexcept
     success = result && std::strcmp(result, key) != 0;
     return result;
 }
-inline char *read(const std::string &key) noexcept { return read(key.c_str()); }
-inline char *read(const std::string &key, bool &success) noexcept { return read(key.c_str(), success); }
-inline bool isEmpty(const char *key) noexcept { bool found; read(key, found); return !found; }
+inline char *read(const char *key, char *fallback) noexcept
+{
+    bool readSuccess = false;
+    LPSTR value = read(key, readSuccess);
+    if (!readSuccess)
+        value = fallback;
+    return value;
+}
+inline char *read(const std::string &key) noexcept
+{
+    return read(key.c_str());
+}
+inline char *read(const std::string &key, bool &success) noexcept
+{
+    return read(key.c_str(), success);
+}
+inline bool isEmpty(const char *key) noexcept
+{
+    bool found;
+    read(key, found);
+    return !found;
+}
 
-template <typename T, bool IsEnum = std::is_enum<T>::value> struct safe_underlying_type { using type = T; };
-template <typename T> struct safe_underlying_type<T, true> { using type = typename std::underlying_type<T>::type; };
+template <typename T, bool IsEnum = std::is_enum<T>::value> struct safe_underlying_type
+{
+    using type = T;
+};
+template <typename T> struct safe_underlying_type<T, true>
+{
+    using type = typename std::underlying_type<T>::type;
+};
 template <typename T> using safe_underlying_type_t = typename safe_underlying_type<T>::type;
 inline bool AtEnd(const char *end) noexcept
 {
-    while (*end && std::isspace(static_cast<unsigned char>(*end))) ++end;
+    while (*end && std::isspace(static_cast<unsigned char>(*end)))
+        ++end;
     return !*end;
 }
 // Keep the shared reader compatible with C++11. Entity schemas may opt into
@@ -62,43 +88,51 @@ template <typename Value, typename Enable = void> struct NumberParser
         return false;
     }
 };
-template <typename Value> struct NumberParser<Value, typename std::enable_if<
-    std::is_integral<Value>::value && std::is_signed<Value>::value>::type>
+template <typename Value>
+struct NumberParser<Value,
+                    typename std::enable_if<std::is_integral<Value>::value && std::is_signed<Value>::value>::type>
 {
     static bool Parse(const char *text, Value &target) noexcept
     {
         char *end = nullptr;
         const long long value = std::strtoll(text, &end, 10);
-        if (end == text || errno == ERANGE || !AtEnd(end) ||
-            value < (std::numeric_limits<Value>::min)() || value > (std::numeric_limits<Value>::max)()) return false;
+        if (end == text || errno == ERANGE || !AtEnd(end) || value < (std::numeric_limits<Value>::min)() ||
+            value > (std::numeric_limits<Value>::max)())
+            return false;
         target = static_cast<Value>(value);
         return true;
     }
 };
-template <typename Value> struct NumberParser<Value, typename std::enable_if<
-    std::is_integral<Value>::value && !std::is_signed<Value>::value>::type>
+template <typename Value>
+struct NumberParser<Value,
+                    typename std::enable_if<std::is_integral<Value>::value && !std::is_signed<Value>::value>::type>
 {
     static bool Parse(const char *text, Value &target) noexcept
     {
-        if (*text == '-') return false;
+        if (*text == '-')
+            return false;
         char *end = nullptr;
         const unsigned long long value = std::strtoull(text, &end, 10);
         if (end == text || errno == ERANGE || !AtEnd(end) ||
-            value > static_cast<unsigned long long>((std::numeric_limits<Value>::max)())) return false;
+            value > static_cast<unsigned long long>((std::numeric_limits<Value>::max)()))
+            return false;
         target = static_cast<Value>(value);
         return true;
     }
 };
-template <typename Value> struct NumberParser<Value, typename std::enable_if<std::is_floating_point<Value>::value>::type>
+template <typename Value>
+struct NumberParser<Value, typename std::enable_if<std::is_floating_point<Value>::value>::type>
 {
     static bool Parse(const char *text, Value &target) noexcept
     {
         char *end = nullptr;
         const double value = std::strtod(text, &end);
         if (end == text || errno == ERANGE || !AtEnd(end) || !std::isfinite(value) ||
-            value < -(std::numeric_limits<Value>::max)() || value > (std::numeric_limits<Value>::max)()) return false;
+            value < -(std::numeric_limits<Value>::max)() || value > (std::numeric_limits<Value>::max)())
+            return false;
         const Value narrowed = static_cast<Value>(value);
-        if (value != 0 && narrowed == 0) return false;
+        if (value != 0 && narrowed == 0)
+            return false;
         target = narrowed;
         return true;
     }
@@ -107,12 +141,16 @@ template <typename Value> struct NumberParser<Value, typename std::enable_if<std
 template <typename T> inline bool ParseNumber(const char *text, T &target) noexcept
 {
     typedef safe_underlying_type_t<T> Value;
-    if (!text) return false;
-    while (*text && std::isspace(static_cast<unsigned char>(*text))) ++text;
-    if (!*text) return false;
+    if (!text)
+        return false;
+    while (*text && std::isspace(static_cast<unsigned char>(*text)))
+        ++text;
+    if (!*text)
+        return false;
     errno = 0;
     Value value;
-    if (!detail::NumberParser<Value>::Parse(text, value)) return false;
+    if (!detail::NumberParser<Value>::Parse(text, value))
+        return false;
     target = static_cast<T>(value);
     return true;
 }
@@ -123,9 +161,19 @@ inline int readInt(const char *key, bool &success) noexcept
     success = success && ParseNumber(text, value);
     return value;
 }
-inline int readInt(const char *key) noexcept { bool success; return readInt(key, success); }
-inline int readInt(const std::string &key, bool &success) noexcept { return readInt(key.c_str(), success); }
-inline int readInt(const std::string &key) noexcept { return readInt(key.c_str()); }
+inline int readInt(const char *key) noexcept
+{
+    bool success;
+    return readInt(key, success);
+}
+inline int readInt(const std::string &key, bool &success) noexcept
+{
+    return readInt(key.c_str(), success);
+}
+inline int readInt(const std::string &key) noexcept
+{
+    return readInt(key.c_str());
+}
 inline double readFloat(const char *key, bool &success) noexcept
 {
     const char *text = read(key, success);
@@ -133,28 +181,53 @@ inline double readFloat(const char *key, bool &success) noexcept
     success = success && ParseNumber(text, value);
     return value;
 }
-inline double readFloat(const char *key) noexcept { bool success; return readFloat(key, success); }
-inline double readFloat(const std::string &key, bool &success) noexcept { return readFloat(key.c_str(), success); }
-inline double readFloat(const std::string &key) noexcept { return readFloat(key.c_str()); }
+inline double readFloat(const char *key) noexcept
+{
+    bool success;
+    return readFloat(key, success);
+}
+inline double readFloat(const std::string &key, bool &success) noexcept
+{
+    return readFloat(key.c_str(), success);
+}
+inline double readFloat(const std::string &key) noexcept
+{
+    return readFloat(key.c_str());
+}
 
-enum class ReadStatus { Missing, Invalid, Applied };
+enum class ReadStatus
+{
+    Missing,
+    Invalid,
+    Applied
+};
 
 // Process-owned bindings live in the shared text service.
 #ifdef ERA_TRACK_TEXT_OVERRIDES
 inline void ForgetTextRange(const void *base, size_t bytes)
-{ if (const auto *api = era_text::GetApi()) api->forget(base, bytes); }
+{
+    if (const auto *api = era_text::GetApi())
+        api->forget(base, bytes);
+}
 inline void ReloadTextOverrides()
-{ if (const auto *api = era_text::GetApi()) api->reload(); }
+{
+    if (const auto *api = era_text::GetApi())
+        api->reload();
+}
 #else
-inline void ForgetTextRange(const void *, size_t) {}
+inline void ForgetTextRange(const void *, size_t)
+{
+}
 #endif
 
 template <typename T> inline ReadStatus ReadValue(T &target, LPCSTR key, LPCSTR alias = nullptr)
 {
     bool found = false;
     const char *value = read(key, found);
-    if (!found && alias) value = read(alias, found);
-    if (!found) return ReadStatus::Missing;
+    if (!found && alias)
+        value = read(alias, found);
+    if (!found)
+        return ReadStatus::Missing;
     return ParseNumber(value, target) ? ReadStatus::Applied : ReadStatus::Invalid;
 }
 template <> inline ReadStatus ReadValue<LPCSTR>(LPCSTR &target, LPCSTR key, LPCSTR alias)
@@ -168,8 +241,10 @@ template <> inline ReadStatus ReadValue<LPCSTR>(LPCSTR &target, LPCSTR key, LPCS
 #endif
     bool found = false;
     const char *value = read(key, found);
-    if (!found && alias) value = read(alias, found);
-    if (!found) return ReadStatus::Missing;
+    if (!found && alias)
+        value = read(alias, found);
+    if (!found)
+        return ReadStatus::Missing;
     target = value;
     return ReadStatus::Applied;
 }
@@ -189,33 +264,41 @@ template <typename T, typename... Indices> inline BOOL ReadFormatted(T &target, 
     return size >= 0 && size < sizeof(key) && ReadSingleValue(target, key);
 }
 template <typename T> inline BOOL ReadField(T &target, LPCSTR format, const int idx)
-{ return ReadFormatted(target, format, idx); }
+{
+    return ReadFormatted(target, format, idx);
+}
 // Resource identifiers are configuration, not user-visible translations.
 // Keep them fixed when language data is reloaded, just like numeric properties.
 inline bool ReadResourceField(LPCSTR &target, LPCSTR format, int id)
 {
     char key[512];
     const int length = std::snprintf(key, sizeof(key), format, id);
-    if (length < 0 || length >= sizeof(key)) return false;
+    if (length < 0 || length >= sizeof(key))
+        return false;
     bool found = false;
     LPCSTR value = read(key, found);
-    if (found) target = value;
+    if (found)
+        target = value;
     return found;
 }
 template <typename T, typename... Indices>
 inline bool ReadNumberInRange(T &target, LPCSTR format, long long minimum, long long maximum, Indices... indices)
 {
-    static_assert(std::is_integral<T>::value || std::is_enum<T>::value, "Only numeric fields can be validated through a temporary");
+    static_assert(std::is_integral<T>::value || std::is_enum<T>::value,
+                  "Only numeric fields can be validated through a temporary");
     T candidate = target;
-    if (!ReadFormatted(candidate, format, indices...)) return false;
+    if (!ReadFormatted(candidate, format, indices...))
+        return false;
     const long long value = static_cast<long long>(candidate);
-    if (value < minimum || value > maximum) return false;
+    if (value < minimum || value > maximum)
+        return false;
     target = candidate;
     return true;
 }
 template <typename... Prefix> inline bool ReadIndexedText(LPCSTR *table, size_t count, LPCSTR format, Prefix... prefix)
 {
-    if (!table) return false;
+    if (!table)
+        return false;
     bool changed = false;
     for (size_t i = 0; i < count; ++i)
         changed = ReadFormatted(table[i], format, prefix..., static_cast<int>(i)) || changed;
@@ -229,9 +312,13 @@ template <typename Element, size_t N> inline BOOL ReadArrayField(Element (&targe
     return changed;
 }
 template <typename T> inline void ParseFieldDispatch(T &field, LPCSTR format, int idx, std::true_type)
-{ ReadArrayField(field, format, idx); }
+{
+    ReadArrayField(field, format, idx);
+}
 template <typename T> inline void ParseFieldDispatch(T &field, LPCSTR format, int idx, std::false_type)
-{ ReadField(field, format, idx); }
+{
+    ReadField(field, format, idx);
+}
 
 struct TextPointerBackup
 {
@@ -240,7 +327,11 @@ struct TextPointerBackup
     void Capture(LPCSTR *slots, size_t count)
     {
         base = slots;
-        if (!slots || !count) { originals.clear(); return; }
+        if (!slots || !count)
+        {
+            originals.clear();
+            return;
+        }
         originals.assign(slots, slots + count);
     }
     void Restore(LPCSTR *slots, size_t count, bool release = false)
@@ -248,7 +339,11 @@ struct TextPointerBackup
         ForgetTextRange(slots, count * sizeof(LPCSTR));
         if (slots && slots == base && !originals.empty())
             std::copy_n(originals.begin(), (std::min)(count, originals.size()), slots);
-        if (release) { originals.clear(); base = nullptr; }
+        if (release)
+        {
+            originals.clear();
+            base = nullptr;
+        }
     }
 };
 } // namespace EraJS

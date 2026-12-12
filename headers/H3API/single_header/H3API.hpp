@@ -19413,8 +19413,21 @@ namespace h3
 		INT32 currentActiveSide;
 		/** @brief [132C4] */
 		INT32 autoCombat;
-		/** @brief [132C8] */
-		H3CombatCreature* activeStack;
+		/** @brief [132C8] Visual selection cache; use GetCurrentStack() for gameplay. */
+		H3CombatCreature* currentDrawnStack;
+
+        // The native drawing cache above may be null/stale during combat actions.
+        // Gameplay selects the slot by its own side, not currentActiveSide (Hypnotize).
+        const H3CombatCreature* GetCurrentStack() const
+        {
+            if (currentMonSide < 0 || currentMonSide >= 2 || currentMonIndex < 0 || currentMonIndex >= 21)
+                return nullptr;
+            return &stacks[currentMonSide][currentMonIndex];
+        }
+        H3CombatCreature* GetCurrentStack()
+        {
+            return const_cast<H3CombatCreature*>(static_cast<const H3CombatManager*>(this)->GetCurrentStack());
+        }
 		/** @brief [132CC] */
 		INT8 blueHighlight;
 		/** @brief [132D0] */
@@ -34806,6 +34819,7 @@ namespace h3
 			FrameRegion(x, y, w, h, statusBar, colorIndex, is_blue);
 
 		bg->SetPcx(pcx);
+		pcx->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 		return TRUE;
 	}
@@ -34831,6 +34845,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34853,6 +34868,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34876,6 +34892,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
@@ -34904,6 +34921,7 @@ namespace h3
 			return FALSE;
 		}
 		bg->SetPcx(background);
+		background->IncreaseReferences(); // the dialog and its background item own separate references
 		AddItem(bg);
 
 		return TRUE;
