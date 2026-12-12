@@ -226,6 +226,29 @@ void GetDialogDrawBounds(int &width, int &height)
     }
 }
 
+void KeepCreatureDialogInsideParent(H3CreatureInfoDlg *dlg)
+{
+    auto *manager = H3WindowManager::Get();
+    auto *parent = manager ? manager->lastDlg : nullptr;
+    if (!dlg || !parent || parent == dlg || (P_AdventureMgr && parent == P_AdventureMgr->dlg))
+        return;
+
+    int drawWidth = 0;
+    int drawHeight = 0;
+    GetDialogDrawBounds(drawWidth, drawHeight);
+    const int minX = std::max(0, parent->GetX());
+    const int minY = std::max(0, parent->GetY());
+    const int maxX = std::min(parent->GetX() + parent->GetWidth() - dlg->GetWidth(),
+                              drawWidth - dlg->GetWidth() - DLG_SHADOW_SIZE);
+    const int maxY = std::min(parent->GetY() + parent->GetHeight() - dlg->GetHeight(),
+                              drawHeight - dlg->GetHeight() - DLG_SHADOW_SIZE);
+    // Keep each axis inside the parent wherever the enlarged dialog fits.
+    if (minX <= maxX)
+        dlg->SetX(Clamp(minX, dlg->GetX(), maxX));
+    if (minY <= maxY)
+        dlg->SetY(Clamp(minY, dlg->GetY(), maxY));
+}
+
 void KeepBattleCreatureDialogInsideDrawBuffer(H3CreatureInfoDlg *dlg)
 {
     if (!dlg)
@@ -587,6 +610,7 @@ H3CreatureInfoDlg *__stdcall H3CreatureInfoDlg_BattleCtor(HiHook *hook, H3Creatu
         // Handler/other chained hooks may normalize dimensions or coordinates;
         // make the final visible object safe for the 8-pixel shadow as well.
         KeepBattleCreatureDialogInsideDrawBuffer(result);
+        KeepCreatureDialogInsideParent(result);
     }
     return result;
 }
@@ -615,6 +639,7 @@ H3CreatureInfoDlg *__stdcall H3CreatureInfoDlg_NotBattleCtor(HiHook *hook, H3Cre
     const H3Hero *heroPtr = reinterpret_cast<const H3Hero *>(hero);
     auto *handler = new CreatureDlgHandler(result, nullptr, army, slotId, heroPtr, ResolveAdventureDialogColor(heroPtr));
     RegisterDialogHandler(result, handler);
+    KeepCreatureDialogInsideParent(result);
     return result;
 }
 
@@ -633,6 +658,7 @@ H3CreatureInfoDlg *__stdcall H3CreatureInfoDlg_BuyCtor(HiHook *hook, H3CreatureI
     {
         auto *handler = new CreatureDlgHandler(result, nullptr, nullptr, -1, nullptr, CurrentPlayerColor());
         RegisterDialogHandler(result, handler);
+        KeepCreatureDialogInsideParent(result);
     }
     return result;
 }
