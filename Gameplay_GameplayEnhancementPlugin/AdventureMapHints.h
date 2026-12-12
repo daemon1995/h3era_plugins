@@ -24,7 +24,9 @@ struct AdventureHintsSettings : public ISettings
 
     LPCSTR creatureHintFormat = nullptr;
     LPCSTR visitedHintFormat = nullptr;
-    LPCSTR nonVisitedHintFormat = nullptr;
+    LPCSTR notVisitedHintFormat = nullptr;
+    LPCSTR spellLearnedHintFormat = nullptr;
+    LPCSTR skillLearnedHintFormat = nullptr;
 
   public:
     AdventureHintsSettings(const char *filePath, const char *sectionName);

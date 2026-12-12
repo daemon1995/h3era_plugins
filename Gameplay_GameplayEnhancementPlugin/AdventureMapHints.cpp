@@ -210,12 +210,18 @@ LPCSTR AdventureMapHints::GetHintText(const H3AdventureManager *adv, const H3Map
     auto texts = reinterpret_cast<H3Vector<LPCSTR> *>(ADDRESS(H3GeneralText::Get()) + 0x1C);
     constexpr UINT visitedId = 353;
     constexpr UINT notVisitedId = 354;
+    constexpr UINT spellLearnedId = 355;
+    constexpr UINT skillLearnedId = 358;
     if (texts->Size() <= notVisitedId)
         return h3_NullString;
     H3String visited = H3String::Format(settings.visitedHintFormat, (*texts)[visitedId]);
-    H3String notVisited = H3String::Format(settings.nonVisitedHintFormat, (*texts)[notVisitedId]);
+    H3String notVisited = H3String::Format(settings.notVisitedHintFormat, (*texts)[notVisitedId]);
+    H3String spellLearned = H3String::Format(settings.spellLearnedHintFormat, (*texts)[spellLearnedId]);
+    H3String skillLearned = H3String::Format(settings.skillLearnedHintFormat, (*texts)[skillLearnedId]);
     gem::ScopedValue<LPCSTR> visitedText((*texts)[visitedId], visited.String());
     gem::ScopedValue<LPCSTR> notVisitedText((*texts)[notVisitedId], notVisited.String());
+    gem::ScopedValue<LPCSTR> spellLearnedText((*texts)[spellLearnedId], spellLearned.String());
+    gem::ScopedValue<LPCSTR> skillLearnedText((*texts)[skillLearnedId], skillLearned.String());
     gem::ScopedPatch blockDraw(blockAdventureHintDraw);
     gem::ScopedPatch ignoreFocus(blockIgnoreHintBarFocus);
     ScopedVisitedInfo visitedInfo(game, player);
@@ -296,6 +302,17 @@ void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, i
     auto tile = adv->GetMapItem(mapX, mapY, mapZ);
     if (!tile)
         return;
+    // Rendering also visits tiles outside the mouse-accessible viewport.
+    const int tileLeft = screenX * 32 + adv->screenDrawOffset.x;
+    const int tileTop = screenY * 32 + adv->screenDrawOffset.y;
+    const RECT tileRect{tileLeft, tileTop, tileLeft + 32, tileTop + 32};
+    if (!RectanglesIntersect(tileRect, m_mapView))
+        return;
+    // Use the same entrance lookup as native mouse-over hints. A coloured DEF
+    // tile alone does not make an object informative (or the top object here).
+    auto hoveredObject = tile->GetEntrance();
+    if (!hoveredObject)
+        return;
     auto &map = P_Game->mainSetup;
     bool handledEntrance = false;
     for (const auto &draw : tile->objectDrawing)
@@ -318,8 +335,9 @@ void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, i
         if (column >= 8 || row >= 6 || column >= attributes.width || row >= attributes.height ||
             !attributes.colors(static_cast<UINT8>(column), static_cast<UINT8>(row)))
             continue;
-        if (draw.sprite == tile->drawnObjectIndex)
-            handledEntrance = true;
+        if (draw.sprite != tile->drawnObjectIndex)
+            continue;
+        handledEntrance = true;
         if (instance->drawnOjectIndexes.count(draw.sprite))
             continue;
         int x = -1, y = -1;
@@ -329,29 +347,29 @@ void AdventureMapHints::DrawTileObjectHints(H3AdventureManager *adv, int mapX, i
         if (x < 0 || y < 0 || x >= mapSize || y >= mapSize)
             continue;
         auto entrance = adv->GetMapItem(x, y, details.z);
-        if (!entrance || !entrance->IsEntrance() || !instance->NeedDrawMapItem(entrance) ||
+        if (!entrance || entrance != hoveredObject || !entrance->IsEntrance() || !instance->NeedDrawMapItem(entrance) ||
             entrance->objectType != attributes.type)
             continue;
         POINT centre;
         const POINT *anchor = nullptr;
-        context.phase = "visible object tile centre";
+        context.phase = "full object tile centre";
         // Units keep their specialized placement. Static object anchors use only
-        // the stable 8x6 colour mask, independent of every animated DEF frame.
+        // the full stable 8x6 colour mask, independent of fog and animated DEF frames.
         if (attributes.type != eObject::HERO && attributes.type != eObject::MONSTER && attributes.type != eObject::BOAT)
         {
             const int srcTileX = attributes.width - column - 1;
             const int srcTileY = attributes.height - row - 1;
             const int originX = screenX * 32 + adv->screenDrawOffset.x - srcTileX * 32;
             const int originY = screenY * 32 + adv->screenDrawOffset.y + 8 - srcTileY * 32;
-            auto known = [&](int tileX, int tileY) {
+            auto occupied = [&](int tileX, int tileY) {
                 const int c = attributes.width - tileX - 1, r = attributes.height - tileY - 1;
-                const int mx = mapX - srcTileX + tileX, my = mapY - srcTileY + tileY;
-                return c >= 0 && c < 8 && r >= 0 && r < 6 && mx >= 0 && my >= 0 && mx < mapSize && my < mapSize &&
-                       attributes.colors(static_cast<UINT8>(c), static_cast<UINT8>(r)) &&
-                       H3TileVision::CanViewTile(mx, my, mapZ, instance->playerID);
+                return c >= 0 && c < 8 && r >= 0 && r < 6 &&
+                       attributes.colors(static_cast<UINT8>(c), static_cast<UINT8>(r));
             };
-            if (!geometry::VisibleTileCentre(attributes.width, attributes.height, originX, originY, m_mapView, known,
-                                             centre))
+            const RECT objectBounds{originX, originY, originX + attributes.width * 32,
+                                    originY + attributes.height * 32};
+            if (!geometry::VisibleTileCentre(attributes.width, attributes.height, originX, originY, objectBounds,
+                                             occupied, centre))
                 continue;
             centre.y -= HINT_STAGGER_Y;
             anchor = &centre;
@@ -790,25 +808,22 @@ void AdventureHintsSettings::reset()
         i.userValue = i.defaultValue;
     }
 }
-
-BOOL AdventureHintsSettings::load()
+inline static char *T(const char *key, char *fallback)
 {
     bool readSuccess = false;
-    creatureHintFormat = EraJS::read("gem_plugin.adventure_hints.creature_format", readSuccess);
+    LPSTR value = EraJS::read(key, readSuccess);
     if (!readSuccess)
-    {
-        creatureHintFormat = "{%s}\n{~r}%s}";
-    }
-    visitedHintFormat = EraJS::read("gem_plugin.adventure_hints.visited_format", readSuccess);
-    if (!readSuccess)
-    {
-        visitedHintFormat = "{~LightGreen}\n%s}";
-    }
-    nonVisitedHintFormat = EraJS::read("gem_plugin.adventure_hints.not_visited_format", readSuccess);
-    if (!readSuccess)
-    {
-        nonVisitedHintFormat = "{~Orange}\n%s}";
-    }
+        value = fallback;
+    return value;
+}
+BOOL AdventureHintsSettings::load()
+{
+    creatureHintFormat = EraJS::read("gem_plugin.adventure_hints.creature_format", "{%s}\n{~r}%s}");
+    visitedHintFormat = EraJS::read("gem_plugin.adventure_hints.visited_format", "{~LightGreen}\n%s}");
+    notVisitedHintFormat = EraJS::read("gem_plugin.adventure_hints.not_visited_format", "{~Orange}\n%s}");
+    spellLearnedHintFormat = EraJS::read("gem_plugin.adventure_hints.spell_learned_format", "{~LightGreen}\n%s}");
+    skillLearnedHintFormat = EraJS::read("gem_plugin.adventure_hints.skill_learned_format", "{~LightGreen}\n%s}");
+
     for (UINT i = 0; i < sizeof(drawObjectHint) / sizeof(drawObjectHint[0]); ++i)
     {
 
