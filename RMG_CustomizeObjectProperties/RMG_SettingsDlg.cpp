@@ -1073,7 +1073,7 @@ void RMG_SettingsDlg::ObjectsPage::SetVisible(const BOOL state)
     {
         state ? horizontalScrollBar->ShowActivate() : horizontalScrollBar->HideDeactivate();
     }
-    captionbttn->SendCommand(6 - (state), 4096);
+    captionbttn->SetShaded(state);
     visible = state;
     auto time = GetTime();
     for (auto &p : objectsPanels)
@@ -1843,7 +1843,7 @@ BOOL RMG_SettingsDlg::SetActivePage(const size_t pageId) noexcept
     if (page)
     {
         page->SetVisible(true);
-        page->captionbttn->SendCommand(5, 4096);
+        page->captionbttn->Shade();
         m_lastPageId = page->id;
     }
     else

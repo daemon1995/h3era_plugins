@@ -30,8 +30,7 @@ CheckBoxSetting *CheckBoxSetting::Create(const SettingsInfo &info, H3Vector<H3Dl
 
     if (info.isBlocked)
     {
-        checkBox->SendCommand(5, 4096);
-        checkBox->SendCommand(6, 2);
+		checkBox->Shade();
     }
 
     itemsVec += CreateThickFrameOverItem(checkBox);
@@ -173,7 +172,7 @@ SwitchPanel *SwitchPanel::Create(const SwitchPanelInfo &info, H3Vector<H3DlgItem
     def->Dereference();
 
     setting->ClampValue();
-    setting->switchButtons[setting->value.current - setting->valueOffset]->SendCommand(5, 4096);
+    setting->switchButtons[setting->value.current - setting->valueOffset]->Shade();
 
     if (!info.rmcHints)
         return setting;

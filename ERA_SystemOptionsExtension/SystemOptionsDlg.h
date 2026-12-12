@@ -182,8 +182,8 @@ class SystemOptionsDlg : public H3Dlg
                 state ? it->ShowActivate() : it->HideDeactivate();
             }
             // deactivate bttn click
-            captionBttn->SendCommand(6 - (state), 4096);
-
+            // captionBttn->SendCommand(6 - (state), 4096);
+            state? captionBttn->Shade() : captionBttn->UnShade();
             for (auto &it : settings)
             {
                 it->SetVisible(state);

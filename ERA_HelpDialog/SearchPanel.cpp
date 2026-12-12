@@ -143,7 +143,7 @@ void SearchPanel::Redraw()
         if (scopes[index])
         {
             const bool state = index == static_cast<size_t>(activeSubtype);
-            scopes[index]->SendCommand(6 - (state), 4096);
+            scopes[index]->SetShaded(state);
         }
     if (countText)
         countText->SetText(FormatText("help.formats.results", static_cast<int>(matches.size())).c_str());

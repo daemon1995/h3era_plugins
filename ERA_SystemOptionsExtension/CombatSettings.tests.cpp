@@ -99,14 +99,14 @@ void TestState()
                     CHECK(state.PersistentAutoSpells(s) == spells);
                     state.FinishInstantly(q, s);
                     state.FinishInstantly(q, s); // Repeated Q/A keeps the first backup.
-                    CHECK(q == 1 && s == 0);
+                    CHECK(q == 1 && s == battleSpells);
                     state.BeginSettingsWrite(q, s);
                     CHECK(q == quick && s == spells);
                     state.BeginSettingsWrite(q, s);
                     state.EndSettingsWrite(q, s);
                     CHECK(q == quick && s == spells);
                     state.EndSettingsWrite(q, s);
-                    CHECK(q == 1 && s == 0);
+                    CHECK(q == 1 && s == battleSpells);
                     state.SetPersistentQuickCombat(q, !quick);
                     state.SetPersistentAutoSpells(s, !spells);
                     state.RestoreInstantFinish(q, s);
@@ -188,7 +188,7 @@ void TestReplayState()
 
                         // Q/A must still work in a replay and return to manual mode.
                         state.FinishInstantly(q, s);
-                        CHECK(q == 1 && s == 0);
+                        CHECK(q == 1 && s == spells);
                         state.RestoreInstantFinish(q, s);
                         CHECK(q == 0 && s == spells);
                     }

@@ -20968,6 +20968,7 @@ namespace h3
 		_H3API_ H3DlgItem* Show();
 		_H3API_ VOID       Shade();
 		_H3API_ VOID       UnShade();
+		_H3API_ VOID       SetShaded(BOOL shaded);
 		_H3API_ H3DlgItem* Activate();   // allows processing of H3Msg
 		_H3API_ H3DlgItem* DeActivate(); // prevents processing of H3Msg
 		_H3API_ BOOL       IsVisible() const;
@@ -36372,6 +36373,10 @@ namespace h3
     {
         RemoveState(eControlState::SHADED);
     }
+	_H3API_ VOID H3DlgItem::SetShaded(BOOL shaded)
+	{
+		shaded ? Shade() : UnShade();
+	}
     _H3API_ H3DlgItem* H3DlgItem::Activate()
     {
         AddState(eControlState::ACTIVE);

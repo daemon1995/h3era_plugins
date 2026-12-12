@@ -375,7 +375,7 @@ inline void SetCategoryState(H3DlgCaptionButton *button, bool selected)
 {
     if (!button)
         return;
-    button->SendCommand(6 - selected, 4096);
+    button->SetShaded(selected);
 }
 
 inline LPCSTR PageName(main::eHelpPage page)

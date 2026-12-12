@@ -240,7 +240,7 @@ class Dialog : public H3Dlg
         {
             auto *button = GetCaptionButton(tabs[i]);
             button->SetFrame(page == tabs[i] ? 1 : 0);
-            button->SendCommand(page == tabs[i] ? 5 : 6, 4096);
+            button->SetShaded(page == tabs[i]);
             button->RemoveHotkeys();
             if (i == next)
                 button->AddHotkey(eVKey::H3VK_TAB);
@@ -407,7 +407,7 @@ class Dialog : public H3Dlg
             const bool active = c == category;
             button->SetFrame(active ? 1 : 0);
             button->ShowActivate();
-            button->SendCommand(active ? 5 : 6, 4096);
+            button->SetShaded(active);
             if (!active)
                 button->AddHotkey(slot < 9 ? eVKey::H3VK_1 + slot : eVKey::H3VK_0);
         }

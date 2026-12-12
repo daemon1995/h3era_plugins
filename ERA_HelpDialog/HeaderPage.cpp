@@ -19,8 +19,8 @@ HeaderPage::HeaderPage(int x, int y, int width, int height, int leftWidth, H3Dlg
     AddFrame(panelX, panelY, panelWidth, panelHeight);
 
     modButton = H3DlgCaptionButton::Create(panelX + 6, panelY + 2, buttons::MODLIST, kModButtonDef,
-                                            helpdlg::PageName(eHelpPage::MODS), NH3Dlg::Text::SMALL, 0, 0, false,
-                                            0, eTextColor::REGULAR);
+                                           helpdlg::PageName(eHelpPage::MODS), NH3Dlg::Text::SMALL, 0, 0, false, 0,
+                                           eTextColor::REGULAR);
     AddItem(modButton);
     if (modButton)
     {
@@ -42,19 +42,18 @@ HeaderPage::HeaderPage(int x, int y, int width, int height, int leftWidth, H3Dlg
             searchBackground->DrawToPcx16(0, 0, searchWidth, 24, background, searchX, searchY, FALSE);
     }
     AddFrame(searchX, searchY, searchWidth, 24);
-    searchEdit = H3DlgEdit::Create(editX, searchY + 2, editWidth, 20, 128, h3_NullString,
-                                   NH3Dlg::Text::SMALL, eTextColor::REGULAR, eTextAlignment::MIDDLE_LEFT, nullptr,
-                                   buttons::SEARCH_EDIT, false, 0, 0);
+    searchEdit =
+        H3DlgEdit::Create(editX, searchY + 2, editWidth, 20, 128, h3_NullString, NH3Dlg::Text::SMALL,
+                          eTextColor::REGULAR, eTextAlignment::MIDDLE_LEFT, nullptr, buttons::SEARCH_EDIT, false, 0, 0);
     AddItem(searchEdit);
     if (searchEdit)
     {
         searchEdit->SetAutoredraw(TRUE);
         searchEdit->SetHints(helpdlg::Text("help.ui.search_hint"), nullptr, false);
     }
-    searchPlaceholder = H3DlgText::Create(editX, searchY + 2, editWidth, 20,
-                                          helpdlg::Text("help.ui.search_placeholder"), NH3Dlg::Text::SMALL,
-                                          eTextColor::REGULAR, buttons::SEARCH_PLACEHOLDER,
-                                          eTextAlignment::MIDDLE_LEFT);
+    searchPlaceholder = H3DlgText::Create(
+        editX, searchY + 2, editWidth, 20, helpdlg::Text("help.ui.search_placeholder"), NH3Dlg::Text::SMALL,
+        eTextColor::REGULAR, buttons::SEARCH_PLACEHOLDER, eTextAlignment::MIDDLE_LEFT);
     if (searchPlaceholder)
     {
         dialog->AddItem(searchPlaceholder);
@@ -80,10 +79,9 @@ HeaderPage::HeaderPage(int x, int y, int width, int height, int leftWidth, H3Dlg
                                eHelpPage::SPELLS,    eHelpPage::SECONDARY_SKILLS, eHelpPage::HOTKEYS};
     for (int index = 0; index < 6; ++index)
     {
-        auto *button = H3DlgCaptionButton::Create(
-            0, 0,
-            static_cast<int>(pages[index]), PAGE_BUTTON_DEF, helpdlg::PageName(pages[index]), NH3Dlg::Text::SMALL,
-            0, 0, false, 0, eTextColor::REGULAR);
+        auto *button = H3DlgCaptionButton::Create(0, 0, static_cast<int>(pages[index]), PAGE_BUTTON_DEF,
+                                                  helpdlg::PageName(pages[index]), NH3Dlg::Text::SMALL, 0, 0, false, 0,
+                                                  eTextColor::REGULAR);
         if (button)
         {
             const int column = index % 3;
@@ -105,8 +103,7 @@ void HeaderPage::SetActiveButton(int id, LPCSTR modName) noexcept
     for (auto *button : tabs)
         if (button)
         {
-            const bool state = button->GetID() == id;
-            button->SendCommand(6 - state, 4096);
+            button->GetID() == id ? button->Shade() : button->UnShade();
         }
     if (modButton)
     {

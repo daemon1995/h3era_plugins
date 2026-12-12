@@ -141,7 +141,8 @@ struct QuickCombatState
             autoSpellsBeforeFinish = autoSpells.RuntimeValue(autoSpellsOption);
         }
         SetQuickCombat(quickCombatOption, 1);
-        SetAutoSpells(autoSpellsOption, 0);
+        // Hiding animations must preserve the battle's spell policy. Forcing
+        // autoSpells off here changes AI actions and the resulting casualties.
         instantFinish = true;
     }
 

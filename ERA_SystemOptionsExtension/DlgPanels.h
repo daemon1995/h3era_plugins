@@ -222,8 +222,7 @@ struct CheckBoxSetting : public ISetting
         checkBoxItem->SetFrame(value.current);
         if (!value.isBlocked)
             return;
-        checkBoxItem->SendCommand(5, 4096);
-        checkBoxItem->SendCommand(6, 2);
+        checkBoxItem->Shade();
     }
     virtual BOOL ProcessMessage(H3Msg &msg) noexcept override
     {
@@ -417,9 +416,9 @@ struct SwitchPanel : public ISetting
         const auto size = switchButtons.Size();
         for (size_t i = 0; i < size; i++)
         {
-            switchButtons[i]->SendCommand(6, 4096);
+            switchButtons[i]->UnShade();
         }
-        switchButtons[value.current - valueOffset]->SendCommand(5, 4096);
+		switchButtons[value.current - valueOffset]->Shade();
     }
     virtual BOOL ProcessMessage(H3Msg &msg) noexcept override
     {
@@ -433,13 +432,13 @@ struct SwitchPanel : public ISetting
             }
 
             auto &oldButton = switchButtons[value.current - valueOffset];
-            oldButton->SendCommand(6, 4096);
+            oldButton->UnShade();
             oldButton->Draw();
             oldButton->Refresh();
             value.current = buttonIndex + valueOffset;
             TriggerChange();
             auto &newButton = switchButtons[buttonIndex];
-            newButton->SendCommand(5, 4096);
+            newButton->Shade();
             newButton->Draw();
             newButton->Refresh();
 

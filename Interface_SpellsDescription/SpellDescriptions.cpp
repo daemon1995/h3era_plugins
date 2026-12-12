@@ -218,10 +218,7 @@ bool IsCommander(const H3CombatCreature *stack)
 
 H3CombatCreature *CurrentCaster(H3CombatManager *combat)
 {
-    if (!combat || !ValidSide(combat->currentActiveSide) || combat->currentMonIndex < 0 ||
-        combat->currentMonIndex >= 21)
-        return nullptr;
-    return &combat->stacks[combat->currentActiveSide][combat->currentMonIndex];
+    return combat ? combat->GetCurrentStack() : nullptr;
 }
 
 int CreaturePower(H3CombatCreature *stack)
