@@ -64,6 +64,7 @@ struct Simulator
     bool buttonRegistered = false;
     bool mapLaunchRequested = false;
     MenuLaunchRequest menuLaunch;
+    bool battleRequested = false;
     bool battlePending = false;
     bool inCombat = false;
 
@@ -164,9 +165,10 @@ void __stdcall ChooseSingleScenario(HiHook *hook, H3BaseDlg *dlg)
 void __stdcall StartSelectedMap(HiHook *hook, H3SelectScenarioDialog *dlg, int runMode)
 {
     auto &s = *simulator;
-    if (!dlg->isLoadingMaybe && !dlg->isCampaignMaybe)
+    const bool launchRequested = s.mapLaunchRequested;
+    s.mapLaunchRequested = false;
+    if (launchRequested && !dlg->isLoadingMaybe && !dlg->isCampaignMaybe)
     {
-        s.mapLaunchRequested = false;
         // mapsList contains all enumerated scenarios, including those hidden
         // by a previously selected map-size filter. UpdateForSelectedScenario
         // takes an index into currentMapsList. Swap ownership to avoid H3API's
@@ -182,6 +184,7 @@ void __stdcall StartSelectedMap(HiHook *hook, H3SelectScenarioDialog *dlg, int r
             dlg->UpdateForSelectedScenario(i, FALSE);
             if (THISCALL_1(char, SELECT_SCENARIO_START_GAME, dlg))
             {
+                s.battleRequested = true;
                 P_WindowManager->resultItemID = DIALOG_OK;
                 return;
             }
@@ -205,7 +208,6 @@ int __fastcall StartButton(void *message)
     const auto msg = static_cast<H3Msg *>(message);
     if (msg && msg->IsLeftClick())
     {
-        simulator->mapLaunchRequested = true;
         simulator->menuLaunch.Queue();
     }
     return TRUE;
@@ -213,9 +215,13 @@ int __fastcall StartButton(void *message)
 
 int __stdcall MainMenuProc(HiHook *hook, H3Msg *msg)
 {
+    // Reaching the menu cancels any launch/restart that did not enter a map.
+    simulator->mapLaunchRequested = false;
+    simulator->battleRequested = false;
     return simulator->menuLaunch.Process(
         *msg, [hook](H3Msg &message) { return FASTCALL_1(int, hook->GetDefaultFunc(), &message); },
         [](H3Msg &message) {
+            simulator->mapLaunchRequested = true;
             message.command = eMsgCommand::ITEM_COMMAND;
             message.subtype = eMsgSubtype::LBUTTON_CLICK;
             message.itemId = Era::EGameMenuTarget::PAGE_NEW_GAME;
@@ -404,7 +410,10 @@ int __stdcall StartPendingBattle(HiHook *hook, H3AdventureManager *manager, H3Ms
         Era::EGameMenuTarget target = Era::EGameMenuTarget::PAGE_MAIN;
         if (result != -2 &&
             H3Messagebox::Choice(Text("restart", "Battle finished. Restart the map for another random battle?")))
+        {
             target = Era::EGameMenuTarget::PAGE_RESTART;
+            simulator->battleRequested = true;
+        }
         // RunBattle and Choice have returned; all local game objects have been
         // destroyed before ERA raises its menu-navigation exception.
         Era::FastQuitToGameMenu(target);
@@ -501,7 +510,8 @@ void GameEnter()
     RestoreBattleState();
     simulator->mapLaunchRequested = false;
     simulator->menuLaunch.Clear();
-    simulator->battlePending = true;
+    simulator->battlePending = simulator->battleRequested;
+    simulator->battleRequested = false;
 }
 
 void GameLeave()
@@ -511,6 +521,7 @@ void GameLeave()
     {
         simulator->battlePending = false;
         simulator->menuLaunch.Clear();
+        // Keep the one-shot battle request across the simulator's own restart.
         // StartSelectedMap (or GameEnter) consumes the scenario-selection flag.
     }
 }
