@@ -43,7 +43,7 @@ void InitializeDefaults() noexcept
 {
     if (Era::GetAssocVarIntValue(VERSION) != 0)
         return;
-    // OnBeforeErmInstructions runs after ERA clears assoc memory, before map/global instructions.
+    // OnAfterErmInstructions runs after ERA clears assoc memory, before map/global instructions.
     // The version marker is essential: ERA omits zero-valued assoc entries on load. A saved 0 must
     // stay 0 rather than being mistaken for a missing key and replaced with a native default.
     for (int type : {WOG_OBJECT_TYPE, ERA_OBJECT_TYPE})
@@ -58,7 +58,7 @@ void InitializeDefaults() noexcept
 }
 void RegisterEvents() noexcept
 {
-    Era::RegisterHandler(NewMap, "OnBeforeErmInstructions");
+    Era::RegisterHandler(NewMap, "OnAfterErmInstructions");
     Era::RegisterHandler(BeforeLoad, "OnBeforeLoadGame");
     Era::RegisterHandler(AfterLoad, "OnAfterLoadGame");
     Era::RegisterHandler(Leave, "OnGameLeave");

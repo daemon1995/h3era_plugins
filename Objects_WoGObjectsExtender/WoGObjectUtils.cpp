@@ -42,6 +42,8 @@ std::string Tr(const std::string &suffix, const std::vector<std::string> &parame
                               std::make_pair("altar.", "wog.14.native."),
                               std::make_pair("arcane.", "wog.104.native."),
                               std::make_pair("junk.", "wog.108.native."),
+                              std::make_pair("summon.", "wog.32.native."),
+                              std::make_pair("dwelling.", "wog.15.native."),
                               std::make_pair("palace.", "wog.11.native.")})
         if (suffix.find(entry.first) == 0)
             key = entry.second + suffix.substr(libc::strlen(entry.first));
@@ -56,7 +58,7 @@ std::string Tr(const std::string &suffix, const std::vector<std::string> &parame
 }
 std::string ObjectName(const int subtype)
 {
-    const char *script = subtype == 50 ? "12" : subtype == 20 ? "14" : subtype == 9 ? "104" : nullptr;
+    const char *script = subtype == 50 ? "12" : subtype == 20 ? "14" : subtype == 9 ? "104" : subtype == 21 ? "32" : subtype == 3 ? "15" : nullptr;
     if (script)
     {
         const std::string key = std::string("wog.") + script + ".objName";
@@ -102,6 +104,46 @@ bool AddDialogBackground(H3Dlg &dialog, int width, int height, bool statusBar)
     const bool added = dialog.AddBackground(canvas) != FALSE;
     canvas->Destroy();
     return added;
+}
+
+void DrawLabelBackground(H3LoadedPcx16 &canvas, int x, int y, int width, int height)
+{
+    if (x < 1 || y < 1 || width <= 0 || height <= 0 ||
+        x >= canvas.width || y >= canvas.height || width >= canvas.width - x || height >= canvas.height - y)
+        return;
+    H3PcxLoader texture(NH3Dlg::Assets::DIBOXBACK);
+    canvas.FillRectangle(x - 1, y - 1, width + 2, height + 2, 35, 30, 24);
+    if (texture.Get() && texture->width > 0 && texture->height > 0)
+        for (int dy = 0; dy < height + 2;)
+        {
+            const int sy = (y - 1 + dy) % texture->height;
+            const int h = (std::min)(texture->height - sy, height + 2 - dy);
+            for (int dx = 0; dx < width + 2;)
+            {
+                const int sx = (x - 1 + dx) % texture->width;
+                const int w = (std::min)(texture->width - sx, width + 2 - dx);
+                texture->DrawToPcx16(sx, sy, w, h, &canvas, x - 1 + dx, y - 1 + dy, FALSE);
+                dx += w;
+            }
+            dy += h;
+        }
+    canvas.DarkenArea(x, y, width, height, 25);
+    canvas.DrawThickFrame(x - 1, y - 1, width + 2, height + 2, 1, H3RGB888(0x7A, 0x65, 0x48));
+}
+H3DlgPcx16 *CreateLabelBackground(H3Dlg &dialog, int x, int y, int width, int height, int id)
+{
+    if (width <= 0 || height <= 0)
+        return nullptr;
+    auto *canvas = H3LoadedPcx16::Create(width + 2, height + 2);
+    if (!canvas)
+        return nullptr;
+    DrawLabelBackground(*canvas, 1, 1, width, height);
+    auto *panel = dialog.CreatePcx16(x - 1, y - 1, width + 2, height + 2, id, nullptr);
+    if (panel)
+        panel->SetPcx(canvas);
+    else
+        canvas->Destroy();
+    return panel;
 }
 
 int Random(const int minValue, const int maxValue) noexcept
@@ -409,6 +451,30 @@ StackExperience *Experience(H3Army &army, int slot)
     return CDECL_2(StackExperience *, 0x718617, type, location);
 }
 } // namespace
+int ArmyStackExperience(H3Army &army, int slot) noexcept
+{
+    if (slot < 0 || slot >= 7 || !ValidCreature(army.type[slot]) || army.count[slot] <= 0)
+        return 0;
+    const auto *experience = Experience(army, slot);
+    return experience ? (std::max)(0, experience->experience) : 0;
+}
+std::string ArmyStackExperienceMarks(H3Army &army, int slot)
+{
+    if (slot < 0 || slot >= 7 || !ValidCreature(army.type[slot]) || army.count[slot] <= 0)
+        return {};
+    auto *experience = Experience(army, slot);
+    if (!experience)
+        return {};
+    const int artifact = THISCALL_1(int, 0x7279C0, experience)
+                             ? THISCALL_1(int, 0x727A60, experience) + 1 : 0;
+    // WoG's native army labels prepend these font glyphs to the quantity (0x7656F8).
+    // The returned buffer is shared: copy it before the next stack is formatted.
+    const int limit = CDECL_1(int, 0x727C70, experience);
+    std::string marks = CDECL_3(LPCSTR, 0x717340, experience->experience, limit, artifact);
+    if (!marks.empty() && marks.back() == '\n')
+        marks.pop_back();
+    return marks;
+}
 bool AddArmy(H3Army &army, const std::vector<std::pair<int, int>> &stacks) noexcept
 {
     if (!CanAddArmy(army, stacks))

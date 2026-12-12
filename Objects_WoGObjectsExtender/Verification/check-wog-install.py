@@ -19,7 +19,7 @@ for path in (GAME/'Mods/WoG Scripts/Data/s').glob('*.erm'):
 for name in ('52 wog - artificer.erm','78 wog - wogify.erm'):
     with (scripts/name).open('ab') as stream:
         stream.write(b'\n; Fixture source preservation marker\n')
-lang=fixture/'Mods/WoG Scripts/Lang'
+lang=fixture/'Mods/WoG/Lang'
 lang.mkdir(parents=True)
 custom={'customVendor':{'preserve':True},'wog_objects':{'otherPlugin':{'preserve':True}},
         'RMG':{'objectGeneration':{'141':{'999':{'name':'Keep me'}}}}}

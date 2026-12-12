@@ -384,7 +384,7 @@ _LHF_(AfterMelee)
     if (defHero && CaveValue(defHero, 65) >= 3 && (def->type < 145 || def->type > 149) && def->numberAlive > 0 &&
         def->retaliations < (std::numeric_limits<int>::max)())
         ++def->retaliations;
-    if (atkHero && CaveValue(atkHero, 67) >= 3 && atk == P_CombatManager->activeStack && def->numberAlive > 0)
+    if (atkHero && CaveValue(atkHero, 67) >= 3 && atk == P_CombatManager->GetCurrentStack() && def->numberAlive > 0)
     {
         def->info.flyer = 0;
         def->info.shooter = 0;

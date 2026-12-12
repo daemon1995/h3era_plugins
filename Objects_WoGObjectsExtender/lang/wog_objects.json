@@ -1,33 +1,1392 @@
 {
+  "wog": {
+    "11": {
+      "noGold": "Sorry, @hero@ but you only have @gold@ gold. Please return when you're feeling richer.",
+      "palaceOfDreams": "Palace of Dreams",
+      "thePalaceOfDreamsWelcomesYou": "The Palace of Dreams\nwelcomes you,  @hero@!\n\n{Get three of a kind to WIN!}",
+      "sorryButYouReTooTired": "Sorry @hero@, but you're too tired to gamble anymore today.\nCome back tomorrow.",
+      "resources": "Resources",
+      "playToWinResources": "Play to win resources",
+      "artifacts": "Artifacts",
+      "playToWinArtifacts": "Play to win artifacts",
+      "wouldYouLikeToPlayFor": "Would you like to play for\n{Artifacts} or {Resources}?",
+      "theSlotMachineCosts100Gold": "The slot machine costs\n\n{100 gold coins per game.}\n\nDo you insert the coins\nand pull the handle?",
+      "empty": "",
+      "thePalaceOfDreamsWhereDreams": "{The Palace of Dreams}\n\nWhere dreams come true every day",
+      "comeBackAgainSoonToThe": "Come back again soon to\n\n{The Palace of Dreams}\n\nwhere dreams come\ntrue every day.",
+      "theWheelsSpinClickAndWhir": "The wheels spin, click and whir.\nWhen they stop, you see...\n\n     {JACKPOT!!}\n\nYou scoop up your winnings\nand load them into sacks.\n\n{Play again for 100 Gold?}",
+      "theWheelsSpinClickAndWhir2": "The wheels spin, click and whir.\nWhen they stop, you see... no win.\n{Play again for 100 Gold?}",
+      "youVePlayedForHoursDon": "You've played for hours. Don't you think it's time to go home?",
+      "theWheelsSpinClickAndWhir3": "The wheels spin, click and whir.\nWhen they stop, you see...\n\n     {JACKPOT!!}\n\nYou take the artifact you won\nand put it in your backpack.\n\n{Play again for 100 Gold?}",
+      "theWheelsSpinClickAndWhir4": "The wheels spin, click and whir.\nWhen they stop, you see... no win.\n{Play again for 100 Gold?}",
+      "native": {
+        "noMoves": "The hero needs more than 300 movement points to enter the Palace of Dreams.",
+        "choose": "Choose a game. Left: resources. Right: artifacts. Each spin costs 100 gold.",
+        "again": "Play again for 100 gold?",
+        "winGold": "You won @value@ gold!",
+        "winResource": "You won @value@ resources!",
+        "winArtifact": "You won an artifact!",
+        "summary": "Games played: @plays@. Wins: @wins@.",
+        "ui": {
+          "palaceResources": "Resource machine",
+          "palaceArtifacts": "Artifact machine",
+          "palaceCost": "One spin costs 100 gold.",
+          "palaceAgain": "OK: play again for 100 gold. Cancel: leave.",
+          "palaceClose": "Game finished. OK: close."
+        },
+        "noGold": "You need 100 gold to play.",
+        "loss": "No match. Try your luck again!",
+        "winMithril": "You won @value@ Mithril!"
+      }
+    },
+    "12": {
+      "cantBring": "Unfortunately, my power is too limited to bring this powerful artifact to you.",
+      "objName": "Living Skull",
+      "greeting": "The living skull speaks when you approach...\n\nWhat artifact do you seek, @hero@?",
+      "inputHint": "Enter a full or partial artifact or scroll name, or an artifact number (0..@maxArtifact@).",
+      "aliases": {
+        "grail": "Grail",
+        "grailFull": "The Grail",
+        "scroll": "Scroll",
+        "scrollFull": "Spell Scroll",
+        "spell": "Spell",
+        "spellbook": "Spellbook",
+        "spellbookFull": "Spell Book",
+        "pandora": "Pandora's Box",
+        "pandoraPlain": "Pandoras Box",
+        "pandoraShort": "Pandora Box"
+      },
+      "pandoraName": "Pandora's Box",
+      "search": {
+        "offer": "You seek @artifact@!\n\nFor 100 pieces of {gold} I will\nsearch the lands for\n@target@.\n\nWill you pay the price?",
+        "target": {
+          "artifact": "any unclaimed @artifact@",
+          "scroll": "an unclaimed @artifact@",
+          "pandora": "the mysterious @artifact@"
+        },
+        "declined": "Perhaps another day when\nyou are feeling richer.",
+        "noGold": "You haven't the {gold}.\nReturn when you are richer.",
+        "unknown": "I have no knowledge of\n\n{\"@input@\"}\n\nPerhaps you have given\nme the wrong name.",
+        "paid": "Thank you, @hero@.\n\nIf you're ready I will search.",
+        "tired": "I grow weary of searching. Please return tomorrow. "
+      },
+      "layer": {
+        "surface": "on the surface",
+        "underground": "underground",
+        "missing": "nowhere to be found"
+      },
+      "grammar": {
+        "singular": {
+          "subject": "It is",
+          "verb": "is",
+          "pronoun": "it"
+        },
+        "plural": {
+          "subject": "They are",
+          "verb": "are",
+          "pronoun": "them"
+        }
+      },
+      "artifacts": {
+        "36": {
+          "highlighted": "{Helm} {of} {Heavenly} {Enlightenment}",
+          "plain": "Helm of Heavenly Enlightenment"
+        },
+        "61": {
+          "highlighted": "{Bowstring} {of} {the} {Unicorn's} {Mane}",
+          "plain": "Bowstring of the Unicorn's Mane"
+        },
+        "158": {
+          "highlighted": "{Barbarian} {Lord's} {Axe} {of} {Ferocity}"
+        }
+      },
+      "found": "The fabled artifact you seek:\n\n{\"}{@artifact@}{\"}\n\n@verb@ @layer@.",
+      "resources": {
+        "1": "Mercury",
+        "3": "Sulfur",
+        "4": "Crystal",
+        "5": "Gems"
+      },
+      "locate": {
+        "offer": "For two @resource@ I will\ntell you exactly where to find\nthe @artifact@.\n\nWill you pay this price?",
+        "declined": "Good luck finding\nthe @artifact@\nin this vast land.",
+        "noResources": "Sorry, you don't have\nenough @resource@.\nPlease return when you\nhave more resources.",
+        "paid": "Thank you."
+      },
+      "paces": {
+        "one": "pace",
+        "endingOne": "paces",
+        "few": "paces",
+        "many": "paces"
+      },
+      "axis": {
+        "north": "North",
+        "south": "South",
+        "east": "East",
+        "west": "West"
+      },
+      "direction": {
+        "northeast": "to the Northeast of here",
+        "southeast": "to the Southeast of here",
+        "east": "directly East of here",
+        "northwest": "to the Northwest of here",
+        "southwest": "to the Southwest of here",
+        "west": "directly West of here",
+        "south": "directly South of here",
+        "north": "directly North of here"
+      },
+      "distance": "@count@ @unit@ @axis@",
+      "distanceJoin": " and ",
+      "location": "The {@artifact@}\n@verb@ @direction@\n@layer@.\n\n@subject@ located exactly\n@distance@.",
+      "reveal": {
+        "offer": "For {1000 gold} I will\nreveal the fabled\n@artifact@\nto you on the map,\nremoving any shroud\nthat may conceal @pronoun@.\n\nWill you pay this price?",
+        "declined": "Good luck finding\nthe @artifact@\nin this vast land.",
+        "noGold": "Sorry, @hero@, you don't have\nenough gold.\nPlease return when you are richer.",
+        "paid": "Thank you, @hero@.\n\nIf you're ready, I will show you\nthe @artifact@ now."
+      },
+      "scroll": {
+        "title": "You are searching for a magic Spell Scroll (0..69)...",
+        "question": "Which spell do you seek, @hero@?",
+        "name": "Scroll of @spell@"
+      },
+      "bring": {
+        "offer": "For @mithril@ Mithril I can bring the\n@artifact@ to you.\n\nWill you pay this price?",
+        "noMithril": "Sorry, @hero@, you don't have\nenough Mithril.\n\nPlease return when you have found some.",
+        "paid": "Thank you, @hero@.\n\nIt has been a pleasure conducting business with you."
+      },
+      "freeVision": "{Living Skull}\n\nThe Living Skull speaks as you approach...\n\n@hero@, you are the first traveller to visit me this week so I grant you the gift of a free vision.",
+      "protection": {
+        "abbreviated": "prot",
+        "full": "Protection"
+      },
+      "native": {
+        "chooseArtifact": "Choose an artifact to search for.",
+        "chooseSpell": "Choose a spell scroll to search for.",
+        "bring": "Spend @mithril@ Mithril to bring @artifact@ to the hero?",
+        "noMithril": "Not enough Mithril.",
+        "here": "The object is very close.",
+        "notFound": "The Living Skull cannot find a matching object on the map.",
+        "found": "The Skull senses the target on the @layer@ layer.",
+        "locationOffer": "Spend 2 @resource@ to learn the direction to the target?",
+        "location": "The target lies to the @direction@.",
+        "noResource": "You do not have the required resource.",
+        "revealOffer": "Pay 1000 gold to reveal the area around the target?",
+        "freeSearch": "The Skull performs its free weekly search and finds this artifact.",
+        "tired": "The Skull has already performed three paid searches today.",
+        "noGold": "You need 100 gold for a search.",
+        "searchOffer": "Pay 100 gold for this search?",
+        "ui": {
+          "artifacts": "Artifacts",
+          "scrolls": "Scrolls",
+          "skullSelect": "Select a target. Right-click for its description. Search costs 100 gold.",
+          "search": "Search",
+          "noMatches": "No matches. Change the search text."
+        },
+        "cantBring": "This artifact cannot be transported: special artifacts and relics must be collected in person.",
+        "noRoom": "The backpack is full. Make room before transporting the artifact.",
+        "noRevealGold": "You need 1000 gold to reveal the artifact.",
+        "delivered": "The artifact has been brought to the hero."
+      }
+    },
+    "14": {
+      "objName": "Altar of Transformation",
+      "noMon": "Unfortunately, you didn't bring creatures accpeting the power of the altar with you.",
+      "chooseMon": "Which creature do you want to transform?",
+      "noChange": "The energies of the altar are gone and all around you is absolute quiet.\n\nTo everyone's surprise, your army remains unaffected.",
+      "tutorial": "You have heard of these mysterious altars in old tales--their power can transform almost any creature to another one. Even a foolish peasant can use one, but you need a lot of magic knowledge to control the energies and get what you desire.\n\nSpecifically, you need 100 spell points to have a 100 % chance, each point fewer will reduce the chance by 1 %.\n\nSlowly you near the altar and stop a few steps away, close enough to manipulate the energy, but not so close that you risk transforming yourself.",
+      "visited": "You climb to the top of the altar but the energy merely sputters around you as if it had recently been drained. Try again next week.",
+      "transformation": "Attracted by the magical energies, the life essence\nof your troops fly towards the altar.\n\nThey whirl around for a while in a giant lightning\nstorm and finally they consolidate themselves into\nother shapes again.\n",
+      "transformed": "The energies of the altar are gone and all around you is absolute quiet.\n\nAfter about 10 minutes, the first creatures slowly start to move. Some time later you are able to leave the altar with your newly transformed army.",
+      "mana": {
+        "title": "How much mana will you invest to control the transformation?",
+        "available": "@percent@ % of your mana (= @mana@ spell points, giving a @mana@ % chance) ",
+        "fixed": "@mana@ spell points (@mana@ % chance)",
+        "none": "None of your mana (all transformations will be random)"
+      },
+      "cancel": "Leave the altar without any transformations",
+      "town": {
+        "neutral": "Neutral creatures",
+        "title": "While your armies approach the altar, you start to focus on "
+      },
+      "native": {
+        "visited": "This Altar of Transformation has already been used by this player this week.",
+        "noMon": "There are no creatures in the army that the altar can transform.",
+        "use": "Spend up to @mana@ spell points to control the transformation? The actual mana invested is the percentage chance of getting the selected town.",
+        "chooseTown": "Choose the town whose creatures you want to receive.",
+        "chooseMana": "Choose how many spell points to invest. The selected amount is also the percentage chance of receiving creatures from the chosen town; 0 means a fully random transformation.",
+        "ui": {
+          "altarAccept": "Transform the army and spend the selected mana.",
+          "altarAlternatives": "One of:",
+          "altarArmy": "The whole eligible army is transformed. Choose a town on the right.",
+          "altarCancel": "Leave without spending mana or using the altar.",
+          "altarHelp": "Choose a town and invest 0 to 100 mana. Each mana point gives 1% chance per stack of the selected town; otherwise the town is random. Quantity is preserved. Immune stacks and creatures already of the selected town stay unchanged. One use per player per week.",
+          "altarHint": "Choose a town; set mana below. Right-click a control for details.",
+          "altarPreview": "Forecast for the selected town. Mana controls its chance; at 0 mana the result is random.",
+          "altarDestination": "Choose the desired creature town",
+          "neutral": "Neutral",
+          "before": "Army: creatures and quantity",
+          "after": "Desired result (quantity unchanged)",
+          "unchanged": "Unchanged",
+          "randomTown": "Random town",
+          "altarCost": "Chance: @chance@%\nCost: @mana@ mana\nRemaining: @left@",
+          "altarMaximum": "Invest the maximum mana: up to 100 points, limited by the available mana.",
+          "altarAvailableMana": "Mana available\n@mana@",
+          "altarInvestedMana": "Mana invested\n@mana@"
+        }
+      }
+    },
+    "15": {
+      "objName": "Mysterious Creature Dwelling",
+      "objNameEmpty": "Mysterious Creature Dwelling (empty)",
+      "native": {
+        "visited": "@hero@ has already recruited troops at a mysterious dwelling. Each hero may use this service only once per game.",
+        "offer": "Recruit the entire offered group of troops from the hero's native faction.\nEach hero may use this service once per game across all mysterious dwellings.",
+        "price": "Total price: @gold@ gold\nAvailable: @available@ gold",
+        "noGold": "You need @gold@ more gold to recruit the entire group.",
+        "noRoom": "There is not enough room for the entire group. Free army slots for the new creature types.",
+        "ready": "All displayed troops will join your army.\nLeaving preserves your recruitment opportunity.",
+        "army": "@hero@'s army",
+        "emptySlot": "Empty army slot",
+        "creatureHint": "@count@ @creature@. Stack price: @gold@ gold. Right-click for creature information.",
+        "hire": "Recruit",
+        "buy": "Recruit the entire group for @gold@ gold (B).",
+        "close": "Leave without recruiting (Enter / Esc).",
+        "cannotBuy": "Unable to recruit the troops. Check your gold and army space."
+      },
+      "alreadyVisited": "Hello {@hero@}!\nI am sorry, but you have already bought creatures here.",
+      "offer": "When you enter the MCD, the sales man steps up to you:\n\"Ah, {@hero@}!\nI see that you haven`t bought any creatures from here before. Do you wish to buy some for @gold@ gold?\"",
+      "declined": "Come back later!",
+      "noGold": "\"Don`t try to haggle about the price!\nYou don`t have enough money. The creatures cost @gold@ gold.\""
+    },
+    "16": {
+      "primary": {
+        "skills": {
+          "0": "Attack",
+          "1": "Defense"
+        },
+        "offer": {
+          "0": "{Battle Academy}\n\n\"So little @skill@ skill... Do you want to increase it for @gold@ gold?\"",
+          "1": "{Battle Academy}\n\n\"Your @skill@ skill is very good... But it could be better! Do you want to increase it for @gold@ gold?\"",
+          "2": "{Battle Academy}\n\n\"Your @skill@ skill is very impressive... But it could still be increased! Do you want to increase it for @gold@ gold?\""
+        }
+      },
+      "battleAcademy": "Battle Academy",
+      "battleAcademyYouArriveAtA": "{Battle Academy}\n\nYou arrive at a huge fortress, but the gate is closed and there's no one to be seen. You think you'd better try tomorrow instead.",
+      "battleAcademyYouComeToA": "{Battle Academy}\n\nYou come to a huge fortress. Outside it you find a veteran soldier waiting for you. \"Welcome to my Battle Academy, hero. Here I have gathered many teachers who can teach you many different skills. I also have an excellent armorsmith who can sell you some battle gear. Do you want to spend some time looking to see if anything interests you?\"",
+      "battleAcademyYouComeToA2": "{Battle Academy}\n\nYou come to a huge fortress. Outside it you find a veteran soldier waiting for you. \"Welcome to my Battle Academy, hero. Here I have gathered many teachers who can teach you many different skills. Do you want to spend some time looking to see if anything interests you?\"",
+      "battleAcademyMaybeSomeOtherDay": "{Battle Academy}\n\n\"Maybe some other day, then.\"",
+      "skills": "Skills",
+      "artifacts": "Artifacts",
+      "improveYourAttackOrDefenseOr": "Improve your Attack or Defense or learn a secondary skill",
+      "buyAnArtifact": "Buy an artifact",
+      "battleAcademyWeCanTeachYou": "{Battle Academy}\n\n\"We can teach you more about combat, or we can sell you a piece of gear that will help you in your battles. Which one do you choose?\"",
+      "primarySkillTutoring": "primary skill tutoring",
+      "improveAttackOrDefenseSkill": "Improve Attack or Defense skill",
+      "secondarySkillTutoring": "secondary skill tutoring",
+      "learnOrImproveASecondarySkill": "Learn or improve a secondary skill",
+      "battleAcademyWeCanTeachYou2": "{Battle Academy}\n\n\"We can teach you more about basic combat training, or you could take an advanced course. Do you want to learn about Primary or Secondary Skills?\"",
+      "battleAcademyDoYouWantUs": "{Battle Academy}\n\n\"Do you want us to train you in Attack or Defense?\"",
+      "learnOrImproveYour": "Learn or improve your ",
+      "skill": " skill",
+      "tutoring": " tutoring",
+      "battleAcademyTodayOurTutorsCan": "{Battle Academy}\n\n\"Today, our tutors can teach you more about @name@. Are you interested?\"",
+      "battleAcademyOurTutorsSayThat": "{Battle Academy}\n\n\"Our tutors say that you have mastered Advanced @name@. They can teach you Expert @name@ for 3000 Gold. Do you wish to learn?\"",
+      "battleAcademyOurTutorsSayThat2": "{Battle Academy}\n\n\"Our tutors say that you have mastered Basic @name@. They can teach you Advanced @name@ for 3000 Gold. Do you wish to learn?\"",
+      "battleAcademyOurTutorsSayThat3": "{Battle Academy}\n\n\"Our tutors say that you know nothing about @name@. They can teach you Basic @name@ for 3000 Gold. Do you wish to learn?\"",
+      "battleAcademyYourSkillSlotsAre": "{Battle Academy}\n\n\"Your skill slots are filled! To learn Basic @name@, you'll have to pay @y3@ Gold extra! Are you willing to do that?\"",
+      "battleAcademyYouTrainWithThe": "{Battle Academy}\n\nYou train with the instructors for a long time, and when you're done, you feel that you have learned a lot about @name@!",
+      "battleAcademyItMakesMeSad": "{Battle Academy}\n\n\"It makes me sad that you do not want to learn!\"",
+      "battleAcademyYouHaveAlreadyMastered": "{Battle Academy}\n\n\"You have already mastered Expert @name@!\"",
+      "battleAcademySoLittleAttackSkill": "{Battle Academy}\n\n\"So little Attack skill... This one's for free!\"",
+      "battleAcademyTheInstructorsAreExcellent": "{Battle Academy}\n\nThe instructors are excellent-- you've barely begun practising when you feel your attack skill increasing and they declare that you're finished with your lessons.",
+      "battleAcademySoLittleDefenseSkill": "{Battle Academy}\n\n\"So little Defense skill... This one's for free!\"",
+      "battleAcademyTheInstructorsAreExcellent2": "{Battle Academy}\n\nThe instructors are excellent-- you've barely begun practising when you feel your defense skill increasing and they declare that you're finished with your lessons.",
+      "battleAcademySoYouWantTo": "{Battle Academy}\n\n\"So you want to buy an artifact, eh? I have one here, actually. It's called the @name@, and it will be yours for the measly sum of @v383@ gold. Do you want it?\"",
+      "battleAcademyTheBlacksmithHandsYou": "{Battle Academy}\n\nThe blacksmith hands you the @name@ and you weigh it in your hands. It seems to be a very well crafted artifact.",
+      "battleAcademyYouDonTHave": "{Battle Academy}\n\n\"You don't have enough gold!\""
+    },
+    "17": {
+      "drink": {
+        "warning": "(if you drink {Hydromel} {Potion} and {Berserker} {Potion} at the same time, you get a chance to lose 1 Spell Power after a battle, so use them with care)",
+        "hydromel": "{Hydromel} {Potion}    (@w10@ @doses@ left)\n\nIf @hero@ drinks a Hydromel Potion, @he@ will gain +2 Attack and +2 Defense for this combat...\n\n@hero@, do you want to drink a Hydromel Potion?\n\n@warning@",
+        "berserker": "{Berserker} {Potion}    (@w11@ @doses@ left)\n\nIf @hero@ drinks a Berserker Potion, @he@ will gain +10 Attack and maximum Luck for this combat... but won't be able to cast spells.\n\n@hero@, do you want to drink a Berserker Potion?\n\n@warning@",
+        "venus": "{Venus's} {Blessing} {Potion}\n(@w12@ @doses@ left)\n\nIf @hero@ drinks a Venus's Blessing Potion, @he@ will have maximum Morale and Luck for this combat.\n\n@hero@, do you want to drink a Venus's Blessing Potion?"
+      },
+      "venusSBlessingNotVisited": "Venus's Blessing (Not Visited)",
+      "venusSBlessingVisited": "Venus's Blessing (Visited)",
+      "valhallaSFountainNotVisited": "Valhalla's Fountain (Not Visited)",
+      "valhallaSFountainVisited": "Valhalla's Fountain (Visited)",
+      "venusSBlessingArrivesInFront": "{Venus's} {Blessing}\n\n@hero@ arrives in front of a magnificent statue...\n\n@hero@ fills a flask with water from the Magic Fountain.\nNow @he@ has three doses of {Venus's} {Blessing}.\n\nThis potion increases morale and luck during combat.",
+      "fountainOfFortuneFillsAFlask": "{Fountain} {of} {Fortune}\n\n@hero@ fills a flask with water from the fountain.\nNow @he@ has three doses of {Hydromel} {Potion}.\n\nThis potion increases Attack and Defense during combat.",
+      "valhallaSFountainFillsAFlask": "{Valhalla's} {Fountain}\n\n@hero@ fills a flask with water from the fountain.\nNow @he@ has three doses of {Berserker} {Potion}.\n\nThis potion increases Attack and Luck during combat, but prevents the drinker from casting spells.",
+      "berserkerPotionMixedHydromelAndBerserker": "{Berserker} {Potion}\n\n@hero@ mixed Hydromel and Berserker potions, and had a bad reaction... @hero@ lost one Spell Power permanently.",
+      "his": "his",
+      "her": "her",
+      "he": "he",
+      "she": "she",
+      "dose": "dose",
+      "doses": "doses"
+    },
+    "18": {
+      "resources": {
+        "0": "\"Not even a stick to warm yourself! Accept this wood.\"",
+        "1": "\"Not even a pot to... hold your mercury! Accept this donation.\"",
+        "2": "\"Not even a rock to sit on! Accept this ore.\"",
+        "3": "\"No sulfur to build your mage guilds? Accept this gift.\"",
+        "4": "\"No pretty crystals to look through? Please accept this trinket.\"",
+        "5": "\"No pretty gems to play with? Please accept this bauble.\"",
+        "6": "\"Poor wretch, not a penny to your name! Accept a few coins.\""
+      },
+      "visited": "@hero@ has already visited an Alms House.",
+      "objName": "Alms House",
+      "tired": "You are too tired to visit the Alms House today.",
+      "greeting": "A kind man greets you inside the Alms House. \"Ah, my poor child, let us help you...\"",
+      "primary": {
+        "attack": "\"You poor weakling! Let us give you strength.\"",
+        "defense": "\"You frail thing! Let us teach you endurance.\"",
+        "power": "\"You poor inept spellcaster! Let us give you power.\"",
+        "knowledge": "\"You sad ignoramus! Let us give you knowledge.\""
+      },
+      "experience": "\"Your lack of worldliness is pitiful! Let us teach you.\"",
+      "farewell": {
+        "none": "The man frowns. \"This is an Alms House. We help only the poor and unfortunate.\"",
+        "some": "The man smiles. \"We are glad to have helped you, child.\"",
+        "many": "The man beams. \"Your fortunes are reversed! We are truly delighted to have helped you so much.\""
+      }
+    },
+    "26": {
+      "objName": "Artificer",
+      "price": {
+        "gold": "@gold@ gold",
+        "mithril": "@mithril@ Mithril",
+        "both": "@gold@ gold and @mithril@ Mithril"
+      },
+      "offer": "{@name@}\n\nThis is my offer:\n\nFor {@price@} I can @action@ your\n@from@\nto an absolutely new\n@to@.\n\nDo you agree?",
+      "action": {
+        "upgrade": "upgrade",
+        "change": "change"
+      },
+      "needResources": "{@name@}\n\nI need @price@ for my work.\nCome back when you have enough!",
+      "hint": "@name@ {@fatigue@}",
+      "fatigue": {
+        "0": "(not tired)",
+        "1": "(tired)",
+        "2": "(very tired)"
+      },
+      "selectArtifact": "@name@\n\nArtifacts available to @action@: @count@.\nChoose one to proceed.",
+      "slots": {
+        "misc": "   (misc. @slot@)"
+      },
+      "page": {
+        "next": ">   Next page...",
+        "previous": "<   Previous page..."
+      },
+      "greeting": {
+        "first": "I am the @name@ and I can upgrade your equipped artifacts.\nChoose what you want to do.",
+        "second": "I am the @name@ and I can upgrade your equipped artifacts\nbut I'm a bit tired now and my services will cost double.\nChoose what you want to do."
+      },
+      "menu": {
+        "upgrade": "»   Upgrade an artifact",
+        "change": "»   Change an artifact to another one that's similar",
+        "combine": "»   Combine a group of artifacts to a more powerful one",
+        "help": "?   Find out about services",
+        "sell": "»   Sell one artefact for mithril or gold",
+        "leave": "-   Leave this place"
+      },
+      "tired": "{@name@}\n\nI can upgrade your equipped artifacts.\nBut I am very tired today.\n\nCome back tommorow.\n",
+      "sell": {
+        "noArtifacts": "You have no artifacts in your backpack, so unless there's something you want to unequip, I guess we won't be doing business today. No hard feelings though - come back anytime!",
+        "chooseArtifact": "I will buy your unwanted artifacts and give you {~Cyan}MITHRIL{~} or {~Gold}GOLD{~} for them! Now, please show me the first few artifacts in your backpack.",
+        "chooseCurrency": "What do you want for the @first@, Mithril or Gold?",
+        "mithril": "Confirm selling the @first@ for {@mithril@} mithril?",
+        "gold": "Confirm selling the @first@ for {@gold@} Gold?"
+      },
+      "head": "   (head)",
+      "shoulders": "   (shoulders)",
+      "neck": "   (neck)",
+      "rightHand": "   (right hand)",
+      "leftHand": "   (left hand)",
+      "torso": "   (torso)",
+      "rightRing": "   (right ring)",
+      "leftRing": "   (left ring)",
+      "feet": "   (feet)",
+      "cancel": "-   Nothing. I've changed my mind.",
+      "noArtifacts": "{@name@}\n\nI am sorry but I can't help you! You haven't got any artifacts that I can work with.",
+      "finished": "{@name@}\n\nAll is ok. Take your new artifact.",
+      "anotherOffer": "{@name@}\n\nI'm tired but if you want I can upgrade a second artifact today for double the price.\n\nDo you wish to employ my services for double the price?",
+      "chooseReplacement": "@name@\n\nChoose the artifact that you want to get.",
+      "combinedName": "@first@ and @second@",
+      "chooseCombination": "@name@\n\nChoose the group of artifacts that you want to combine.",
+      "help": "{1. Upgrade artifact.}\nThis service lets you upgrade your equipped artifact to the next level. This is the list of upgradeable artifacts with their further upgrades:\n\nCentaur Axe => Blackshard of the Dead Knight => Greater Gnoll's Flail => Ogre's Club of Havoc => Sword of Hellfire => Titan's Gladius\n\nShield of the Dwarven Lords => Shield of the Yawning Dead => Buckler of the Gnoll King => Targ of the Rampaging Ogre => Shield of the Damned => Sentinel's Shield\n\nHelm of the Alabaster Unicorn => Skull Helmet => Helm of Chaos => Crown of the Supreme Magi => Hellstorm Helmet => Thunder Helmet\n\nBreastplate of Petrified Wood => Rib Cage => Scales of the Greater Basilisk => Tunic of the Cyclops King => Breastplate of Brimstone => Titan's Cuirass\n\nArmor of Wonder => Sandals of the Saint => Celestial Necklace of Bliss => Lion's Shield of Courage => Sword of Judgement => Helm of Heavenly Enlightenment\n\nQuiet Eye of the Dragon => Red Dragon Flame Tongue => Dragon Scale Shield => Dragon Scale Armor\n\nDragonbone Greaves =>  Dragon Wing Tabard => Necklace of Dragonteeth => Crown of Dragontooth\n\nStill Eye of the Dragon => Pendant of Courage\n\nAmulet of the Undertaker => Vampire's Cowl => Dead Man's Boots\n\nGarniture of Interference => Surcoat of Counterpoise => Boots of Polarity\n\nBow of Elven Cherrywood => Bowstring of the Unicorn's Mane => Angel Feather Arrows\n\nBird of Perception => Stoic Watchman => Emblem of Cognizance\n\nStatesman's Medal => Diplomat's Ring => Ambassador's Sash\n\nRing of the Wayfarer => Cape of Velocity\n\nEquestrian's Gloves => Boots of Speed\n\nNecklace of Ocean Guidance => Sea Captain's Hat\n\nCharm of Mana => Talisman of Mana => Mystic Orb of Mana\n\nCollar of Conjuring => Ring of Conjuring => Cape of Conjuring\n\nRecanter's Cloak => Orb of Inhibition\n\nRing of Vitality => Vial of Lifeblood\n\nRing of Life => Vial of Lifeblood\n\nNecklace of Swiftness => Cape of Velocity\n\nEndless Sack of Gold => Endless Bag of Gold => Endless Purse of Gold\n\nLegs of Legion => Loins of Legion => Torso of Legion => Arms of Legion => Head of Legion\n\n{2. Change artifact to one that's similar.}\nThis service lets you to change one artifact to another with similar abilities. This is the list of changeable artifacts with their possible exchanges.\n\nRing of Vitality <=> Ring of Life\n\nClover of Fortune <=> Cards of Prophecy <=> Ladybird of Luck\n\nBadge of Courage <=> Crest of Valor <=> Glyph of Gallantry\n\nSpeculum <=> Spyglass\n\nSpirit of Oppression <=> Hourglass of the Evil Hour\n\nOrb of the Firmament <=> Orb of Silt <=> Orb of Tempestuous Fire <=> Orb of Driving Rain\n\nTome of Fire Magic <=> Tome of Air Magic <=> Tome of Water Magic <=> Tome of Earth Magic\n\nEverflowing Crystal Cloak <=> Ring of Infinite Gems <=> Everpouring Vial of Mercury <=> Eversmoking Ring of Sulfur\n\nInexhaustible Cart of Ore <=> Inexhaustible Cart of Lumber\n\nPendant of Life <=> Pendant of Death\n\n{3. Combine a group of artifacts to a more powerful one.}\nThis service lets you choose a group of artifacts and combine them to a more powerful artifact. This is the list of combineable groups with their final artifacts.\n\nQuiet Eye of the Dragon + Still Eye of the Dragon => Dragon Eye Ring\n\nClover of Fortune + Cards of Prophecy + Ladybird of Luck + Badge of Courage + Crest of Valor + Glyph of Gallantry => Pendant of Courage\n\nOrb of the Firmament + Orb of Silt + Orb of Tempestuous Fire + Orb of Driving Rain => Orb of Vulnerability\n\n{Note:}\nThere is no way to upgrade your artifacts to banned artifacts. Please remember this."
+    },
+    "28": {
+      "effects": {
+        "0": "aid you in your travels",
+        "1": "change the battlefield",
+        "2": "make the earth tremble",
+        "3": "damage your enemies",
+        "4": "smite your enemies. Just be careful so you don't smite your allies as well",
+        "5": "protect your allies",
+        "6": "remove magic",
+        "7": "protect your allies",
+        "8": "heal the wounds of your allies",
+        "9": "affect damage dealt",
+        "10": "grant you the favor of the gods",
+        "11": "affect morale",
+        "12": "affect luck",
+        "13": "change distances traveled",
+        "14": "make your allies deal more damage",
+        "15": "affect the minds of others",
+        "16": "move others",
+        "17": "change the battlefield",
+        "18": "duplicate other beings",
+        "19": "summon new allies"
+      },
+      "skillHint": "Learn or improve your @skill@ skill",
+      "skillLabel": "@skill@ tutoring",
+      "tutorMood": {
+        "0": "are totally exhausted. Therefore, they can only teach you a spell of the First Level",
+        "1": "are tired. Therefore, they can only teach you a spell of the Second Level",
+        "2": "are slightly out of shape. However, they can teach you a spell of the Third Level",
+        "3": "are in great shape. Therefore, they can teach you a spell of the Fourth Level"
+      },
+      "primary": {
+        "power": "Spell Power",
+        "knowledge": "Knowledge",
+        "free": "{School of Wizardry}\n\n\"So little @skill@... This one's for free!\"",
+        "low": "{School of Wizardry}\n\n\"So little @skill@... Do you want to increase it for @gold@ gold?\"",
+        "good": "{School of Wizardry}\n\n\"Your @skill@ is very good... But it could be better! Do you want to increase it for @gold@ gold?\"",
+        "impressive": "{School of Wizardry}\n\n\"Your @skill@ is very impressive... But it could still be increased! Do you want to increase it for @gold@ gold?\"",
+        "learned": "{School of Wizardry}\n\nThe instructors are excellent-- you've barely begun practising when you feel your @skill@ increasing and they declare that you're finished with your lessons."
+      },
+      "objName": "School of Wizardry",
+      "closed": "{School of Wizardry}\n\nYou arrive at a huge building, but the doors are locked and there's no one to be seen. You think you'd better try tomorrow instead.",
+      "greeting": "{School of Wizardry}\n\nYou come to a huge building. Outside it you find an old archmage waiting for you. \"Welcome to my school of wizardry, hero. Here I have gathered many teachers who can teach you many different skills. Do you want to spend some time looking to see if there's any class you would like to join?\"",
+      "declined": "{School of Wizardry}\n\n\"It makes me sad that you do not wish to learn!\"",
+      "menu": {
+        "skills": "Skills",
+        "skillsHint": "Learn or improve Primary or Secondary skills",
+        "spells": "Spells",
+        "spellsHint": "Learn new spells or copy spells from scrolls",
+        "question": "{School of Wizardry}\n\n\"Here at the school, there are four branches of studies you can use, divided into two areas. Do you want to learn about Skills or Spells?\"",
+        "secondary": "secondary skill tutoring",
+        "secondaryHint": "Learn or improve a secondary skill",
+        "primary": "primary skill tutoring",
+        "primaryHint": "Improve Spell Power or Knowledge level",
+        "skillsQuestion": "{School of Wizardry}\n\n\"Ahh, you think you know enough spells, but need the skills to use them? We can improve your base skills, or the more specialized ones. We can even teach you skills when other tutors would give up, saying you already know too much! Do you want to learn about Primary or Secondary Skills?\"",
+        "learnSpell": "Learn a new spell",
+        "copyScrolls": "Copy spells from scrolls",
+        "spellsQuestion": "{School of Wizardry}\n\n\"We can teach you new spells, or help you write spells from any spell scrolls you might have. The latter does however require that you have aquired a very high Wisdom. Do you want to learn a new spell or copy one from a spell scroll?\"",
+        "primaryQuestion": "{School of Wizardry}\n\n\"So you think you need to be better at the very basics of spellcasting? As you surely know, there are two basic types of skills: Spell Power and Knowledge. Here, you can improve both. Do you want to learn Spell Power or Knowledge?\""
+      },
+      "schoolOfWizardryTodayOurTutorsAre": "{School of Wizardry}\n\n\"Today, our tutors @skill@. Are you interested?\"",
+      "schoolOfWizardryTheSpellTheyAre": "{School of Wizardry}\n\n\"The spell they are going to teach you is called @spell@. It can @effect@. Are you still interested?\"",
+      "schoolOfWizardryYouDonTHave": "{School of Wizardry}\n\n\"You don't have a Spellbook. Without one, they can't teach you any spells!\n\nDo you wish to buy one for @gold@ gold?\"",
+      "schoolOfWizardryYourLossYouCan": "{School of Wizardry}\n\n\"Your loss! You can't get it cheaper anywhere!\"",
+      "schoolOfWizardryKnowledgeSeldomComesWithout": "{School of Wizardry}\n\n\"Knowledge seldom comes without a price. The price for learning @spell@ is @gold@ gold. Are you still interested?\"",
+      "schoolOfWizardryYouCanNowCast": "{School of Wizardry}\n\n\"You can now cast the mighty @spell@ in battles! It will @effect@.\"",
+      "schoolOfWizardryIAmSorryBut": "{School of Wizardry}\n\n\"I am sorry, but you are not Wise enough!\"",
+      "schoolOfWizardryTheySayThatYou": "{School of Wizardry}\n\n\"They say that you already know @spell@ and that they can teach you nothing more today.\"",
+      "schoolOfWizardryTodayOurTutorsCan": "{School of Wizardry}\n\n\"Today, our tutors can teach you more about @skill@. Are you interested?\"",
+      "schoolOfWizardryYouHaveAlreadyMastered": "{School of Wizardry}\n\n\"You have already mastered Expert @skill@!\"",
+      "schoolOfWizardryOurTutorsSayThat": "{School of Wizardry}\n\n\"Our tutors say that you have mastered Advanced @skill@. They can teach you Expert @skill@ for 3000 Gold. Do you wish to learn?\"",
+      "schoolOfWizardryOurTutorsSayThat2": "{School of Wizardry}\n\n\"Our tutors say that you have mastered Basic @skill@. They can teach you Advanced @skill@ for 3000 Gold. Do you wish to learn?\"",
+      "schoolOfWizardryOurTutorsSayThat3": "{School of Wizardry}\n\n\"Our tutors say that you know nothing about @skill@. They can teach you Basic @skill@ for 3000 Gold. Do you wish to learn?\"",
+      "schoolOfWizardryYourSkillSlotsAre": "{School of Wizardry}\n\n\"Your skill slots are filled! To learn Basic @skill@, you'll have to pay @gold@ Gold extra! Are you willing to do that?\"",
+      "schoolOfWizardryItSVeryClear": "{School of Wizardry}\n\nIt's very clear that the instructors know what they're doing. In what felt like no time at all, you've learned a lot about @skill@!",
+      "schoolOfWizardryIAmSorryBut2": "{School of Wizardry}\n\n\"I am sorry, but if you want to copy spells, you need to be wiser!\"",
+      "schoolOfWizardryYouDonTHave2": "{School of Wizardry}\n\n\"You don't have any new Spell Scrolls! Come back when you have!\"",
+      "schoolOfWizardryThatWasAllThe": "{School of Wizardry}\n\n\"That was all the spell scrolls you had containing spells you didn't already know. Do come back when you have more!\"",
+      "schoolOfWizardryYouHaveAScroll": "{School of Wizardry}\n\n\"You have a scroll of @spell@. That spell will @effect@. Do you want to copy it to your spellbook for @gold@ gold? You will lose the scroll!\"",
+      "schoolOfWizardryYouDonTHave3": "{School of Wizardry}\n\n\"You don't have a spellbook. Without one, we can't copy any spells to it!\n\nDo you want to buy one for @gold@ gold?\"",
+      "schoolOfWizardryYouCanNowCast2": "{School of Wizardry}\n\n\"You can now cast the mighty @spell@ in order to @effect@!\"",
+      "noGold": "{School of Wizardry}\n\n\"You don't have enough gold!\""
+    },
+    "30": {
+      "voodooLog0": "@mon@ loses the ability to @abilities@!",
+      "voodooLog1": "@mon@ lose the ability to @abilities@!",
+      "voodooAbil0": "fly",
+      "voodooAbil1": "shoot",
+      "voodooAbil2": "fly and shoot",
+      "trade": {
+        "items": {
+          "69": {
+            "offer": "The @people@ at the shrine eye your rare books enviously. \"We'll give you @gold@ gold for them,\" they offer. Do you accept?",
+            "accepted": "The @people@ hand over the gold and snatch up the books.",
+            "declined": "The @people@ sadly tear themselves away from the books."
+          },
+          "70": {
+            "offer": "The witch wants all of your mandrake roots. \"I'll pay @gold@ gold, and not a whit more.\" Do you accept?",
+            "accepted": "The witch snatches the mandrake roots and stuffs them in a pocket. She hands over a purse with the gold.",
+            "declined": "\"Fool!\" says the witch."
+          },
+          "71": {
+            "offer": "The keeper of the windmill is interested in your tulip bulbs! \"I've always wanted a tulip garden to go with the windmill.\" He offers you @gold@ gold for all your tulip bulbs (they're very rare in these parts). Do you accept?",
+            "accepted": "The keeper hands over the gold, and cheerfully accepts the bags of tulip bulbs.",
+            "declined": "The keeper is disappointed, but takes a positive outlook. \"I'll get my tulips someday.\""
+          },
+          "72": {
+            "offer": "You find you can sell your toys at the town's marketplace, for @gold@ gold. Do you sell them?",
+            "accepted": "You hand over the toys, which you'd grown sick of anyway, and pocket the gold.",
+            "declined": "You keep the toys - you may need the entertainment, on the long journey ahead."
+          },
+          "75": {
+            "offer": "The barkeep is interested in your wine. \"I'll give you @gold@ gold for the lot.\" Do you sell him the wine?",
+            "accepted": "You give him the wine, and he counts out your gold. \"Bring me any more you find,\" he says, \"and I'll give you the same deal.\"",
+            "declined": "\"Keep your gold,\" you say. Your mother didn't raise you to be a wine-merchant!"
+          },
+          "76": {
+            "offer": "One of the soldiers is interested in your dog armor. \"I'd like to raise me a dog team one day,\" he says, \"but first I'll need armor. I'll give you @gold@ gold for all your suits of dog armor.\" Do you accept?",
+            "accepted": "You unbundle the suits of dog armor, and the soldier gratefully hands over the gold.",
+            "declined": "\"A dog team? Thanks for the idea!\" you say. The soldier shrugs, and tries not to look disappointed."
+          },
+          "77": {
+            "offer": "One of the mercenaries would like to buy your three-handed swords. \"For my Aunt Betty,\" he explains. \"She collects curios, especially weapons. I'll give you... hmmm... how about... @gold@ gold for all of them. Deal?\"",
+            "accepted": "The mercenary gleefully pays for the swords. \"A few more deals like that, and I can open my own junk shop! I mean, my Aunt Betty can.\"",
+            "declined": "\"Think it over,\" says the mercenary. \"Who else is going to want some three-handed swords?\""
+          },
+          "78": {
+            "offer": "As you approach the school, a wizard appears before you. \"Those are some nice wands you have there,\" he says. \"Could use re-charging, of course. Useless without charges. Just a pointy stick. Hmph.\" He reflects. \"Tell you what. I'll buy them from you. That'll work out for both of us. I'll give you... say... @gold@ gold for the set of wands.\" Do you accept?",
+            "accepted": "The wizard waves his hand, and the wands float through the air to him. He aims them at a few things, practicing. Then he remembers you. \"Oh yes.\" He hands over the gold, then vanishes.",
+            "declined": "The wizard frowns. \"You would be wise to rethink the matter. I think the only sane conclusion is that you should sell me the wands.\" He looks at you, as if expecting a reply, but then vanishes abruptly."
+          }
+        }
+      },
+      "leader": {
+        "0": "an inconspicuous little fellow",
+        "1": "a giant brute",
+        "2": "a tall blonde man with the bearing of a nobleman",
+        "3": "a horribly scarred hunchback"
+      },
+      "rogues": {
+        "activity": {
+          "0": "but especially in the middle of the cavern, standing in a circle around two giant rats, who are fighting it out. From the yells of encouragement and clenched coins, you can only guess that the Rogues have bet on the fight.",
+          "1": "in groups of a dozen or so, rolling knucklebones and making wagers.",
+          "2": "gorging themselves on roast... something... and sipping wine.",
+          "3": "arguing in groups about various devious plans, through from your vantage point you can only clearly make out an occasional \"poisoned beer,\" \"unguarded mine,\" or \"while they're sleepin'\".",
+          "4": "dividing up gold and rubies, and just barely not slitting each others' throats.",
+          "5": "lying in hammocks, sleeping on bundles of rags, and snoring around campfires. No-one seems to be standing guard."
+        },
+        "reaction": {
+          "0": "The rat fight is abandoned - the rats keep fighting anyway though.",
+          "1": "The dice are all snatched up and the wagers pocketed in moments.",
+          "2": "Drumsticks and mugs are hurriedly set down, and one or two chins wiped.",
+          "3": "There are a few muttered rejoinders, then the cave is quiet.",
+          "4": "They leave their treasure where it is - every coin's position committed to memory - and cluster in the middle of the cave."
+        },
+        "activityName": {
+          "0": "rat fights",
+          "1": "gaming",
+          "2": "feast",
+          "3": "scheming",
+          "4": "loot dividing"
+        },
+        "activityObject": {
+          "0": "rat fight",
+          "1": "dice games",
+          "2": "food",
+          "3": "scheming circles",
+          "4": "treasures"
+        }
+      },
+      "robbery": {
+        "target": {
+          "0": "sissy",
+          "1": "peasant",
+          "2": "windmill hero, good for nothing but visiting windmills",
+          "3": "loathsome worm with no social life"
+        }
+      },
+      "sage": {
+        "subject": {
+          "0": "wealth",
+          "1": "combat",
+          "2": "magic",
+          "3": "voodoo"
+        }
+      },
+      "hermit": {
+        "condition": {
+          "0": "sleeping, but wakes immediately when you enter his cave.",
+          "1": "engrossed in personal mythology, but drags himself back to the real world to deal with you.",
+          "2": "meditating, but opens one eye to squint at you, then the other eye, then frowns, then smiles and relaxes.",
+          "3": "making pantomime cat's cradle's in the air, but stops immediately when you enter the cave.",
+          "4": "singing wordlessly, and not exactly in tune. He stops when you arrive, and coughs, then smiles weakly.",
+          "5": "doing push-ups. He notices you, but keeps doing push-ups. After a few more he stops, sits up, and catches his breath. He turns to you."
+        }
+      },
+      "altar": {
+        "spell": {
+          "0": "{Venom} - makes all attacks from your troops poisonous.",
+          "1": "{Fork} - causes your Magic Arrows to strike all enemies",
+          "2": "{AEgis} - doubles the hit points of your first level troops.",
+          "3": "{Ferocity} - gives your troops +2 attack, defense, and speed, per elapsed combat round."
+        }
+      },
+      "signs": {
+        "0": {
+          "0": "Rogue City",
+          "1": "No Solicitors",
+          "2": "Rogues With Pets",
+          "3": "Frenz",
+          "-1": "Rogue Hide-out"
+        },
+        "1": {
+          "0": "No Solicitors",
+          "1": "Sage Retreat",
+          "2": "Beast Master",
+          "3": "Hermit",
+          "-1": "Wise Man"
+        },
+        "2": {
+          "0": "Rogues With Pets",
+          "1": "Beast Master",
+          "2": "Death",
+          "3": "Cursed Place",
+          "-1": "Monsters"
+        },
+        "3": {
+          "0": "Frenz",
+          "1": "Hermit",
+          "2": "Cursed Place",
+          "3": "Ruins",
+          "-1": "Dead-End"
+        }
+      },
+      "objName": "Adventure Cave",
+      "thisHeroGetsDoubleTheUsualGold": "This hero gets double the usual gold from treasure chests.",
+      "thisHeroSTroopsCanRetaliateMultiple": "This hero's troops can retaliate multiple times per round.",
+      "thisHeroCanCastTwoSpellsIn": "This hero can cast two spells in the first combat round.",
+      "theMeleeAttacksOfThisHeroS": "The melee attacks of this hero's troops remove some enemy abilities.",
+      "thisHeroHasSomeRareBooks": "This hero has some rare books.",
+      "thisHeroHasSomeMandrakeRoots": "This hero has some mandrake roots.",
+      "thisHeroHasSomeTulipBulbs": "This hero has some tulip bulbs.",
+      "thisHeroHasSomeToys": "This hero has some toys.",
+      "thisHeroHasSomeWine": "This hero has some wine.",
+      "thisHeroHasSomeSuitsOfDog": "This hero has some suits of dog armor.",
+      "thisHeroHasSomeThreeHandedSwords": "This hero has some three-handed swords.",
+      "thisHeroHasSomeWandsThatDon": "This hero has some wands that don't work.",
+      "roguesStoleOneOfYourGoldMines": "Rogues stole one of your gold mines!",
+      "youFindATunnelLeadingDownInto": "You find a tunnel leading down into the mountain... Do you explore it or leave?",
+      "explore": "Explore",
+      "leave": "Leave",
+      "waryOfConfiningTunnelsYouStayOutside": "Wary of confining tunnels, you stay outside, in the pleasant open countryside.",
+      "exploringATunnelInTheMountainsYou": "Exploring a tunnel in the mountains, you find a small cave. Do you search it or leave?",
+      "search": "Search",
+      "waryOfCavesYouLeaveThisOne": "Wary of caves, you leave this one for others to explore.",
+      "thereWereTroglodytesHidingInTheDarkness": "There were Troglodytes hiding in the darkness! You are attacked!",
+      "youHaveDefeatedTheTroglodytesSearchingThe": "You have defeated the Troglodytes! Searching the cave, you find no treasure, but two tunnels leading down... ",
+      "youFindTwoTunnelsLeadingFurtherDown": "You find two tunnels leading further down...",
+      "youFindTwoTunnelsLeadingDownYou": "You find two tunnels leading down. You also find a signpost... but both directions are marked \"@passage@.\"",
+      "youFindTwoTunnelsLeadingDownYou2": "You find two tunnels leading down. You also find a signpost... the left tunnel is marked \"@passage@,\" and the right one, \"@description@.\"",
+      "youFindTwoTunnelsLeadingDownYou3": "You find two tunnels leading down. You also find a signpost. Unfortunately, the signpost has fallen, and it is impossible to tell which way is which. Fortunately, both ways are marked the same: \"@passage@.\"",
+      "youFindTwoTunnelsLeadingDownYou4": "You find two tunnels leading down. You also find a signpost, but unfortunately, it has fallen, and it is impossible to tell which way is which. One way is marked \"@passage@,\" the other, \"@description@.\"",
+      "doYouBravelyExploreOneOfThe": " Do you bravely explore one of the tunnels, or leave?",
+      "bravelyExplore": "Bravely Explore",
+      "waryOfSuchDeepTunnelsYouMake": "Wary of such deep tunnels, you make your way back to the friendly light of day.",
+      "whichTunnelDoYouTakeTheLeft": "Which tunnel do you take, the left one or right one?",
+      "leftPrefix": "Left - ",
+      "leftQuotedPrefix": "Left - \"",
+      "left": "Left",
+      "rightPrefix": "Right - ",
+      "rightQuotedPrefix": "Right - \"",
+      "right": "Right",
+      "thereIsAForkInTheTunnel": "There is a fork in the tunnel. You can go to the left or the right.",
+      "thereIsAForkInTheTunnel2": "There is a fork in the tunnel. You can go to the left or the right.",
+      "theTunnelOpensIntoALargeCavern": "The tunnel opens into a large cavern. From the debris, you can tell this must once have been a Rogue hide-out. There's no-one here now, though, and nothing of value.",
+      "theTunnelOpensIntoALargeCavern2": "The tunnel opens into a large cavern, which can only be a hide-out for some Rogues. There are Rogues everywhere, ",
+      "thisCouldBeYourChanceForA": "This could be your chance for a quick, merciless victory.",
+      "asYourPartyApproachesTheRoguesLook": "\n\nAs your party approaches, the Rogues look up. @description@ The leader of the Rogues - @leader@ - steps foward.",
+      "doYouSlaughterTheRoguesAsThey": "Do you slaughter the Rogues as they sleep?",
+      "theLeaderIsAllSmilesHeyNice": "The leader is all smiles. \"Hey! Nice to see you!\" It sounds like he means it, but you can't help thinking that this friendliness leaves the Rogues open to a sudden, brutal attack. Do you attack, or are you peaceful?",
+      "theLeaderIsAllSmilesHeyNice2": "The leader is all smiles. \"Hey! Nice to see you!\" Yet you can't help noticing his hand is on his hilt. You can talk peacefully with the Rogues, or attack them.",
+      "theLeaderSmilesButItIsnT": "The leader smiles - but it isn't a very nice smile. \"So. I suppose you came to hire our services?\" Saying \"no\" doesn't seem like an option. You can agree peacefully, or attack the Rogues.",
+      "theLeaderSpitsInYourFaceHow": "The leader spits in your face. \"How dare you come in here and interrupt our @activity@?\" He is furious. It looks like the only way out of a fight is to leave, quickly.",
+      "talk": "Talk",
+      "fight": "Fight",
+      "flee": "Flee",
+      "beNice": "Be nice",
+      "agree": "Agree",
+      "brutallySlaughterThem": "Brutally slaughter them",
+      "theRoguesDonTChaseYouBut": "The Rogues don't chase you, but they laugh loudly as you flee back to the surface. \"Better scorned than dead,\" you tell your troops. Some of them don't agree.",
+      "theRoguesAllRelaxAndReturnTo": "The Rogues all relax, and return to their @subject@. The leader remains with your party, to discuss business.",
+      "doYouBravelyDisturbTheRoguesOr": "Do you bravely disturb the Rogues, or leave?",
+      "bravelyDisturbThem": "Bravely disturb them",
+      "leave2": "Leave",
+      "lettingSleepingDogsLieYouAndYour": "Letting sleeping dogs lie, you and your party return to the surface.",
+      "youNudgeARogueAwakeHeBlinks": "You nudge a Rogue awake. He blinks, then nudges a pal, who quickly rouses the rest of the gang. They stare bewilderedly at you, yawning. One of them - @leader@ - steps forward to talk with you. He must be the leader.\n\n\"Uh, hey there. Let's get down to business, shall we?\"",
+      "youCleverlySlaughterAboutHalfOfThe": "You cleverly slaughter about half of the Rogues before having to fight the rest. Your troops are pleased.",
+      "youPainlesslySlaughterAboutHalfOfThe": "You painlessly slaughter about half of the Rogues before having to fight the rest.",
+      "youMercilesslySlaughterAboutHalfOfThe": "You mercilessly slaughter about half of the Rogues before having to fight the rest. Your troops are disgusted.",
+      "youVeDefeatedTheRoguesAfterThe": "You've defeated the Rogues! After the battle, your troops are checking for survivors, when a figure scurries from behind a rock - it's their leader! You grab him and hold your sword to his throat. \"Mercy!\" he squeaks. \"Let me live, and I'll tell you where to find buried treasure!\" You consider the proposition.",
+      "whatSThisAboutTreasure": "\"What's this about treasure?\"",
+      "slitHisThroat": "Slit his throat",
+      "oneQuickMotionOfTheWristDoes": "One quick motion of the wrist does it. The former Rogue falls to the ground, joining his comrades. Your troops smile at this act of cruelty.",
+      "heWasProbablyLyingAnywayYouKill": "He was probably lying anyway. You kill him swiftly and cleanly.",
+      "heWasProbablyLyingAnywayYouQuickly": "He was probably lying anyway. You quickly slit his throat, then push his body away from you. Your troops look away, uneasy.",
+      "searchingTheDeadLeaderSBodyYou": "Searching the dead leader's body, you find an artifact!",
+      "theRoguesLeaderIsGratefulHeTells": "The Rogues' leader is grateful. He tells you of a chest buried at the base of an Obelisk...",
+      "afterMemorizingTheInformationYouReleaseThe": "After memorizing the information, you release the Rogue, and he quickly scampers away down the tunnel.",
+      "yourTroopsGatherUpAllOfThe": "Your troops gather up all of the treasure the Rogues had been hoarding.",
+      "youVeDefeatedTheRoguesAfterThe2": "You've defeated the Rogues! After the battle, your troops scoop up all of the Rogues' treasures.",
+      "ourBusinessIsBeingMercenariesTheLeader": "\"Our business is being mercenaries,\" the leader says. \"We join armies and help them fight. Regretably, I'm a little short of spare Rogues at the moment. But give us a day or two and come back, I should have more recruits coming in.\"",
+      "weReGoldThievesEveryOneOf": "\"We're gold thieves, every one of us,\" the leader says. \"Mostly we deal with gold in mine increments - we steal an entire gold mine at once. It's efficient that way. We'd steal one for you, but... we're kinda busy right now. Come back in a little while, though, we'll work something out.\"",
+      "letSFaceItWeReA": "\"Let's face it, we're a bunch of baddies,\" the leader says. \"What we like best is leaping out of the bushes to attack an unsuspecting hero. Especially when we're paid to do it. We'd work out a contract with you now, but... we're all booked up right now. Come back in a day or two, we'll talk.\"",
+      "myGangSpecializesInPickingPocketsThe": "\"My gang specializes in picking pockets,\" the leader says. \"We can nick a pair of Angel Wings from a 20th level hero, and be gone before he hits the ground. But, uh... we're kinda busy right now. I can't really divulge the details. But come back in a few days, we'll see what we can get for you.\"",
+      "atLastTheObeliskTheRogueLeader": "At last, the Obelisk the Rogue leader spoke of! Your troops eagerly set to work, digging holes all around the base.\n\nAfter many hours you give up in disgust, having found nothing. Looks like the Rogue was just lying to save his life!",
+      "atLastTheObeliskTheRogueLeader2": "At last, the Obelisk the Rogue leader spoke of! Your troops find a very obvious \"X\" scratched in the dirt behind the Obelisk, and begin digging there.\n\nAfter a few hours, they haul up a large treasure chest. It's locked, but you hack off the lid. Inside you find gold and artifacts! The Rogue was telling the truth!",
+      "isAmbushedByRoguesTheyCryOut": "@intro@ is ambushed by Rogues! They cry out, \"This is for @detail@!\"",
+      "roguesStoleS": "Rogues stole @intro@'s @detail@!",
+      "iVeGotRoguesForHireThe": "\"I've got Rogues for hire,\" the leader says. \"Great guys, every one of them. They fight, they defend, they wait - they do it all. I hire 'em out at a discount rate. @gold@ gold for 15 Rogues.\"",
+      "iLlTakeThem": "I'll take them!",
+      "noThanks": "No thanks",
+      "wellIfYouEverHaveRoomIn": "\"Well, if you ever have room in your army, there's nothing like a bunch of Rogues.\"",
+      "youGotABargainThereTheseRogues": "\"You got a bargain there. These Rogues will give you 110 percent.\"",
+      "meAndMyPalsHereAreGold": "\"Me and my pals here are gold thieves,\" the leader says. \"We'd love to steal a nice juicy gold mine for you. Unfortunately for you, your enemies in these parts aren't doing too well in the gold department. Give 'em some time - they're sure to strike it rich eventually.\"",
+      "buddyThisIsYourLuckyDayThe": "\"Buddy, this is your lucky day,\" the leader says. \"Me and my gang are gold mine thieves, and we have a target all picked out. It's a beaut - make you a 1000 gold a day easy. Right now it's flying a @passage@ flag, but we could replace that with yours, for the reasonable price of @gold@ gold.\"",
+      "deal": "Deal!",
+      "wellIfYouCanTAffordIt": "\"Well, if you can't afford it or something... You're really missing out on this opportunity though. It's a gold mine!\"",
+      "greatTheLeaderShakesYourHandWe": "\"Great!\" The leader shakes your hand. \"We'll have your flag up in no time. Enjoy your new gold mine!\" You leave the cave, visions of gold dancing in your head.",
+      "myGangIsIntoUsuryOrAs": "\"My gang is into usury, or, as most people call it, loan sharking,\" the leader says. \"Only without the loans. Just the sharking. We beat people up, in other words. For a fair wage. Only... you don't have any enemies we can get at, at the moment. Come back later - we're sure to find a target eventually.\"",
+      "she": "she",
+      "he": "he",
+      "her": "her",
+      "him": "him",
+      "someLoserWithAFewGremlinsOr": "Some loser with a few gremlins or something.",
+      "aPunyNothingOfAHeroWith": "A puny nothing of a hero, with maybe a week of troops, tops. Not even.",
+      "thinksSToughButWeCouldShow": "@activity@ thinks @activity@'s tough, but we could show @subject@ a thing or two.",
+      "sGotSomeTroopsButDoesnT": "@activity@'s got some troops, but @activity@ doesn't know how to use them.",
+      "iGotAPropositionForYouThe": "\"I got a proposition for you,\" the leader says. \"We know this hero. @description@. @leader@ Waves the @passage@ flag. And, well, we overheard @subject@ calling you a @teaching@. Now, maybe you are, that's not for me to say. But I think you should teach @subject@ a lesson. What say me and some of the boys go over and rough @subject@ up for you? It'll cost you just @gold@ gold.\"",
+      "doIt": "Do it!",
+      "ohOkayIGuessYouReallyAre": "\"Oh. Okay. I guess you really are a @teaching@. My mistake. Well, no reason to be mad then, right?\" The leader wanders off, shaking his head.",
+      "weLlBeatToAPulpFor": "\"We'll beat @description@ to a pulp for you. You can count on us.\" You leave the cave, visions of @description@'s bloody corpse dancing through your head.",
+      "myGuysSpecializeInPocketsTheLeader": "\"My guys specialize in pockets\", the leader says. \"We know everything about them. And what we know right now is, that no-one's got much in theirs. But come back some time soon, I'm sure we'll find something in a pocket somewhere.\"",
+      "psstBuddyTheLeaderSaysIGot": "\"Psst. Buddy,\" the leader says. \"I got some hot merchandise here. Borrowed it from some hero named @description@. Only I may not return it, if you follow me. You look like you could use an artifact or two. This one's a beaut. '@passage@' they call it. It's barely been touched - @description@ probably won't even miss it. And it's yours for a cool @gold@ gold. How about it?\"",
+      "gimme": "Gimme!",
+      "ohShortOnCashWellILl": "\"Oh, short on cash? Well, I'll try to hold on to this for you, but I can't make any promises.\"",
+      "theLeaderFetchesTheArtifactFromA": "The leader fetches the artifact from a sack, and hands it over to you. \"Here it is! Best gold you ever spent. This doohickey will work all its tricks for you.\" You leave the cave, admiring your purchase.",
+      "uhThatSNotEnoughGoldPal": "\"Uh, that's not enough gold, pal... What is this, you trying to con me or something? I'm not blind.\" The leader is not happy. You quickly depart.",
+      "theTunnelOpensIntoASmallBare": "The tunnel opens into a small, bare cave. From the tidiness and lack of material goods, you can tell that this once must have been the home of a hermit. There is no-one here now though.",
+      "theTunnelOpensIntoASmallBare2": "The tunnel opens into a small, bare cave, the home of an old man - a hermit.",
+      "mySpecialtyIsTheHermitSaysAnd": "@passage@\n\n\"My specialty is @activity@,\" the hermit says, \"and you already seem to know all about it. It's great, isn't it!\" The two of you have a pleasant chat about @activity@. Eventually you remember that you have hero stuff to attend to, and excuse yourself.",
+      "iDLikeToTeachYouAbout": "@passage@\n\n\"I'd like to teach you about @activity@,\" says the hermit, \"but you need time, time to sort through things in your mind. Come back tomorrow.\"",
+      "wouldYouLikeToContinueYourLessons": "@passage@\n\n\"Would you like to continue your lessons in @activity@?\" the hermit asks.",
+      "mySpecialtyIsTheHermitSaysWould": "@passage@\n\n\"My specialty is @activity@,\" the hermit says. \"Would you like me to teach you?\"",
+      "yes": "Yes",
+      "no": "No",
+      "noProblemTheHermitSaysLessWork": "\"No problem!\" the hermit says. \"Less work for me. Don't hit your head on the way out.\"",
+      "wellIfThatSTheWayYou": "\"Well, if that's the way you want it,\" the hermit says. \"But you really should learn a bit more about @activity@.\"",
+      "voodooIsAllInTheHeadHitting": "\"Voodoo is all in the head - hitting people on the head, that is. Hit them hard enough, they start seeing things, they forget how to shoot or fly - you name it. Just always aim for the head. It's hard with arrows, but easy with a good melee weapon.\"",
+      "youCanCastTwoSpellsInA": "\"You can cast two spells in a row... just cast the first spell twice as fast. This usually just works for me in the first round of combat.\"",
+      "wheneverTheyHitYouHitThemRight": "\"Whenever they hit you, hit them right back, immediately. None of this waiting for your turn nonsense.\"",
+      "mostTreasureChestsHaveFalseBottomsJust": "\"Most treasure chests have false bottoms. Just hack the thing open with an axe - you'll find more treasure. Usually you can double your take this way.\"",
+      "mostMonstersDonTWearShoesBut": "\"Most monsters don't wear shoes. But for those that do, 'your shoelace is untied' is a decent gambit...\"",
+      "spellsAreLikeChocolateOnlyInedibleAnd": "\"Spells are like chocolate - only, inedible, and not as compelling...\"",
+      "youWantABigArmyTheBigger": "\"You want a big army - the bigger, the better. The other heroes on your side can just walk around with an imp or two...\"",
+      "moneyIsInTheMindNearThe": "\"Money is in the mind - near the back and on the left side...\"",
+      "voodooIsAllAboutPlayingMindGames": "\"Voodoo is all about playing mind games with people. In fact I - quick, look behind you!\"",
+      "magicIsElusiveLikeAnAntelopeOr": "\"Magic is elusive - like an antelope, or a young maiden...\"",
+      "combatIsAllAboutHittingThemBefore": "\"Combat is all about hitting them before they hit you - with shooters, for instance...\"",
+      "wealthIsATrickLikeStealingSomeone": "\"Wealth is a trick - like stealing someone's nose...\"",
+      "theHermitPacesAsHeTalksHe": "The hermit paces as he talks. @passage@\n\nHe drones on and on. Eventually he yawns and stops. \"Well, I think that's as much as you can learn in one day. Come back tomorrow, and I will continue the lesson!\"",
+      "theHermitThinksForABitThen": "The hermit thinks for a bit, then nods to himself and begins talking. @passage@\n\nHe talks for hours. Eventually he sees you nodding off, and stops. \"That's enough for today. We're almost there - just one more lesson! Come back tomorrow.\"",
+      "theHermitTalksForAWhileFinally": "The hermit talks for a while. Finally he shares his secret with you.\n\n@passage@\n\nYou nod, slowly comprehending. The hermit is right. Armed with this knowledge, you will be a better hero than before. You know it.",
+      "withTheLessonCompleteTheHermitGrins": "With the lesson complete, the hermit grins madly. \"At last, I have taught a student! Now, I can reclaim my rightful place at the head of the table!\" And with that, he snaps his fingers, and vanishes!",
+      "theHermitIsJubilantWhatTeachingI": "The hermit is jubilant. \"What teaching! I was amazing! This calls for a celebration!\" He gets a flask from behind a rock. \"I've been saving this for when I really deserved it!\" He takes a swig, swishes it around in his mouth, savors it, and swallows. \"Mmmmm....\" Suddenly, he turns pale. He drops the flask and clutches his throat, gasping. There is nothing you can do to help him - a few seconds later, he is dead. At least his knowledge lives on in you. You take his body outside, and bury it in front of the cave entrance.",
+      "theHermitIsDissatisfiedWithHisTeaching": "The hermit is dissatisfied with his teaching. \"That was okay... but I think I could do better. What I need is some more lessons myself, from this other hermit I know.\" He looks around the cave, then smiles. \"Nothing to pack! I'm off!\" And with that, he pushes past your party, marches up the tunnel, and is gone.",
+      "theHermitGrinsAtLastIHave": "The hermit grins. \"At last, I have taught a student! The curse will finally be lifted!\" And sure enough, moments later, the hermit transforms into a troglodyte! The troglodyte tries to leave the cave, but one of your troops accidentally bashes it dead on its way out.",
+      "theHermitLooksAroundHisCaveNostalgiac": "The hermit looks around his cave, nostalgiac. \"I loved this cave. But it's time to move on. Teach one student, and soon they'll be a dozen more, knocking your door down. Well, I'll find me a nice quiet cave somewhere - someplace heroes haven't gotten to yet.\" He pantomimes tipping a hat to you, and leaves the cave.",
+      "butWaitThereSMoreSaysThe": "\"But wait, there's more!\" says the hermit. \"Just come back for twelve more lessons, and I can teach you-\" He doesn't finish the sentence. Some of your troops had a less than exciting time during the first three days of lessons, and weren't about to sit still for any more. You reprimand them, and make them carry the body outside. Then you search the cave for valuables. There aren't any.",
+      "theHermitIsHelloHeSaysPolitely": "The hermit is @description@ \"Hello,\" he says politely.",
+      "theHermitIsIllVeryIll": "The hermit is ill, very ill.",
+      "heIsInNoConditionToTalk": "@description@ He is in no condition to talk to you, and sadly you have no means of helping him. You leave the cave quietly.",
+      "heIsInNoConditionToTalk2": "@description@ He is in no condition to talk to you, and, while you know First Aid, you do not have sufficient knowledge to cure him. You leave the cave quietly.",
+      "fortunatelyYouHaveAVialOfLifeblood": "@description@ Fortunately, you have a Vial Of Lifeblood. Do you use up the Vial to heal the hermit?",
+      "fortunatelyYouHaveARingOfLife": "@description@ Fortunately, you have a Ring of Life. Do you use up the Ring to heal the hermit?",
+      "fortunatelyYouHaveARingOfVitality": "@description@ Fortunately, you have a Ring of Vitality. Do you use up the Ring to heal the hermit?",
+      "fortunatelyYouHaveAFirstAidTent": "@description@ Fortunately, you have a First Aid Tent. Do you use up your Tent to heal the hermit?",
+      "fortunatelyYouAreAnExpertAtFirst": "@description@ Fortunately, you are an Expert at First Aid. Do you use your skills to heal the hermit?",
+      "heal": "Heal him",
+      "leave3": "Leave",
+      "youLaughAtTheHermitSPlight": "You laugh at the hermit's plight, and leave him to it. Your troops giggle on the way out of the cave.",
+      "youLeaveTheHermitToSufferIt": "You leave the hermit to suffer. It's nothing to do with you.",
+      "youAbandonTheHermitToHisFate": "You abandon the hermit to his fate. Your troops hang their heads in shame.",
+      "thePowersOfTheVialOfLifeblood": "the powers of the Vial Of Lifeblood",
+      "thePowersOfTheRingOfLife": "the powers of the Ring Of Life",
+      "thePowersOfTheRingOfVitality": "the powers of the Ring Of Vitality",
+      "thePowersOfYourFirstAidTent": "the powers of your First Aid Tent",
+      "yourPowersOfFirstAid": "your powers of First Aid",
+      "youHealTheHermitUsingInPractically": "You heal the hermit using @description@. In practically no time, he's fit as can be. \"I'm fit as can be!\" he says, to prove it. \"And I owe it to you. But all I can offer you is knowledge.\"",
+      "theHermitIsNotPleasedToSee": "The hermit is not pleased to see you. He paces. \"Don't I have enough troubles?\" he says, irritated. \"I came to this cave for peace and quiet. \"And wouldn't you know it: there@description@, living in this same complex of caves!\" He dismisses you with a wave.",
+      "theHermitIsUnhappyToSeeYou": "The hermit is unhappy to see you. But after a moment, he warms up to you. \"Well, I suppose things have been peaceful for a while. Maybe I can deal with a visitor.\"",
+      "theHermitLooksAtYouSadlyIf": "The hermit looks at you sadly. \"If you would learn my teachings, \" he says, \"you must first abandon material things, as I have.\" Then he closes his eyes and pretends you aren't there. You eventually take the hint and leave.",
+      "theHermitIsPleasedToSeeYou": "The hermit is pleased to see you.",
+      "areMonsters": " are monsters",
+      "sAnotherHermit": "'s another hermit",
+      "areRogues": " are rogues",
+      "theTunnelEndsIn": "The tunnel ends in",
+      "aSmallCaveTheScorchedRocksSuggest": "@passage@ a small cave. The scorched rocks suggest a battle was fought here once... there is nothing here now though.",
+      "aLongHallFilledWithBonesAnd": "@passage@ a long hall filled with bones and statues. There is nothing of value.",
+      "aLabyrinthOfPassagesThatLeadNowhere": "@passage@ a labyrinth of passages that lead nowhere.",
+      "anAncientGraveyardThereIsNothingHere": "@passage@ an ancient graveyard. There is nothing here now, not even ghosts.",
+      "anAbandonedMageSWorkshopNothingOf": "@passage@ an abandoned mage's workshop. Nothing of value remains.",
+      "aTreacherousSwampyCaveYouLookAround": "@passage@ a treacherous, swampy cave. You look around briefly, but find nothing.",
+      "aFieryPitFoulBeastsLivedHere": "@passage@ a fiery pit. Foul beasts lived here once, but they are long gone.",
+      "roughHewnBarracksRoomsPerhapsSomeMercenaries": "@passage@ rough-hewn barracks rooms. Perhaps some mercenaries lived here once... but they are all gone now, and have left nothing of value behind.",
+      "theTunnelWallsBecomeMoreRegularShored": "The tunnel walls become more regular, shored up with beams and masonry.",
+      "theTunnelGrowsHotAndStuffyAs": "The tunnel grows hot and stuffy, as it progresses steeply downwards.",
+      "theTunnelGrowsDampAndMistyAs": "The tunnel grows damp and misty, as it continues downwards.",
+      "afterWalkingABitYouComeTo": "After walking a bit, you come to a sign in the middle of the tunnel: \"Mage's Laboratory. Keep Out.\" A short distance beyond, the tunnel ends in a tall, rusted door.",
+      "theTunnelDescendsSteeplyAndTheFloor": "The tunnel descends steeply, and the floor becomes a stone staircase. The stairs end at a broad stone door, etched with unfamiliar writing.",
+      "theTunnelTwistsAndTurnsWithSeveral": "The tunnel twists and turns, with several forks and dead-ends, but only one continuing path.",
+      "theTunnelWidensIntoAHallLittered": "The tunnel widens into a hall, littered with bones and statues.",
+      "theTunnelGetsNarrowerPassingBelowA": "The tunnel gets narrower, passing below a high shelf and above a dark ravine.",
+      "doYouBravelyContinue": "@passage@\n\nDo you bravely continue?",
+      "bravelyContinue": "Bravely Continue",
+      "leave4": "Leave",
+      "youWiselyReturnToTheSurfaceAbandoning": "You wisely return to the surface, abandoning the dangerous tunnel.",
+      "youContinueAlongTheNarrowPathSuddenly": "You continue along the narrow path. Suddenly, Sharpshooters appear both above and below. Without a word, they begin firing on your party! It's a trap!",
+      "youContinueExploringTheHallSuddenlyYour": "You continue exploring the hall. Suddenly your party is set upon by Basilisks! You're so completely unprepared, your entire party is turned to stone before you can react!",
+      "youComeToAnIntersectionOfSeveral": "You come to an intersection of several tunnels. As you stand there considering them, you hear what can only be approaching monsters. Hmmm... that heavy breathing and snorting... the single sets of hoofbeats... it must be Minotaurs!",
+      "youCautiouslyPushOpenTheDoorAnd": "You cautiously push open the door, and enter a large cave which is obviously a cemetery. There are tombs and gravestones everywhere. Your party explores the cave carefully, looking for any forgotten treasures. Then you here a low wail, like someone crying in the distance. You try to determine what direction it's coming from... only to realize that it's all around you! It is Ghosts, risen from the graves, and they attack!",
+      "theDoorCreaksOpenAndYouCreep": "The door creaks open, and you creep inside. The door opens into a huge cavern. There are giant cryptic machines, mounds of crates and barrels, and cages of lifeless golems. There are also many Archmages. It is impossible to tell what they were doing when you arrived, for now they are all facing your party, as if you were expected. They are not happy to see you. \"Doesn't anybody read anymore? Or are you all volunteering for us to perform experiments on you?\" The question must be a rhetorical one, for the Archmages don't wait for an answer. With a gesture, they animate the golems, and prepare to fight!",
+      "theTunnelOpensIntoALargeBoggy": "The tunnel opens into a large boggy cave, where dark weeds grow around murky pools. The cave is filled with a greenish mist that obscures your vision, so you can only barely make out a group of Liches at the other end of the cave. The Liches evidently have no trouble seeing you and your party - they attack immediately!",
+      "justWhenTheHeatIsAlmostUnbearable": "Just when the heat is almost unbearable, the tunnel opens into a brightly lit cave. Looking around, you see that you are at the bottom of a shallow pit, with lava simmering in cracks in the ground around you. Then you notice Magogs peering at you from around rocks - it's a trap! You try to back out, but Familiars spring up through cracks in the rocks and attack!",
+      "thePassageOpensIntoAChamberWhere": "The passage opens into a chamber, where many Crusaders are fighting a mock battle. When they see your party, they smile - but not in a friendly way. \"At last, a real fight! We'll fight an even battle, one on one! Or are you too scared?\" You seriously consider the question, but your troops answer it for you. They march into the chamber. Each stands opposite a Crusader, ready to defend his honor or die trying. They wait, as if for a signal... then, someone somewhere yells, and the battle begins!",
+      "afterDefeatingThe": "After defeating the",
+      "crusadersYouSearchTheirBarracksYouFind": "@intro@ Crusaders, you search their barracks. You find treasure chests holding 5000 gold. You also find a sack of tulip bulbs - perhaps one of the Crusaders had a gardening hobby. You take the bulbs - maybe you can sell them to somebody...",
+      "familiarsAndMagogsYouSearchTheirLair": "@intro@ Familiars and Magogs, you search their lair and find 4000 gold, plus some children's toys that the Familiars must have played with. You take the toys with you - maybe you can sell them at a market...",
+      "lichesYouSearchTheirDampLairYou": "@intro@ Liches, you search their damp lair. You find 5000 gold, plus some mandrake growing among the rocks. You uproot some plants and take them with you - maybe you can find a witch to sell them to...",
+      "golemsAndTheirMastersYouSearchThe": "@intro@ Golems and their masters, you search the laboratory. You find 9000 gold, plus some old, rare books. You take the books - maybe you can sell them at a Magic Shrine...",
+      "ghostsYouSearchTheCemeteryEventuallyYou": "@intro@ Ghosts, you search the cemetery. Eventually you find a cache of treasure: 3000 gold and 5 crystals.",
+      "minotaursYouSearchTheLabyrinthAndFind": "@intro@ Minotaurs, you search the labyrinth and find a chest with 8000 gold and 5 gems.",
+      "basilisksYouSearchTheCorpsesInThe": "@intro@ Basilisks, you search the corpses in the hall and find 7000 gold and 5 mercury.",
+      "sharpshootersYouSearchTheirCaveYouFind": "@intro@ Sharpshooters, you search their cave. You find their stash: 5000 gold and 5 sulfur.",
+      "youTryToShareTheTreasureWith": "You try to share the treasure with the Crusaders, but they humbly refuse. \"You dishonor us!\" they say, winking, before marching off to help some other poor innocents.",
+      "someCrusadersComeRunningDownTheHall": "Some crusaders come running down the hall! \"We'll save you!\"",
+      "moreGhostsRiseFromTheGround": "More ghosts rise from the ground!",
+      "theMistMustBePoisonous": "The mist must be poisonous!",
+      "acolytes": "acolytes",
+      "friars": "friars",
+      "highPriests": "high priests",
+      "theTunnelOpensIntoACaveWith": "The tunnel opens into a cave with a pool of swirling water, fed by an underground stream. You and your troops drink from the pool",
+      "andFeelItsMagicAffectYouFor": "@intro@, and feel its magic affect you! For the rest of the week, you have the @detail@ spell on all of your troops.",
+      "itIsRefreshingButNothingSpecialHappens": "@intro@... it is refreshing, but nothing special happens.",
+      "theTunnelOpensIntoASmallCave": "The tunnel opens into a small cave. In the center of the cave, there is a mysterious",
+      "orbAffixedToAPedestalPeeringInto": "orb, affixed to a pedestal. Peering into the orb, you see",
+      "youLeaveTheCavePonderingThisVision": "You leave the cave, pondering this vision.",
+      "crystalTheFacesOfYourEnemies": "@intro@ crystal @detail@ the faces of your enemies. @ending@",
+      "translucentTheHomesOfYourEnemies": "@intro@ translucent @detail@ the homes of your enemies. @ending@",
+      "smokyYourFriendsShroudedInDarkness": "@intro@ smoky @detail@ your friends, shrouded in darkness. @ending@",
+      "milkyYourCastlesShroudedInDarkness": "@intro@ milky @detail@ your castles, shrouded in darkness. @ending@",
+      "theTunnelOpensInto": "The tunnel opens into",
+      "whatMustOnceHaveBeenSomeoneS": "@intro@ what must once have been someone's wine cellar. It's been thoroughly looted, though - there's nothing of value.",
+      "whatMustOnceHaveBeenAnArmory": "@intro@ what must once have been an armory. It has been plundered many times now - there's nothing left worth taking.",
+      "aLargeCaveWhichMustOnceHave": "@intro@ a large cave, which must once have been the site of a huge battle. There are corpses everywhere. The battle must have been years ago, though - you search the skeletons but find nothing of value.",
+      "anOldDisusedStoreroomThereAreStacks": "@intro@ an old disused storeroom. There are stacks of barrels and crates, but they have been plundered already. You find nothing of value.",
+      "someoneSOldWineCellarAmazinglyThough": "@intro@ someone's old wine cellar. Amazingly, though it's clearly been abandoned for ages, no-one has plundered it yet. You find a strongbox with 2000 gold. You also take four bottles of wine - maybe you can sell them to somebody.",
+      "whatMustOnceHaveBeenAnArmory2": "@intro@ what must once have been an armory. It's already been looted, but searching carefully, you find a hidden stash of 1500 gold. You also find two suits of dog armor that apparently no-one deemed worth taking. You take them - who knows, maybe someone will buy them from you.",
+      "aLargeCaveWhichMustOnceHave2": "@intro@ a large cave, which must once have been the site of a huge battle. There are corpses everywhere. Searching them, you find a pouch with 1000 gold. You also find a couple three-handed swords that are in decent condition. Though you have no use for them, you take them anyway - maybe someone will buy them from you.",
+      "anOldDisusedStoreroomThereAreStacks2": "@intro@ an old disused storeroom. There are stacks of barrels and crates, but they have been plundered already. However, searching carefully, you find two old magic wands. They have no charges left, and are useless - but you take them with you anyway. Who knows, maybe some wizard will buy them from you.",
+      "theTunnelOpensIntoACoolEchoey": "The tunnel opens into a cool, echoey cave. In the middle of the cave is a magical altar. By focusing your magical powers at this altar, you can cast a spell not normally available: ",
+      "thisSpellCosts": " This spell costs",
+      "spellPointsAndLastsUntilTheEnd": "spell points and lasts until the end of the week.",
+      "sadlyYouDoNotHaveEnoughSpell": "@passage@\n\n@description@@activity@\n\nSadly, you do not have enough spell points to cast the spell. After looking around the rest of the cave, you leave.",
+      "thisSpellIsAlreadyAffectingYouFrom": "@passage@\n\n@description@@activity@\n\nThis spell is already affecting you from a previous casting. Pleased, you admire the altar, then leave the cave.",
+      "youHave": "@passage@\n\n@description@@activity@\n\nYou have",
+      "spellPointsDoYouCastTheSpell": "spell points. Do you cast the spell, or leave the cave?",
+      "cast": "Cast the spell",
+      "justLeave": "Just leave",
+      "waryOfStrangeMagicYouLeaveThe": "Wary of strange magic, you leave the altar alone.",
+      "youCastTheStrangeSpellThenEager": "You cast the strange spell! Then, eager for battle, you leave the cave."
+    },
+    "32": {
+      "objName": "Summoning Stone",
+      "townTypes": {
+        "0": "Castle",
+        "1": "Rampart",
+        "2": "Tower",
+        "3": "Inferno",
+        "4": "Necropolis",
+        "5": "Dungeon",
+        "6": "Stronghold",
+        "7": "Fortress",
+        "8": "Conflux"
+      },
+      "extraCost": " and @amount@ @resource@",
+      "buyEntry": "Buy @count@ @creature@ for @gold@ gold@extra@.",
+      "transportEntry": "Transport @count@ @creature@ from the garrison.",
+      "resources": {
+        "0": {
+          "plural": "Wood"
+        },
+        "1": {
+          "plural": "Mercury"
+        },
+        "2": {
+          "plural": "Ore"
+        },
+        "3": {
+          "plural": "Sulfur"
+        },
+        "4": {
+          "plural": "Crystals",
+          "singular": "Crystal"
+        },
+        "5": {
+          "plural": "Gems",
+          "singular": "Gem"
+        }
+      },
+      "visited": "{Summoning Stones}\n\nThe Summoning Stones stand silent, their power spent. Try visiting again tomorrow.",
+      "noTown": "{Summoning Stones}\n\nThe Summoning Stones are of no use to you without a town under your command.",
+      "offer": "{Summoning Stones}\n\nDo you wish to invoke the power of the Summoning Stones and summon troops from one of your towns?",
+      "menu": {
+        "buy": "Buy Troops",
+        "buyHint": "Buy new troops from town dwellings.",
+        "garrison": "Garrison",
+        "garrisonHint": "Transport existing troops from the garrison.",
+        "question": "Do you wish to buy new troops or transport troops from the garrison?"
+      },
+      "chooseTown": "Choose a Town to Summon Troops From",
+      "cancelTown": "No thanks. I've changed my mind.",
+      "noRecruits": "Sorry, but there are no creatures available to recruit in @town@.",
+      "chooseRecruits": "Which troops would you like to buy from @town@?",
+      "cancel": "None. I've changed my mind.",
+      "cannotAfford": "Sorry, but you can't afford to recruit the @creature@.",
+      "emptyGarrison": "Sorry, but there are no creatures at the @town@ garrison to transport.",
+      "chooseGarrison": "Which troops would you like to transport\nfrom the @town@ garrison?",
+      "native": {
+        "unavailable": "No affordable reinforcement can be summoned today. The stones may be used once per day.",
+        "choose": "Click a creature in a town's row to open recruitment.",
+        "townHint": "@town@: right-click to preview the town.",
+        "heroHint": "@hero@, garrison of @town@: right-click for hero information.",
+        "swapPortrait": "Left-click to switch between the hero and town portrait and name.",
+        "purchaseMode": "Purchase",
+        "summonMode": "Summon",
+        "purchaseModeHint": "Purchase creatures from town dwellings (B).",
+        "summonModeHint": "Summon creatures from a town garrison or its hero (S).",
+        "purchaseCreatureHint": "Left-click to recruit; right-click for recruitment information.",
+        "summonCreatureHint": "Left-click to summon the entire stack; right-click for stack information.",
+        "scrollHint": "Scroll through towns.",
+        "closeHint": "Close this window (Enter / Esc).",
+        "chooseGarrison": "Click a stack in a town's row to summon the entire stack.",
+        "noRecruits": "There are no towns available for creature recruitment.",
+        "noGarrison": "There are no towns available for summoning creatures.",
+        "lastStack": "You cannot summon a garrison hero's last stack.",
+        "transferFailed": "Cannot summon this stack. Check army capacity and the town garrison.",
+        "experience": "Experience per creature: @experience@, rank: @rank@",
+        "recruit": "Recruit @count@ @creature@ from @town@. The full price is shown below.",
+        "transport": "Transport @count@ @creature@ from the garrison of @town@ for @gold@ gold.",
+        "confirm": "{Summon reinforcements}\n\nSummon @count@ @creature@ from @town@?\n\nThe transfer is free. This uses the stone's service for today.",
+        "changed": "The town, troop supply or resources have changed. No recruitment was completed.",
+        "garrison": "Transfer from the town garrison.",
+        "unitPrice": "Per creature: @price@",
+        "listHint": "Left-click a creature to recruit, right-click for recruitment information. Right-click a town to preview it."
+      }
+    },
+    "44": {
+      "objName": "Emerald Tower",
+      "ability": {
+        "1": "Flying",
+        "2": "Breath attack",
+        "3": "Undead",
+        "4": "Living",
+        "5": "Unaffected by Morale",
+        "6": "Strikes twice",
+        "7": "Attack all around",
+        "8": "No retaliation",
+        "9": "Immune to Mind Spells",
+        "10": "Immune to Fire Spells",
+        "11": "No Close Combat Penalty",
+        "6a": "Shoots twice",
+        "cost": " for @mithril@ mithril"
+      },
+      "extra": "\"Wait a moment,\" the Wizard's tone carried a hint of astonishment. \"It appears that @mon@ have been enhanced before! This will take me much more efforts to enhance them even more. I'm thinking of asking a bit extra for this job.\"\n\n\"What about these?\"",
+      "extra_notEnough": "{The Wizard seems annoyed.}\n\n\"You don't have enough for all the fees. Go away and stop wasting my time!\"\n\nDo you leave the Emerald Tower?",
+      "prefix": {
+        "stats": {
+          "2": {
+            "1": "Mean",
+            "2": "Mighty",
+            "3": "Fierce",
+            "4": "Aggressive"
+          },
+          "3": {
+            "1": "Thick-skinned",
+            "2": "Steadfast",
+            "3": "Toughened",
+            "4": "Armoured"
+          },
+          "4": {
+            "1": "Sharp and Pointy",
+            "2": "Powerful",
+            "3": "Dangerous",
+            "4": "Annihilating"
+          },
+          "5": {
+            "1": "Bulky",
+            "2": "Sturdy",
+            "3": "Reinforced",
+            "4": "Healthy"
+          },
+          "6": {
+            "1": "Speedy",
+            "2": "Fast",
+            "3": "Quick",
+            "4": "Rapid"
+          },
+          "7": {
+            "1": "Fertile",
+            "2": "Prolific",
+            "3": "Promiscuous",
+            "4": "Multiplying"
+          },
+          "8": {
+            "1": "Loaded",
+            "2": "Well-stocked",
+            "3": "Energized",
+            "4": "Archer"
+          },
+          "9": {
+            "1": "Enchanted",
+            "2": "Magical",
+            "3": "Mystical",
+            "4": "Divine"
+          }
+        },
+        "abilities": {
+          "1": {
+            "1": "Floating",
+            "2": "Flying",
+            "3": "Levitating",
+            "4": "Gliding"
+          },
+          "2": {
+            "1": "Garlic Breath",
+            "2": "Bad Breath",
+            "3": "Dragon Breath",
+            "4": "Long-Reaching"
+          },
+          "3": {
+            "1": "Dead",
+            "2": "Undead",
+            "3": "Soulless",
+            "4": "Spectral"
+          },
+          "4": {
+            "1": "Living",
+            "2": "Vital",
+            "3": "Zest",
+            "4": "Dynamic"
+          },
+          "5": {
+            "1": "Unflappable",
+            "2": "Stoic",
+            "3": "Unfeeling",
+            "4": "Unemotional"
+          },
+          "6": {
+            "1": "Energetic",
+            "2": "Furious",
+            "3": "Frenzied",
+            "4": "Combative"
+          },
+          "7": {
+            "1": "Whirlwind",
+            "2": "Deadly",
+            "3": "Ferocious",
+            "4": "Circular"
+          },
+          "8": {
+            "1": "Vicious",
+            "2": "Overwhelming",
+            "3": "Savage",
+            "4": "Unstoppable"
+          },
+          "9": {
+            "1": "Stubborn",
+            "2": "Strong-willed",
+            "3": "Strong-minded",
+            "4": "Intelligent"
+          },
+          "10": {
+            "1": "Soggy",
+            "2": "Non-Combustible",
+            "3": "Fire Resistant",
+            "4": "Watery"
+          },
+          "11": {
+            "1": "Fist Fighting",
+            "2": "Brawling",
+            "3": "Sparring",
+            "4": "Combat Trained"
+          }
+        }
+      },
+      "emeraldTowerYouKnockOnThe": "{Emerald Tower}\n\nYou knock on the gate and a small gnomish man answers.\n\n\"Go away! The Wizard's busy!\" shouts the rude little gnome, slamming the gate in your face.",
+      "emeraldTowerYouKnockOnThe2": "{Emerald Tower}\n\nYou knock on the gate and a small gnomish man answers.\n\n\"Do you have an appointment with the Wizard?\"\n\nA sign above the door reads:\n'APPOINTMENTS WITH THE WIZARD BOOKED FOR SEVEN GEMS'\n\nDo you book an appointment?",
+      "youDonTHaveEnoughGems": "You don't have enough gems. No gems, no appointment. ",
+      "theGnomishManTakesTheGems": "The gnomish man takes the gems, glares at you and then\nushers you inside. The enormous foyer is gloomy and full of weird\nparaphenalia, spiderwebs, and thousands of old dusty tomes.\n\nBefore you can poke about too much, the Wizard appears, dressed in\nlong flowing robes.",
+      "theWizard": "The Wizard",
+      "insideTheTowerTheGnomishMan": "{Inside the Tower}\n\nThe gnomish man takes the gems, glares at you and then ushers you inside. The enormous foyer is gloomy and full of weird paraphenalia, spiderwebs, and thousands of old dusty tomes.\n\nBefore you can poke about too much, the Wizard appears, dressed in long flowing robes.",
+      "noAppointmentNoEntranceShoutsThe": "\"@z9@No appointment, no entrance!\" shouts the gnome, rudely slamming the gate in your face.",
+      "youHaveNoCreaturesWithYou": "\"You have no creatures with you so I'm afraid I can't help you. Goodbye.\"",
+      "hmmphSaysTheWizardWhatSpecies": "\"Hmmph,\" says the Wizard. \"What species do you wish to improve?\"",
+      "theWizardSeemsAnnoyedYouDon": "{The Wizard seems annoyed.}\n\n\"You don't need my services? Fine! Then go away and stop wasting my precious time!\"\n\nDo you leave the Emerald Tower?",
+      "theWizardAppearsAgitatedThisIs": "{The Wizard appears agitated.}\n\n\"This is a Week of the @z3@ and that interferes with my magic. I'm unable to enchant @z4@ right now. Return next week.\"\n\nDo you leave the Emerald Tower?",
+      "theWizardLooksPerturbedOhNo": "{The Wizard looks perturbed.}\n\n\"Oh no, this won't do at all. @v1240@ species have already been enchanted in this land. Any more and the magic will become unstable and very dangerous. I will not do it! Bring me a species already enchanted and I can safely enchant it further, but do not ask me to enchant a new one.\"\n\nDo you leave the Emerald Tower?",
+      "justAsYouReAboutTo": "Just as you're about to leave, the small gnomish man taps you on the shoulder and whispers conspiratorally, \"Since you didn't buy anything, here's a refund. But don't tell the wizard. Shhh!\"\n\nThe gnome slips six gems into your pocket and shows you to the door. The visit still ended up costing you one gem, but you feel it's safest not to quibble.",
+      "justAsYouReAboutTo2": "Just as you're about to leave, the small gnomish man taps you on the shoulder and whispers conspiratorally, \"Since your purchased bonus was trivial, here's a refund. But don't tell the wizard. Shhh!\"\n\nThe gnome slips six gems into your pocket and shows you to the door. The visit still ended up costing you one gem, but you feel it's safest not to quibble.",
+      "24ShotsFor1000Gold": "24 SHOTS for 1000 Gold",
+      "1SpellCastingPerCombatFor": "+1 SPELL CASTING (per combat) for @y15@ Mithril",
+      "aNewSpecialAbility": "A new SPECIAL ability",
+      "growthFor75Wood": "+@y7@ GROWTH for 75 Wood",
+      "howWouldYouLikeTheSpecies": "\"How would you like the @z3@ species improved?\"",
+      "attackFor15Sulfur": "+@y2@ ATTACK for 15 Sulfur",
+      "defenseFor30Ore": "+@y3@ DEFENSE for 30 Ore",
+      "damageFor25Gems": "+@y4@ DAMAGE for 25 Gems",
+      "healthFor25Crystal": "+@y5@ HEALTH for 25 Crystal",
+      "speedFor20Mercury": "+@y6@ SPEED for 20 Mercury",
+      "forgetItIVeChangedMy": "Forget it. I've changed my mind.",
+      "sulfur": "sulfur",
+      "ore": "ore",
+      "gems": "gems",
+      "crystal": "crystal",
+      "mercury": "mercury",
+      "wood": "wood",
+      "gold": "gold",
+      "mithril": "mithril",
+      "theWizardSeemsAnnoyedYouDon2": "{The Wizard seems annoyed.}\n\n\"You don't have enough @z1@. Go away and stop wasting my time!\"\n\nDo you leave the Emerald Tower?",
+      "s": "s",
+      "inAdditionToThePaymentI": "\"In addition to the payment, I'll need @y7@ @z8@ for the magic ritual. The @z8@ won't be returning to your army after.\"\n\n\"Agreed?\"",
+      "theGnomeTakesYourPaymentAnd": "The gnome takes your payment and leads @y7@ of your @z4@ away down a dark hallway. The @z8@ turn@z9@ to look at you with frightened eyes and whimper@z9@ softly before vanishing from sight into the gloomy depths of the sorcerer's lair.\n\n\"You can leave now,\" says the Wizard, brusquely. \"The enchantment will be completed shortly.\"",
+      "theWizardSeemsIrritatedThisJust": "{The Wizard seems irritated.}\n\n\"This just isn't enough. I must have @y7@ of your @z4@ to complete the ritual. Now go away and stop wasting my time or I'll turn you all into warty old toads!\"\n\nDo you leave the Emerald Tower?",
+      "whatNewAbilityDoYouWish": "\"What new ability do you wish to bestow upon @z4@?\"",
+      "ignoreObstaclesFlyingFor15Mithril": "Ignore Obstacles (Flying) for 15 Mithril",
+      "extended2HexAttackDepthBreath": "Extended 2-hex Attack Depth (Breath attack) for 15 Mithril",
+      "undeadFor10Mithril": "Undead for 10 Mithril",
+      "unaffectedByMoraleFor5Mithril": "Unaffected by Morale for 5 Mithril",
+      "twoAttacksFor25Mithril": "Two Attacks for 25 Mithril",
+      "attackAllAroundFor30Mithril": "Attack all Around for 30 Mithril",
+      "noRetaliationFor20Mithril": "No Retaliation for 20 Mithril",
+      "immuneToMindSpellsFor10": "Immune to Mind Spells for 10 Mithril",
+      "immuneToFireSpellsFor10": "Immune to Fire Spells for 10 Mithril",
+      "noCloseCombatPenaltyFor10": "No Close Combat Penalty for 10 Mithril"
+    },
+    "52": {
+      "objName": "Mirror of the Home-Way",
+      "noMoney": "{Mirror of the Home-Way}\n\nThe Keeper examines the {coins} he got from you for several seconds... Then he gives them back to you with the words:\n\n'You can {ENTER} the {Mirror} with your money... but you will never leave it...'"
+    },
+    "60": {
+      "spellMessage": "An ancient spirit lays @spell@ on @hero@'s troops.",
+      "secondSpellMessage": "Another one lays @spell@ on @hero@'s troops.",
+      "forgottenShrineNotVisited": "Forgotten shrine\n\n(Not visited)",
+      "forgottenShrineVisited": "Forgotten shrine\n\n(Visited)",
+      "anAncientSpiritHasGrantedYou": "An ancient spirit has granted you a blessing for your next battle.",
+      "youHaveReachedAShrineAbandoned": "You have reached a shrine, abandoned by its servants long ago.",
+      "forgottenShrine": "Forgotten shrine",
+      "theSpiritsInhabitingThisPlaceAre": "The spirits inhabiting this place are still strong. Will you enter the shrine and pray?",
+      "youEnterTheShrineAndPray": "You enter the shrine and pray at the altar for success in your battles. The spirits are benevolent and grant your troops a blessing for the next battle.",
+      "youAlreadyHaveTheBlessingOf": "You already have the blessing of an ancient spirit upon your army. A prayer at the altar right now will not result in anything... beneficial.",
+      "thePrayerRequiresAGoodAmount": "The prayer requires a good amount of spiritual and physical power. You will need rest before praying.",
+      "youDecideToLeaveThisPlace": "You decide to leave this place and its spirits undisturbed."
+    },
+    "70": {
+      "objName": "Death Chamber",
+      "name": "Undead King",
+      "greeting": "{Death Chamber}\n\nAs you approach the ominous skull structure, you are greeted by a grotesque Undead King. \"You have found one of my Death Chambers\", the king says in a sinister voice. \"I assume you are here to try to steal my ancient treasures? If you enter this chamber, I will punish you with the deadliest force imaginable.\n\nWill you heed my warning or suffer a treacherous death?\"",
+      "visited": "As you approach the ominous skull structure, you smell the horrible stench of blood.  Obviously, a battle has already been fought here.",
+      "reward": "Upon defeating the Undead King and his guards, you find valuable gold, Mithril, and @number@ friendly Ghosts that you resurrect from the chamber's ashes!"
+    },
+    "104": {
+      "objName": "Arcane Tower",
+      "pay": "What would you like to pay?",
+      "anotherTrade": "\"What a trade! Would you be interested in another deal?\"",
+      "rest": "\"Well, I'm pleased with the trade, but I definitely need some rest now...\"Suddenly, the ghost vanishes into thin air.",
+      "visited": "Beneath this high tower, you look around in all directions but can't see a single soul. Come back next week to check again.",
+      "aGhostFloatsDownAStaircase": "A ghost floats down a staircase and glides up to you. It floats there, flickering, regarding you. At last it speaks. \"It is well that you came here, traveller. I can help you.\"",
+      "theGhostContinuesICanMake": "The ghost continues. \"I can make you strong, give you power - perhaps as much power as I have! But it will cost you dearly. I can give you skill at attack, defense, spellcasting, or knowledge... in return, I require the same. One for one. Are you interested?\"",
+      "ahTravellerYouWillKnowOne": "\"Ah, traveller, you will know one day that you have erred.\"",
+      "ofCourseWhoWouldnTBe": "\"Of course. Who wouldn't be? I can teach you combat prowess or spell prowess. Do you prefer combat (attack or defense) or spells (spell power or knowledge)?\"",
+      "youCanTTrickMeYou": "\"You can't trick me! You have none to pay!\"",
+      "theGhostAdmiresItsHandiworkYour": "The ghost admires its handiwork. \"Your new powers are affecting you. I can see the change already...\"",
+      "excellent": "\"Excellent!\"",
+      "excellentTheSameTradeAgain": "\"Excellent! The same trade again?\"",
+      "native": {
+        "visited": "This Arcane Tower has already been used by this player this week.",
+        "chooseGain": "Choose the primary skill to increase.",
+        "choosePay": "Choose the primary skill to reduce.",
+        "cannotPay": "The selected skill cannot be reduced any further.",
+        "confirm": "Exchange one point? You can make up to @left@ more exchange(s) with the selected source skill.",
+        "ui": {
+          "give": "Give",
+          "receive": "Receive",
+          "arcaneRate": "Exchange primary skills\n1 point for 1 point\n\nChoose a skill on each side.",
+          "arcaneAmount": "Exchange: @amount@\nMaximum: @max@\n\nEquipment bonuses cannot be spent.",
+          "arcaneQuantity": "Exchange amount\n1 : 1",
+          "arcaneMaximum": "Select the maximum exchange amount",
+          "arcaneExchange": "Exchange the selected primary skill points",
+          "arcaneExit": "Leave the Arcane Tower"
+        }
+      }
+    },
+    "108": {
+      "junkMerchant": "Junk Merchant",
+      "youKnowWhatSBetterThan": "You know what's better than that? ... I'll tell you! ",
+      "palBuddyGladToSeeYou": "Pal! Buddy! Glad to see you! C'mon in, c'mon in! Step into the light where I can see you better! I'm the \"Junk Merchant\" in these parts - I buy your useless junk and give you great stuff! What a deal! Let's see whatcha got...",
+      "aCentaurAxeCentaursWhatS": "A Centaur Axe! @intro@Centaurs! What's an Axe with no Centaurs! Am I right? I'll give you... oh, I can be generous... 50 Centaur Captains for the Axe.",
+      "youWonTRegretIt": "You won't regret it!",
+      "aShieldOfTheDwarvenLords": "A Shield Of The Dwarven Lords! @intro@Dwarves! They're better! I'm such a great guy, I'll give you... say... 15 Battle Dwarves for the Shield.",
+      "thoseDwarvesWillReallyWorkFor": "Those Dwarves will really work for you, you'll see!",
+      "aBucklerOfTheGnollKing": "A Buckler Of The Gnoll King! @intro@A Targ Of The Rampaging Ogre! +5 instead of +4! It's just better! I must be crazy but I'll do it! I'll give you the Targ for the Buckler!",
+      "ahOneBornEveryMinute": "Ah, one born every minute.",
+      "aHelmOfTheAlabasterUnicorn": "A Helm Of The Alabaster Unicorn! What junk! @intro@Unicorns! And to build their glade you need gems! Which is what I'll give you! 5 gems!",
+      "greatToBuildAUnicornGlade": "Great! To build a unicorn glade you'll need 5 more gems... get them from a leprechaun!",
+      "aBreastplateOfPetrifiedWoodYou": "A Breastplate Of Petrified Wood! You're actually wearing that? Tell you what, give me the Breastplate, and I'll teach you +1 spell power! Like a Breastplate without having to wear it!",
+      "greatICanUseItFor": "Great! I can use it for firewood or something!",
+      "aCloverOfFortuneBlimeyYou": "A Clover Of Fortune! Blimey! You're still using garbage like that? I suppose I could take it off your hands for... I dunno... 1500 gold.",
+      "yeehaNowIMTheLucky": "Yeeha! Now I'm the lucky one!",
+      "cardsOfProphecyWhatJunkYou": "Cards Of Prophecy! What junk! You wanna know the future, just wet your finger and hold it in the wind, pal! Tell you what, I'll take the Cards from you for... say... 1500 gold.",
+      "cardsAtLastNowICan": "Cards! At last! Now I can open my own tavern!",
+      "aLadybirdOfLuckAreYou": "A Ladybird Of Luck! Are you superstitious or what, pal? Aw, I'm kidding you! That's a fine... thingie. I'll give you 1500 gold for it.",
+      "greatJust3MoreArtifactsAnd": "Great! Just 3 more artifacts and I'll win the scavenger hunt!",
+      "aBadgeOfCourageWhatD": "A Badge Of Courage! What'd you do, save a dog from a burning building? I suppose I could melt it down... I'll give you 1500 gold for it.",
+      "greatWhoNeedsABadgeWhen": "Great! Who needs a badge when you've got courage, right?",
+      "aCrestOfValorRunsIn": "A Crest Of Valor! Runs in the family, huh? Well, it's kind of pretty. I could part with... say... 1500 gold for it.",
+      "youReBetterOffWithoutIt": "You're better off without it, believe me!",
+      "aGlyphOfGallantryManI": "A Glyph Of Gallantry! Man, I thought they stopped making these! Don't they have +2 morale artifacts now? Well, for the nostalgia of it, I could give you... maybe... 1500 gold for it.",
+      "whatACollectorSItemI": "What a collector's item! I'm rich!",
+      "aSpeculabobIMeanSpeculumWhat": "A Speculabob! I mean Speculum! What utter crud! @intro@A map! Just a map of the neighborhood! I'll give you a map of these parts for the Specuthingie.",
+      "youCanLookAtTheMap": "You can look at the map after you step outside the shop, pal.",
+      "aSpyglassManIsnTThat": "A Spyglass! Man, isn't that like the worst artifact ever? Just totally useless! But I'm such a pal, I'll give you, I'll give you, thirt... no... fift... Uh... I'll give you 1830 gold for it!",
+      "yeehaMyOwnSpyglassIVe": "Yeeha! My own spyglass! I've got lots of completely moral things to do with this!",
+      "anAmuletOfTheUndertakerSpooky": "An Amulet Of The Undertaker! Spooky! Those are bad luck, you know. I'll take it off of you for... I dunno... 600 gold. That's all it's worth, if you want to know the truth.",
+      "haHaNowICanBuild": "Ha ha! Now I can build the Cloak Of The Undead King! Sandro, look out!",
+      "aVampireSCowlIThought": "A Vampire's Cowl! I thought you guys couldn't go out in daylight? Just kidding! Well it's a nice conversation piece. I'll give you... what... 2500 gold for it.",
+      "bwahahaEverythingGoesAccordingToMy": "Bwahaha. Everything goes according to my plan. I mean, uh, thanks! Pleasure doing business!",
+      "deadManSBootsWhereDid": "Dead Man's Boots! Where did you get those? They're awfully scarce in these parts! In fact I'll give you... 2000 gold for them!",
+      "youLlNeverMissThem": "You'll never miss them!",
+      "aSurcoatOfCounterpoiseThatWould": "A Surcoat Of Counterpoise! That would go great with my Surpants Of Counterpoise! I've gotta have it! I'll give you... 4000 gold for it!",
+      "manItFitsLikeAGlove": "Man, it fits like a glove! Do I look spiffy or what!",
+      "aBirdOfPerceptionBirdsGriffins": "A Bird Of Perception! @intro@Birds! Griffins even! Much better than a little statue! I'm such a guy, I'll give you... 15 Royal Griffins for it!",
+      "sucker": "Sucker!",
+      "aStatesmanSMedalIGuess": "A Statesman's Medal! I guess I should call you \"sir\" or something, huh pal? Just kidding! Well it's a little tarnished... I'll give you... 10 crystals for it.",
+      "thanksNowICanImpressMy": "Thanks! Now I can impress my friends!",
+      "aDiplomatSRingWhatDid": "A Diplomat's Ring! What did you do, take it off a corpse? Just kidding! Sheesh you're sensitive! Tell you what, to make it up to you, I'll give you... 10 gems for it.",
+      "youGotARealBargainThere": "You got a real bargain there, pal!",
+      "anAmbassadorSSashWhereAre": "An Ambassador's Sash! Where are you from, Enroth? Well what does an Ambaddador need but castles? And how do you build castles? Sometimes, with mercury! Lotsa mercury! I'll give you 10 mercury for the Sash.",
+      "greatHopeItDoesnTGet": "Great! Hope it doesn't get drafty without it! I'd throw in a Scarf Of Holiness, but I'm fresh out!",
+      "aNecklaceOfOceanGuidanceMan": "A Necklace Of Ocean Guidance! Man, somebody got to you before me, I can tell! What a gyp! You know what sailing around gets you? Nothing but wood! Mounds and mounds of sea debris! To save you time, I'll give you 15 wood for the Necklace.",
+      "putItToGoodUsePal": "Put it to good use, pal!",
+      "angelWingsOverratedPalAngelsArchangels": "Angel Wings! Overrated, pal! @intro@Angels! Archangels, even! No wait, Supreme Archangels! That's right! I'll give you... er... 2 Supreme Archangels for the wings.",
+      "youDidTheRightThingPal": "You did the right thing, pal! They're awesome!",
+      "aCharmOfManaWhatA": "A Charm Of Mana! What a useless toy! One spell point a day! Tell you what, pal, I'll give you 60 spell points for it! That's like two months from the Charm!",
+      "nowYouCanCastAllThe": "Now you can cast all the really big spells!",
+      "aCollarOfConjuringManDoes": "A Collar Of Conjuring! Man, does that chafe your neck or what? Tell you what, to show you what a great guy I am, give me the Collar and I'll teach you the best spell ever! That's right, Slow!",
+      "itSBestWithEarthMagic": "It's best with Earth Magic! You heard it here first!",
+      "aRecanterSCloakWellAt": "A Recanter's Cloak! Well, at least it keeps the rain off your back! You know what else keeps the rain off your back? Money! If you buy a house with it! I'll give you 2500 gold for the Cloak.",
+      "greatNowIJustNeedTo": "Great! Now I just need to figure out what this Cloak does!",
+      "aSpiritOfOppressionYouVe": "A Spirit Of Oppression! You've gotta be kidding! No-one would ever want that except maybe a necrom... hmmm. Hey, maybe if I shine it up, it might look good on my mantle. I'll give you 2000 gold for it.",
+      "yourTroopsWillThankYouBelieve": "Your troops will thank you, believe me!",
+      "anHourglassOfTheEvilSomething": "An Hourglass Of The Evil something! What trash! I think I just threw one of those away - were you rooting around in my garbage? Just kidding! Aw, I'm a sucker for a sad face. I'll give you 500 gold for it.",
+      "foolishMortalWhoSaidThat": "{Foolish mortal!} Who said that?",
+      "aSphereOfPermanenceWowCompletely": "A Sphere Of Permanence! Wow, completely immune to Dispel! Hold me back! You know what you need, pal? Some experience! So you don't use junk like that! Give me the Sphere, I'll teach you a lesson worth 2000 experience.",
+      "lessonOneDonTUseThe": "Lesson one: Don't use the Sphere Of Permanence! See, you're smarter already!",
+      "anOrbOfVulnerabilityMakesA": "An Orb Of Vulnerability! Makes a nice paperweight, doesn't it! Aw, I pity you, pal, I really do. Out of the goodness of my heart, I'll give you an Orb Of The Firmament for your Orb.",
+      "itSNotSoHotEither": "It's not so hot either, but it's something, pal.",
+      "aPendantOfNegativityWhatAre": "A Pendant Of Negativity! What are you, a scaredy cat? @intro@A Lightning Bolt of your own! Just frying everything in sight! I'll teach you Lightning Bolt in exchange for the Pendant.",
+      "theNextTimeYouBoltSomething": "The next time you Bolt something, think of me!",
+      "legsOfLegionThoseBelongIn": "Legs Of Legion! Those belong in a museum! Just kidding! They aren't worth the rock they're carved out of! Which is what I'm offering you! 15 Ore for the Legs.",
+      "amIGenerousOrWhat": "Am I generous or what!",
+      "wellUnlessThereSSomethingElse": "Well, unless there's something else you want to take off and show me, I guess we won't be doing business today. No hard feelings though - come back anytime!",
+      "alwaysAPleasureDoingBusinessCome": "Always a pleasure doing business! Come back when you have more junk!",
+      "whewYouSureWereCarryingA": "Whew, you sure were carrying a lot of junk! I don't know how I'll ever sell it! Oh well! That's my lot in life! Come back when you have more!",
+      "deal": " Deal?",
+      "yourLoss": "Your loss.",
+      "whateverPal": "Whatever, pal.",
+      "yourCall": "Your call.",
+      "ohYouReSavingItOkay": "Oh, you're saving it. Okay.",
+      "wellIfYouVeGotA": "Well, if you've got a better offer, I won't stand in your way.",
+      "fineBeThatWay": "Fine. Be that way.",
+      "iHopeYouKnowWhatYou": "I hope you know what you're doing.",
+      "wellYouDonTHaveTo": "Well you don't have to get all huffy about it.",
+      "tooBadYouDonTHave": "Too bad you don't have a spell book, pal!",
+      "aScrollOfSomethingManI": "A Scroll of something! Man, I've been seeing a lot of these! Well, I suppose I can give you something for it. What is it again? @spell@? Whatever! I'll give you 500 gold for it.",
+      "anotherScrollThisTimeHooBoy": "Another scroll! @spell@ this time? Hoo boy! My lucky day! Well, same offer, 500 gold.",
+      "greatMaybeICanReuseThe": "Great! Maybe I can reuse the paper or something!",
+      "atLastAScrollOfMy": "At last! A scroll of my own!",
+      "thanksEnoughOfTheseAndI": "Thanks! Enough of these, and I can make my own book!",
+      "native": {
+        "scroll": "Sell this spell scroll for @gold@ gold?",
+        "offer": "Trade this artifact?\n\nReward: @reward@",
+        "rewardGold": "@value@ gold",
+        "rewardResource": "@value@ units of resource #@id@",
+        "rewardCreatures": "@value@ creatures",
+        "rewardArtifact": "an artifact",
+        "rewardPrimary": "a primary skill increase",
+        "rewardMana": "@value@ spell points",
+        "rewardSpell": "a spell",
+        "rewardExperience": "@value@ experience",
+        "rewardReveal": "reveal the map in radius @value@",
+        "done": "Completed trades: @count@.",
+        "nothing": "There is nothing the merchant wants to buy.",
+        "ui": {
+          "junkSelect": "Select an artifact to see the reward.",
+          "junkCount": "In backpack: @count@",
+          "junkReady": "OK: trade one copy for this reward.",
+          "junkBlocked": "This trade is unavailable: no copy in the backpack or the reward cannot be received.",
+          "junkDone": "Trades completed: @count@",
+          "junkChanged": "The offer is no longer available.",
+          "junkInstruction": "Left-click: reward preview. OK: exchange. Right-click: artifact description."
+        }
+      }
+    },
+    "109": {
+      "objName": "Market of Time",
+      "title": "{Market of Time}\n\n We help you regain some of your lost years by teaching meditation techniques that let you forget useless skills. This frees up your mind for new learning. We charge a nominal fee of @gold@ gold coins for our service.",
+      "choice": "Which skill to forget:",
+      "forget": "{Market of Time}\n\n Do you really want to forget this skill for @gold@ gold?",
+      "noMoney": "{Market of Time}\n\n You don't have enough money. Come back when you can afford our services.",
+      "noSkills": "{Market of Time}\n\n We're sorry @name@, but you need to know at least one skill first.",
+      "noMoves": "{Market of Time}\n\n Your hero is too tired. Come back tomorrow."
+    },
+    "110": {
+      "magicWaterMushroomNotVisited": "Magic Water Mushroom (Not Visited)",
+      "magicWaterMushroomVisited": "Magic Water Mushroom (Visited)",
+      "magicFireMushroomNotVisited": "Magic Fire Mushroom (Not Visited)",
+      "magicFireMushroomVisited": "Magic Fire Mushroom (Visited)",
+      "magicEarthMushroomNotVisited": "Magic Earth Mushroom (Not Visited)",
+      "magicEarthMushroomVisited": "Magic Earth Mushroom (Visited)",
+      "magicAirMushroomNotVisited": "Magic Air Mushroom (Not Visited)",
+      "magicAirMushroomVisited": "Magic Air Mushroom (Visited)",
+      "magicWaterMushroomTheMagicWater": "{Magic Water Mushroom}\n\nThe Magic Water Mushroom gives Expert Water Magic until the end of the week...\n\nSince you already have Expert Water Magic, the mushroom can't help you.",
+      "magicWaterMushroomYouHaveAlready": "{Magic Water Mushroom}\n\nYou have already visited a Magic Water Mushroom this week.\nTry again next week.",
+      "magicWaterMushroomTheMagicWater2": "{Magic Water Mushroom}\n\nThe Magic Water Mushroom gives Expert Water Magic until the end of the week...\n\nYou inhale the spores of the magic mushroom...\n\nYou learn Expert Water Magic!",
+      "magicFireMushroomTheMagicFire": "{Magic Fire Mushroom}\n\nThe Magic Fire Mushroom gives Expert Fire Magic until the end of the week...\n\nSince you already have Expert Fire Magic, the mushroom can't help you.",
+      "magicFireMushroomYouHaveAlready": "{Magic Fire Mushroom}\n\nYou have already visited a Magic Fire Mushroom this week.\nTry again next week.",
+      "magicFireMushroomTheMagicFire2": "{Magic Fire Mushroom}\n\nThe Magic Fire Mushroom gives Expert Fire Magic until the end of the week...\n\nYou inhale the spores of the magic mushroom...\n\nYou learn Expert Fire Magic!",
+      "magicEarthMushroomTheMagicEarth": "{Magic Earth Mushroom}\n\nThe Magic Earth Mushroom gives Expert Earth Magic until the end of the week...\n\nSince you already have Expert Earth Magic, the mushroom can't help you.",
+      "magicEarthMushroomYouHaveAlready": "{Magic Earth Mushroom}\n\nYou have already visited a Magic Earth Mushroom this week.\nTry again next week.",
+      "magicEarthMushroomTheMagicEarth2": "{Magic Earth Mushroom}\n\nThe Magic Earth Mushroom gives Expert Earth Magic until the end of the week...\n\nYou inhale the spores of the magic mushroom...\n\nYou learn Expert Earth Magic!",
+      "magicAirMushroomTheMagicAir": "{Magic Air Mushroom}\n\nThe Magic Air Mushroom gives Expert Air Magic until the end of the week...\n\nSince you already have Expert Air Magic, the mushroom can't help you.",
+      "magicAirMushroomYouHaveAlready": "{Magic Air Mushroom}\n\nYou have already visited a Magic Air Mushroom this week.\nTry again next week.",
+      "magicAirMushroomTheMagicAir2": "{Magic Air Mushroom}\n\nThe Magic Air Mushroom gives Expert Air Magic until the end of the week...\n\nYou inhale the spores of the magic mushroom...\n\nYou learn Expert Air Magic!"
+    }
+  },
   "RMG": {
     "objectGeneration": {
       "141": {
-        "51": {
-          "name": "Market of Time",
-          "value": 10000,
+        "2": {
+          "name": "Venus Fountain",
+          "enabled": 1,
+          "value": 2500,
           "density": 30,
           "properties": [
-            "AVXMKTT0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 51 1 0"
+            "ZH4Obj02.def 000111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000010101 141 2 0 0"
           ],
-          "enabled": 1,
           "text": {
-            "hint": "Market of Time"
-          }
-        },
-        "52": {
-          "name": "Artificer",
-          "value": 5000,
-          "density": 50,
-          "sound": {
-            "enter": "STORE.wav",
-            "loop": "LOOPFACT.wav"
-          },
-          "properties": [
-            "ZArtif1.def 100011111111111111111111111111111111111111111111 001000000000000000000000000000000000000000000000 111111111 011111111 141 52 1 0"
-          ],
-          "enabled": 1,
-          "text": {
-            "hint": "Artificer"
+            "hint": "Receive three doses of Venus potion. Before a battle, a dose grants maximum Morale and Luck."
           }
         },
         "3": {
@@ -39,7 +1398,7 @@
             "ZObj001.def 111111111000111111111111111111111111111111111111 000000000010000000000000000000000000000000000000 111111111 011111111 141 3 0 0"
           ],
           "text": {
-            "hint": "Offers a hero seven randomized stacks from the hero's native faction. One offer per hero."
+            "hint": "Recruit a random group of troops from the hero's native faction for gold. Each hero may recruit only once per game across all mysterious dwellings."
           }
         },
         "8": {
@@ -114,6 +1473,18 @@
             "hint": "Transforms eligible army stacks into roughly equivalent creatures of a selected town. Usable once per player each week."
           }
         },
+        "21": {
+          "name": "Summoning Stones",
+          "enabled": 1,
+          "value": 7000,
+          "density": 15,
+          "properties": [
+            "ZObj015.def 101111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 141 21 1 0"
+          ],
+          "text": {
+            "hint": "Summon recruits or garrison troops from owned towns. One service per day."
+          }
+        },
         "22": {
           "name": "Forgotten Shrine",
           "enabled": 1,
@@ -186,6 +1557,18 @@
             "hint": "A gambling palace: pay gold and movement for chances to win resources, Mithril or artifacts."
           }
         },
+        "48": {
+          "name": "Berserker Fountain",
+          "enabled": 1,
+          "value": 3000,
+          "density": 30,
+          "properties": [
+            "ZObj042.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 48 1 0"
+          ],
+          "text": {
+            "hint": "Receive three doses of Berserker potion: +10 Attack and Luck, but no mana for one battle."
+          }
+        },
         "50": {
           "name": "Living Skull",
           "enabled": 1,
@@ -198,64 +1581,32 @@
             "hint": "Searches the map for artifacts, spell scrolls and special targets; some services can reveal or bring the target."
           }
         },
-        "65": {
-          "name": "Emerald Tower",
-          "enabled": 1,
+        "51": {
+          "name": "Market of Time",
           "value": 10000,
-          "density": 15,
-          "properties": [
-            "ZObj050.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 65 1 0"
-          ],
-          "text": {
-            "hint": "Globally improves one creature species for resources and sacrifice. Usable once per player each month."
-          }
-        },
-        "66": {
-          "name": "Mirror of the Home-Way",
-          "enabled": 1,
-          "value": 2500,
-          "density": 25,
-          "properties": [
-            "SFzerk.def 011111110011111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 66 1 0"
-          ],
-          "text": {
-            "hint": "Opens a free Home-Way/Town Portal selection for a human hero. AI deliberately ignores this object."
-          }
-        },
-        "2": {
-          "name": "Venus Fountain",
-          "enabled": 1,
-          "value": 2500,
           "density": 30,
           "properties": [
-            "ZH4Obj02.def 000111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 000010101 141 2 0 0"
+            "AVXMKTT0.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 51 1 0"
           ],
+          "enabled": 1,
           "text": {
-            "hint": "Receive three doses of Venus potion. Before a battle, a dose grants maximum Morale and Luck."
+            "hint": "Market of Time"
           }
         },
-        "21": {
-          "name": "Summoning Stones",
-          "enabled": 1,
-          "value": 7000,
-          "density": 15,
+        "52": {
+          "name": "Artificer",
+          "value": 5000,
+          "density": 50,
+          "sound": {
+            "enter": "STORE.wav",
+            "loop": "LOOPFACT.wav"
+          },
           "properties": [
-            "ZObj015.def 101111110001111111111111111111111111111111111111 010000000000000000000000000000000000000000000000 111111111 011111111 141 21 1 0"
+            "ZArtif1.def 100011111111111111111111111111111111111111111111 001000000000000000000000000000000000000000000000 111111111 011111111 141 52 1 0"
           ],
-          "text": {
-            "hint": "Summon recruits or garrison troops from owned towns. One service per day."
-          }
-        },
-        "48": {
-          "name": "Berserker Fountain",
           "enabled": 1,
-          "value": 3000,
-          "density": 30,
-          "properties": [
-            "ZObj042.def 011111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 48 1 0"
-          ],
           "text": {
-            "hint": "Receive three doses of Berserker potion: +10 Attack and Luck, but no mana for one battle."
+            "hint": "Artificer"
           }
         },
         "57": {
@@ -280,6 +1631,30 @@
           ],
           "text": {
             "hint": "Offers daily primary and secondary training, a spell, or learning spells from scrolls."
+          }
+        },
+        "65": {
+          "name": "Emerald Tower",
+          "enabled": 1,
+          "value": 10000,
+          "density": 15,
+          "properties": [
+            "ZObj050.def 001111111111111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 65 1 0"
+          ],
+          "text": {
+            "hint": "Globally improves one creature species for resources and sacrifice. Usable once per player each month."
+          }
+        },
+        "66": {
+          "name": "Mirror of the Home-Way",
+          "enabled": 1,
+          "value": 2500,
+          "density": 25,
+          "properties": [
+            "SFzerk.def 011111110011111111111111111111111111111111111111 100000000000000000000000000000000000000000000000 111111111 011111111 141 66 1 0"
+          ],
+          "text": {
+            "hint": "Opens a free Home-Way/Town Portal selection for a human hero. AI deliberately ignores this object."
           }
         }
       }
@@ -423,13 +1798,6 @@
         "moreTowns": "Show the remaining town...",
         "unavailable": "No service is available at present."
       },
-      "dwelling": {
-        "visited": "@hero@ has already received an offer from this dwelling.",
-        "cannotBuy": "You cannot accept this offer. You need @gold@ gold and enough free/compatible army slots.",
-        "offer": "The dwelling offers these creatures for @gold@ gold.",
-        "buy": "Recruit the offered creatures for @gold@ gold?",
-        "noGold": "You need @gold@ gold to buy these creatures."
-      },
       "alms": {
         "visited": "This hero has already received help here.",
         "tired": "The hero is too exhausted to receive aid.",
@@ -477,8 +1845,7 @@
         "done": "The creature species has been improved globally."
       },
       "hint": {
-        "unavailable": "Currently unavailable for this hero/player because its visit period or one-time use has already been consumed.",
-        "blessingPending": "This hero already has a Forgotten Shrine blessing waiting for the next battle.",
+        "2": "Receive three doses of Venus potion. Before a battle, a dose grants maximum Morale and Luck.",
         "3": "Offers a hero seven randomized stacks from the hero's native faction. One offer per hero.",
         "8": "Trades selected backpack artifacts and spell scrolls for fixed WoG rewards.",
         "9": "Exchanges primary-skill points. Usable once per player each week.",
@@ -486,20 +1853,21 @@
         "15": "Challenges the hero with the Undead King battle. The reward scales with danger.",
         "18": "Temporarily grants Expert Water Magic. Usable once per hero each week.",
         "20": "Transforms eligible army stacks into roughly equivalent creatures of a selected town. Usable once per player each week.",
+        "21": "Summon recruits or garrison troops from owned towns. One service per day.",
         "22": "Consumes the hero's movement and grants a random expert combat spell for the next battle.",
         "23": "Temporarily grants Expert Earth Magic. Usable once per hero each week.",
         "24": "Helps heroes who have no resources or very low basic statistics. One visit per hero.",
         "29": "Temporarily grants Expert Fire Magic. Usable once per hero each week.",
         "32": "Sells daily training and an artifact. Each hero may buy one service per day.",
         "33": "A gambling palace: pay gold and movement for chances to win resources, Mithril or artifacts.",
+        "48": "Receive three doses of Berserker potion: +10 Attack and Luck, but no mana for one battle.",
         "50": "Searches the map for artifacts, spell scrolls and special targets; some services can reveal or bring the target.",
+        "57": "Explore branching chambers: Rogues, Hermits, special battles and treasures. Cleared rooms remain cleared.",
+        "62": "Offers daily primary and secondary training, a spell, or learning spells from scrolls.",
         "65": "Globally improves one creature species for resources and sacrifice. Usable once per player each month.",
         "66": "Opens a free Home-Way/Town Portal selection for a human hero. AI deliberately ignores this object.",
-        "2": "Receive three doses of Venus potion. Before a battle, a dose grants maximum Morale and Luck.",
-        "21": "Summon recruits or garrison troops from owned towns. One service per day.",
-        "48": "Receive three doses of Berserker potion: +10 Attack and Luck, but no mana for one battle.",
-        "57": "Explore branching chambers: Rogues, Hermits, special battles and treasures. Cleared rooms remain cleared.",
-        "62": "Offers daily primary and secondary training, a spell, or learning spells from scrolls."
+        "unavailable": "Currently unavailable for this hero/player because its visit period or one-time use has already been consumed.",
+        "blessingPending": "This hero already has a Forgotten Shrine blessing waiting for the next battle."
       },
       "potions": {
         "hydromel": "Hydromel",
@@ -524,17 +1892,6 @@
         "confirm": "Learn @name@ for @gold@ gold?",
         "copy": "Copy @spell@ from a scroll for @gold@ gold? The scroll is consumed.",
         "changed": "The offer is no longer available."
-      },
-      "summon": {
-        "unavailable": "No affordable reinforcement can be summoned today. The stones may be used once per day.",
-        "choose": "Select creatures and their source town.",
-        "recruit": "Recruit @count@ @creature@ from @town@. The full price is shown below.",
-        "transport": "Transport @count@ @creature@ from the garrison of @town@ for @gold@ gold.",
-        "confirm": "Summon these reinforcements?",
-        "changed": "The town, troop supply or resources have changed. No recruitment was completed.",
-        "garrison": "Transfer from the town garrison.",
-        "unitPrice": "Per creature: @price@",
-        "listHint": "Click a creature to open its town dwelling recruitment window. Canceling recruitment keeps this list open."
       },
       "cave": {
         "choose": "{Adventure Cave}\nChoose a passage. Cancel to leave.",
@@ -585,7 +1942,7 @@
           "3": "Voodoo: ground and disarm enemies in melee"
         },
         "hermitRequirement": {
-          "0": h3_NullString,
+          "0": "",
           "1": "Heal his illness.",
           "2": "Remove the other inhabitants from the cave.",
           "3": "Put away all artifacts except war machines and the spellbook."
@@ -607,6 +1964,10 @@
           "78": "useless wands"
         },
         "journal": {
+          "64": "Wealth: double treasure-chest gold",
+          "65": "Combat: unlimited retaliation",
+          "66": "Magic: an extra spell cast each battle",
+          "67": "Voodoo: ground and disarm enemies in melee",
           "69": "Adventure Cave cargo: ancient books. Sell it to interested merchants.",
           "70": "Adventure Cave cargo: mandrake roots. Sell it to interested merchants.",
           "71": "Adventure Cave cargo: tulips. Sell it to interested merchants.",
@@ -614,11 +1975,7 @@
           "75": "Adventure Cave cargo: wine. Sell it to interested merchants.",
           "76": "Adventure Cave cargo: dog armor. Sell it to interested merchants.",
           "77": "Adventure Cave cargo: three-handed swords. Sell it to interested merchants.",
-          "78": "Adventure Cave cargo: useless wands. Sell it to interested merchants.",
-          "64": "Wealth: double treasure-chest gold",
-          "65": "Combat: unlimited retaliation",
-          "66": "Magic: an extra spell cast each battle",
-          "67": "Voodoo: ground and disarm enemies in melee"
+          "78": "Adventure Cave cargo: useless wands. Sell it to interested merchants."
         },
         "mineStolen": "Rogues have stolen one of your Gold Mines!",
         "roguesSleeping": "The Rogues are asleep. Left: wake them and talk. Right: slaughter half their camp and fight the survivors.",
@@ -630,118 +1987,6 @@
         "right": "Right",
         "unknown": "unknown",
         "journalTitle": "{Adventure Cave notes: @hero@}"
-      }
-    }
-  },
-  "wog": {
-    "12": {
-      "native": {
-        "chooseArtifact": "Choose an artifact to search for.",
-        "chooseSpell": "Choose a spell scroll to search for.",
-        "bring": "Spend @mithril@ Mithril to bring @artifact@ to the hero?",
-        "noMithril": "Not enough Mithril.",
-        "here": "The object is very close.",
-        "notFound": "The Living Skull cannot find a matching object on the map.",
-        "found": "The Skull senses the target on the @layer@ layer.",
-        "locationOffer": "Spend 2 @resource@ to learn the direction to the target?",
-        "location": "The target lies to the @direction@.",
-        "noResource": "You do not have the required resource.",
-        "revealOffer": "Pay 1000 gold to reveal the area around the target?",
-        "freeSearch": "The Skull performs its free weekly search and finds this artifact.",
-        "tired": "The Skull has already performed three paid searches today.",
-        "noGold": "You need 100 gold for a search.",
-        "searchOffer": "Pay 100 gold for this search?",
-        "ui": {
-          "artifacts": "Artifacts",
-          "scrolls": "Scrolls",
-          "skullSelect": "Select a target. Right-click for its description. Search costs 100 gold.",
-          "search": "Search",
-          "noMatches": "No matches. Change the search text."
-        },
-        "cantBring": "This artifact cannot be transported: special artifacts and relics must be collected in person.",
-        "noRoom": "The backpack is full. Make room before transporting the artifact.",
-        "noRevealGold": "You need 1000 gold to reveal the artifact.",
-        "delivered": "The artifact has been brought to the hero."
-      }
-    },
-    "14": {
-      "native": {
-        "visited": "This Altar of Transformation has already been used by this player this week.",
-        "noMon": "There are no creatures in the army that the altar can transform.",
-        "use": "Spend up to @mana@ spell points to control the transformation? The actual mana invested is the percentage chance of getting the selected town.",
-        "chooseTown": "Choose the town whose creatures you want to receive.",
-        "chooseMana": "Choose how many spell points to invest. The selected amount is also the percentage chance of receiving creatures from the chosen town; 0 means a fully random transformation.",
-        "ui": {
-          "altarDestination": "Choose the desired creature town",
-          "neutral": "Neutral",
-          "before": "Army: creatures and quantity",
-          "after": "Desired result (quantity unchanged)",
-          "unchanged": "Unchanged",
-          "randomTown": "Random town",
-          "altarCost": "Spend: @mana@ spell points | Remaining: @left@\nChance of the selected town: @chance@%. Otherwise, a random town."
-        }
-      }
-    },
-    "104": {
-      "native": {
-        "visited": "This Arcane Tower has already been used by this player this week.",
-        "chooseGain": "Choose the primary skill to increase.",
-        "choosePay": "Choose the primary skill to reduce.",
-        "cannotPay": "The selected skill cannot be reduced any further.",
-        "confirm": "Exchange one point? You can make up to @left@ more exchange(s) with the selected source skill.",
-        "ui": {
-          "give": "Give",
-          "receive": "Receive",
-          "arcaneRate": "Exchange primary skills\n1 point for 1 point\n\nChoose a skill on each side.",
-          "arcaneAmount": "Exchange: @amount@\nMaximum: @max@\n\nEquipment bonuses cannot be spent."
-        }
-      }
-    },
-    "108": {
-      "native": {
-        "scroll": "Sell this spell scroll for @gold@ gold?",
-        "offer": "Trade this artifact?\n\nReward: @reward@",
-        "rewardGold": "@value@ gold",
-        "rewardResource": "@value@ units of resource #@id@",
-        "rewardCreatures": "@value@ creatures",
-        "rewardArtifact": "an artifact",
-        "rewardPrimary": "a primary skill increase",
-        "rewardMana": "@value@ spell points",
-        "rewardSpell": "a spell",
-        "rewardExperience": "@value@ experience",
-        "rewardReveal": "reveal the map in radius @value@",
-        "done": "Completed trades: @count@.",
-        "nothing": "There is nothing the merchant wants to buy.",
-        "ui": {
-          "junkSelect": "Select an artifact to see the reward.",
-          "junkCount": "In backpack: @count@",
-          "junkReady": "OK: trade one copy for this reward.",
-          "junkBlocked": "This trade is unavailable: no copy in the backpack or the reward cannot be received.",
-          "junkDone": "Trades completed: @count@",
-          "junkChanged": "The offer is no longer available.",
-          "junkInstruction": "Left-click: reward preview. OK: exchange. Right-click: artifact description."
-        }
-      }
-    },
-    "11": {
-      "native": {
-        "noMoves": "The hero needs more than 300 movement points to enter the Palace of Dreams.",
-        "choose": "Choose a game. Left: resources. Right: artifacts. Each spin costs 100 gold.",
-        "again": "Play again for 100 gold?",
-        "winGold": "You won @value@ gold!",
-        "winResource": "You won @value@ resources!",
-        "winArtifact": "You won an artifact!",
-        "summary": "Games played: @plays@. Wins: @wins@.",
-        "ui": {
-          "palaceResources": "Resource machine",
-          "palaceArtifacts": "Artifact machine",
-          "palaceCost": "One spin costs 100 gold.",
-          "palaceAgain": "OK: play again for 100 gold. Cancel: leave.",
-          "palaceClose": "Game finished. OK: close."
-        },
-        "noGold": "You need 100 gold to play.",
-        "loss": "No match. Try your luck again!",
-        "winMithril": "You won @value@ Mithril!"
       }
     }
   }

@@ -19,7 +19,7 @@ struct SkullService
     std::vector<std::string> actions;
 };
 void ShowSkullService(SkullService service, const std::function<void(int, SkullService &)> &action);
-bool ConfirmDwellingOffer(const std::vector<std::pair<int, int>> &stacks, int gold);
+bool ConfirmDwellingOffer(H3Hero *hero, const std::vector<std::pair<int, int>> &stacks, int gold);
 int ChoosePalaceGame(bool artifactGameAvailable);
 bool ShowPalaceSpin(bool artifacts, const std::array<int, 3> &reels, const std::string &message, bool canRepeat);
 
@@ -36,8 +36,11 @@ void ShowJunkMerchant(std::vector<JunkOffer> offers,
 
 struct SummoningOffer
 {
-    int creature = -1, count = 0;
-    std::string town, price;
+    int creature = -1, count = 0, level = -1, sourceSlot = -1, experience = 0, rank = 0;
+    H3Town *town = nullptr;
+    H3Hero *garrisonHero = nullptr;
+    H3Army *army = nullptr;
+    std::string price, experienceMarks;
 };
 void ShowSummoningOffers(const std::vector<SummoningOffer> &offers, const std::function<bool(int)> &recruit);
 
@@ -52,6 +55,7 @@ struct AltarRow
     int source = -1, count = 0;
     bool eligible = false;
     std::array<int, 9> targets{};
+    std::vector<int> neutrals;
 };
 struct AltarChoice
 {

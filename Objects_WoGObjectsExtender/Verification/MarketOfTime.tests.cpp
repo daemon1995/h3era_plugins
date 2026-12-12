@@ -243,12 +243,12 @@ int main()
     assert(SetHint(FALSE) && std::strstr(h3_TextBuffer, ".name"));
     assert(SetHint(TRUE) && std::strstr(h3_TextBuffer, "gold 2000") && std::strstr(h3_TextBuffer, "movement 500"));
     fake::Reset(hero);
-    Era::handlers.at("OnBeforeErmInstructions")(nullptr);
+    Era::handlers.at("OnAfterErmInstructions")(nullptr);
     assert(wog::policy::Handles(63,51) && wog::policy::Handles(141,51));
     assert(!wog::policy::Handles(63,0) && !wog::policy::Handles(80,51));
     Era::SetAssocVarIntValue(wog::policy::Key(63,51).c_str(),0);
     const auto mapA=fake::assoc;
-    fake::assoc.clear(); Era::handlers.at("OnBeforeErmInstructions")(nullptr);
+    fake::assoc.clear(); Era::handlers.at("OnAfterErmInstructions")(nullptr);
     assert(wog::policy::Handles(63,51)); // Starting map B must not inherit map A's settings.
     fake::assoc=mapA; fake::assoc.erase(wog::policy::Key(63,51)); // ERA omits zero assoc values on load.
     Era::handlers.at("OnBeforeLoadGame")(nullptr); assert(wog::policy::LoadingGame());

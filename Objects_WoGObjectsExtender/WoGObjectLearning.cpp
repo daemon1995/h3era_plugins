@@ -266,7 +266,7 @@ bool SummonAffordable(const H3Hero *hero, const Summon &offer)
             return false;
     return true;
 }
-std::vector<Summon> SummonOffers(H3Hero *hero, H3MapItem *item, const bool includeGarrison)
+std::vector<Summon> SummonOffers(H3Hero *hero, H3MapItem *item, const bool human)
 {
     std::vector<Summon> out;
     if (state::ObjectDay(item, state::Day()))
@@ -300,15 +300,15 @@ std::vector<Summon> SummonOffers(H3Hero *hero, H3MapItem *item, const bool inclu
                 offer.cost[i] = int(cost);
             }
             offer.gain = int64_t((std::max)(0, P_CreatureInformation[type].aiValue)) * count;
-            if (valid && (includeGarrison || SummonAffordable(hero, offer)))
+            if (valid && (human || SummonAffordable(hero, offer)))
                 out.push_back(offer);
         }
-        if (!includeGarrison)
-            continue;
-        H3Hero *garrison = town.GetGarrisonHero();
+        if (!human)
+            continue; // AI keeps the original purchase-only behavior.
+        auto *garrison = town.GetGarrisonHero();
         if (garrison == hero)
             continue;
-        const H3Army &army = garrison ? garrison->army : town.guards;
+        const auto &army = garrison ? garrison->army : town.guards;
         for (int slot = 0; slot < 7; ++slot)
         {
             if (!util::ValidCreature(army.type[slot]) || army.count[slot] <= 0)
@@ -319,9 +319,7 @@ std::vector<Summon> SummonOffers(H3Hero *hero, H3MapItem *item, const bool inclu
             offer.sourceHero = garrison ? garrison->id : -1;
             offer.creature = army.type[slot];
             offer.count = army.count[slot];
-            offer.gain = int64_t(P_CreatureInformation[offer.creature].aiValue) * offer.count;
-            if (SummonAffordable(hero, offer))
-                out.push_back(offer);
+            out.push_back(offer);
         }
     }
     return out;
@@ -380,20 +378,30 @@ BOOL VisitSummoning(H3Hero *hero, H3MapItem *item, const bool human)
     for (const auto &offer : offers)
     {
         SummoningOffer row;
-        row.creature = offer.creature; row.count = offer.count;
-        const auto *town = Town(offer.town);
-        row.town = town ? town->name.String() : h3_NullString;
-        if (offer.sourceSlot >= 0) row.price = util::Tr("summon.garrison");
-        else
+        row.creature = offer.creature;
+        row.count = offer.count;
+        row.level = offer.level;
+        row.town = Town(offer.town);
+        row.sourceSlot = offer.sourceSlot;
+        if (offer.sourceSlot >= 0)
         {
-            std::string price;
-            for (int resource = 0; resource < 7; ++resource)
-            {
-                const int amount = P_CreatureInformation[offer.creature].cost.asArray[resource];
-                if (amount > 0) price += (price.empty() ? h3_NullString : ", ") + std::to_string(amount) + " " + P_ResourceName[resource];
-            }
-            row.price = util::Tr("summon.unitPrice", {"price", price});
+            row.garrisonHero = row.town->GetGarrisonHero();
+            row.army = row.garrisonHero ? &row.garrisonHero->army : &row.town->guards;
+            row.experience = util::ArmyStackExperience(*row.army, offer.sourceSlot);
+            row.experienceMarks = util::ArmyStackExperienceMarks(*row.army, offer.sourceSlot);
+            row.rank = row.experience ? CDECL_2(int, 0x727F20, offer.creature, row.experience) : 0;
+            row.price = util::Tr("summon.garrison");
+            rows.push_back(std::move(row));
+            continue;
         }
+        std::string price;
+        for (int resource = 0; resource < 7; ++resource)
+        {
+            const int amount = P_CreatureInformation[offer.creature].cost.asArray[resource];
+            if (amount > 0)
+                price += (price.empty() ? h3_NullString : ", ") + std::to_string(amount) + " " + P_ResourceName[resource];
+        }
+        row.price = util::Tr("summon.unitPrice", {"price", price});
         rows.push_back(std::move(row));
     }
     ShowSummoningOffers(rows, [&](int index) {
@@ -403,9 +411,26 @@ BOOL VisitSummoning(H3Hero *hero, H3MapItem *item, const bool human)
         if (!town || town->owner != hero->owner) return false;
         if (offer.sourceSlot >= 0)
         {
-            const auto message = util::Tr("summon.transport", {"town", town->name.String(), "creature",
-                P_CreatureInformation[offer.creature].namePlural, "count", std::to_string(offer.count)});
-            return H3Messagebox::Choice(message.c_str()) && ApplySummon(hero, item, offer);
+            auto *garrison = town->GetGarrisonHero();
+            // Same last-stack policy as Reinforcements Spell, including the game patch that relaxes it.
+            if (garrison && ByteAt(0x5B114A) == 0x75 && garrison->army.GetStackCount() <= 1)
+            {
+                H3Messagebox::Show(util::Tr("summon.lastStack").c_str());
+                return false;
+            }
+            if (!SummonAffordable(hero, offer))
+            {
+                H3Messagebox::Show(util::Tr("summon.transferFailed").c_str());
+                return false;
+            }
+            const auto message = util::Tr("summon.confirm", {"town", town->name.String(),
+                "creature", P_CreatureInformation[offer.creature].namePlural, "count", std::to_string(offer.count)});
+            if (!H3Messagebox::Choice(message.c_str()))
+                return false;
+            if (ApplySummon(hero, item, offer))
+                return true;
+            H3Messagebox::Show(util::Tr("summon.transferFailed").c_str());
+            return false;
         }
         if (town->recruits[offer.upgraded][offer.level] <= 0) return false;
         const int before = town->recruits[offer.upgraded][offer.level];

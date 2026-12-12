@@ -1,4 +1,4 @@
-h3_NullString"Stage a complete, idempotent installation. Never modifies the game directory.h3_NullString"
+"""Stage a complete, idempotent installation. Never modifies the game directory."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -38,7 +38,7 @@ for name, directory in [('Objects_WoGObjectsExtender', ROOT),
 
 for relative in ('wog_objects.json', 'ru/wog_objects.json'):
     source = json.loads((ROOT/'lang'/relative).read_text(encoding='utf-8-sig'))
-    target = game/'Mods/WoG Scripts/Lang'/relative
+    target = game/'Mods/WoG/Lang'/relative
     result = json.loads(target.read_text(encoding='utf-8-sig')) if target.exists() else {}
     # Replace this plugin's owned text; preserve other mods and unknown object identities.
     result.setdefault('wog_objects',{}).update(source['wog_objects'])
@@ -46,7 +46,7 @@ for relative in ('wog_objects.json', 'ru/wog_objects.json'):
         source['RMG']['objectGeneration']['141'])
     for script, texts in source.get('wog', {}).items():
         result.setdefault('wog', {}).setdefault(script, {}).update(texts)
-    stage('Mods/WoG Scripts/Lang/'+relative, (json.dumps(result,ensure_ascii=False,indent=2)+'\n').encode())
+    stage('Mods/WoG/Lang/'+relative, (json.dumps(result,ensure_ascii=False,indent=2)+'\n').encode())
 
 from wog_policy_scripts import stage_scripts
 stage_scripts(ROOT, game, stage)

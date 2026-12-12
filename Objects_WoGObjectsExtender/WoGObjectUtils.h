@@ -10,6 +10,10 @@ std::string ObjectName(int subtype);
 void SetHintText(const std::string &text) noexcept;
 int ChoosePictures(const char *text, const H3PictureVector &pictures);
 bool AddDialogBackground(H3Dlg &dialog,int width,int height,bool statusBar=false);
+// Text area bounds; a one-pixel frame is drawn outside them. Uses darkened DIBOXBACK.
+void DrawLabelBackground(H3LoadedPcx16 &canvas, int x, int y, int width, int height);
+// Separate item for labels that need to be shown/hidden together with their background.
+H3DlgPcx16 *CreateLabelBackground(H3Dlg &dialog, int x, int y, int width, int height, int id = -1);
 int Random(int minValue, int maxValue) noexcept;
 // Private WoG queries write to ?i^wog_objects.native.bridge.result^; nested calls preserve it.
 int ReadReceiver(const std::string &command, int initial = 0);
@@ -41,6 +45,9 @@ long long ArmyAiValue(const H3Army &army) noexcept;
 bool CanAddArmy(const H3Army &army, const std::vector<std::pair<int, int>> &stacks) noexcept;
 bool AddArmy(H3Army &army, const std::vector<std::pair<int, int>> &stacks) noexcept;
 bool TransferArmyStack(H3Army &source, int slot, H3Army &destination) noexcept;
+int ArmyStackExperience(H3Army &army, int slot) noexcept;
+std::string ArmyStackExperienceMarks(H3Army &army, int slot);
+
 void TransformArmyStack(H3Hero *hero, int slot, int creature) noexcept;
 
 bool RemoveBackpackArtifact(H3Hero *hero, int artifactId, int subtype = -1) noexcept;

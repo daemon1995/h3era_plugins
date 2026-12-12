@@ -299,9 +299,9 @@ void DeathRoundStarted()
 
 void DeathBeforeAction()
 {
-    if (!deathBattle || deathRound < 0 || !P_CombatManager || !P_CombatManager->activeStack)
+    if (!deathBattle || deathRound < 0 || !P_CombatManager || !P_CombatManager->GetCurrentStack())
         return;
-    H3CombatCreature *active = P_CombatManager->activeStack;
+    H3CombatCreature *active = P_CombatManager->GetCurrentStack();
     H3CombatCreature *king = &P_CombatManager->stacks[1][0];
     if (active == king)
     {

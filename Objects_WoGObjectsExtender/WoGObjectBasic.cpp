@@ -86,16 +86,12 @@ BOOL VisitMysteriousDwelling(H3Hero *hero, H3MapItem *item, const bool human)
     if (offer.stacks.empty())
         return TRUE;
     auto &res = P_Main->players[hero->owner].playerResources;
-    if (res.gold < offer.gold)
-    {
-        if (human)
-            H3Messagebox::Show(util::Tr("dwelling.noGold", {"gold", std::to_string(offer.gold)}).c_str());
+    if (!human && res.gold < offer.gold)
         return TRUE;
-    }
     bool accept = true;
     if (human)
     {
-        accept = ConfirmDwellingOffer(offer.stacks, offer.gold);
+        accept = ConfirmDwellingOffer(hero, offer.stacks, offer.gold);
     }
     else
     {
@@ -106,7 +102,7 @@ BOOL VisitMysteriousDwelling(H3Hero *hero, H3MapItem *item, const bool human)
     if (!accept)
         return TRUE;
     // Generated groups can coincide with one another and with existing hero stacks.
-    // Check the merged offer only after the hero accepts it, before spending gold.
+    // Recheck the merged offer after acceptance, before spending gold.
     if (res.gold < offer.gold || !util::AddArmy(hero->army, offer.stacks))
     {
         if (human) H3Messagebox::Show(util::Tr("dwelling.cannotBuy", {"gold", std::to_string(offer.gold)}).c_str());
@@ -244,49 +240,33 @@ int BloodDragonFightValue()
     return util::ValidCreature(creature::BLOOD_DRAGON) ? P_CreatureInformation[creature::BLOOD_DRAGON].fightValue
                                                        : DarknessDragonFightValue();
 }
-int RandomNeutralForLevel(const int level)
+bool AltarCreature(const int id)
 {
-    // Exact non-upgraded neutral table from WOG_14_GetNeutralMon. Extended IDs are validated at runtime.
-    if (level == 0 && util::ValidCreature(eCreature::HALFLING))
-        return eCreature::HALFLING;
-    if (level == 1 && util::ValidCreature(eCreature::ROGUE))
-        return eCreature::ROGUE;
-    if (level == 2 && util::ValidCreature(eCreature::MUMMY))
-        return eCreature::MUMMY;
-    if (level == 3 && util::ValidCreature(eCreature::SHARPSHOOTER))
-        return eCreature::SHARPSHOOTER;
-    if (level == 4)
-    {
-        const int candidates[] = {creature::ARCTIC_SHARPSHOOTER, creature::LAVA_SHARPSHOOTER, eCreature::GOLD_GOLEM};
-        std::vector<int> valid;
-        for (int id : candidates)
-            if (util::ValidCreature(id))
-                valid.push_back(id);
-        if (!valid.empty())
-            return valid[util::Random(0, static_cast<int>(valid.size()) - 1)];
-    }
-    if (level == 5)
-    {
-        // Standard WoG: Sorceress=193. If another creature pack omits it, choose among the valid source alternatives.
-        const int candidates[] = {eCreature::ENCHANTER, creature::SORCERESS, eCreature::DIAMOND_GOLEM};
-        std::vector<int> valid;
-        for (int id : candidates)
-            if (util::ValidCreature(id))
-                valid.push_back(id);
-        if (!valid.empty())
-            return valid[util::Random(0, static_cast<int>(valid.size()) - 1)];
-    }
-    if (level == 6 && util::ValidCreature(creature::GORYNYCH))
-        return creature::GORYNYCH;
-    if (level == 7 && util::ValidCreature(eCreature::FAERIE_DRAGON))
-        return eCreature::FAERIE_DRAGON;
-
-    // Compatibility fallback for creature packs that remove a standard WoG neutral.
-    int best = -1;
+    if (!util::ValidCreature(id) || id == eCreature::NOT_USED1 || id == eCreature::NOT_USED2 ||
+        id == eCreature::NOT_USED3 || id == eCreature::NOT_USED4 ||
+        (id >= eCreature::CATAPULT && id <= eCreature::ARROW_TOWER))
+        return false;
+    const auto &info = P_CreatureInformation[id];
+    return !info.siegeWeapon && info.hitPoints > 0 && info.fightValue > 0 && info.aiValue > 0 &&
+        info.defName && *info.defName && info.namePlural && *info.namePlural;
+}
+std::vector<int> NeutralTargetsForLevel(const int level)
+{
+    const std::vector<std::vector<int>> table = {
+        {eCreature::HALFLING}, {eCreature::ROGUE}, {eCreature::MUMMY}, {eCreature::SHARPSHOOTER},
+        {creature::ARCTIC_SHARPSHOOTER, creature::LAVA_SHARPSHOOTER, eCreature::GOLD_GOLEM},
+        {eCreature::ENCHANTER, creature::SORCERESS, eCreature::DIAMOND_GOLEM},
+        {creature::GORYNYCH}, {eCreature::FAERIE_DRAGON}};
+    std::vector<int> valid;
+    if (level >= 0 && level < int(table.size()))
+        for (int id : table[level])
+            if (AltarCreature(id)) valid.push_back(id);
+    if (!valid.empty()) return valid;
+    // A missing WoG species must never fall back to a reserved or uninitialized table entry.
     for (int i = 0; i < H3CreatureCount::Get(); ++i)
-        if (P_CreatureInformation[i].town < 0 && P_CreatureInformation[i].level == (std::min)(6, level))
-            best = i;
-    return best;
+        if (AltarCreature(i) && P_CreatureInformation[i].town < 0 &&
+            P_CreatureInformation[i].level == (std::min)(6, level)) valid.push_back(i);
+    return valid;
 }
 int TransformTarget(const int source, int town)
 {
@@ -300,12 +280,13 @@ int TransformTarget(const int source, int town)
         if (level == 7)
         {
             const int id = creature::SUPREME_ARCHANGEL + town;
-            return util::ValidCreature(id) ? id : source;
+            return AltarCreature(id) ? id : source;
         }
         const int id = util::NativeTownCreature(town, (std::max)(0, (std::min)(6, level)), false);
-        return util::ValidCreature(id) ? id : source;
+        return AltarCreature(id) ? id : source;
     }
-    return RandomNeutralForLevel(level);
+    const auto candidates = NeutralTargetsForLevel(level);
+    return candidates.empty() ? source : candidates[util::Random(0, int(candidates.size()) - 1)];
 }
 BOOL VisitAltar(H3Hero *hero, H3MapItem *item, const bool human)
 {
@@ -346,9 +327,14 @@ BOOL VisitAltar(H3Hero *hero, H3MapItem *item, const bool human)
                 (row.source < creature::FIRST_EMISSARY || row.source > creature::LAST_EMISSARY) &&
                 P_CreatureInformation[row.source].fightValue <= ceiling;
             if (row.eligible)
+            {
+                int level = P_CreatureInformation[row.source].level;
+                if (level >= 6 && P_CreatureInformation[row.source].fightValue >= BloodDragonFightValue()) level = 7;
+                row.neutrals = NeutralTargetsForLevel(level);
                 for (int targetTown = 0; targetTown < 9; ++targetTown)
                     row.targets[targetTown] = P_CreatureInformation[row.source].town == targetTown ? row.source :
                         TransformTarget(row.source, targetTown);
+            }
         }
         const auto choice = ChooseAltarTransformation(hero, rows);
         if (!choice.accepted || choice.mana < 0 || choice.mana > hero->spellPoints)
@@ -370,9 +356,9 @@ BOOL VisitAltar(H3Hero *hero, H3MapItem *item, const bool human)
         // experience.
         if (town >= -1 && P_CreatureInformation[mon].town == town)
             continue;
-        int selectedTown = (town >= -1 && util::Random(0, 100) <= chance) ? town : util::Random(-1, 8);
+        int selectedTown = (town >= -1 && util::Random(1, 100) <= chance) ? town : util::Random(-1, 8);
         const int target = TransformTarget(mon, selectedTown);
-        if (util::ValidCreature(target) &&
+        if (AltarCreature(target) &&
             (human || P_CreatureInformation[target].aiValue > P_CreatureInformation[mon].aiValue))
             util::TransformArmyStack(hero, i, target);
     }
