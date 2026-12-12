@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include <windows.h>
 #include "WoGProfileStore.h"
+#include "OptionsIni.h"
 #include <vector>
 
 namespace era_options
@@ -17,7 +18,11 @@ struct TemporaryFile
         if (GetTempFileNameA(directory.c_str(), "eom", 0, buffer))
             path = buffer;
     }
-    ~TemporaryFile() { if (!keep && !path.empty()) DeleteFileA(path.c_str()); }
+    ~TemporaryFile()
+    {
+        if (!path.empty()) Era::ClearIniCache(path.c_str());
+        if (!keep && !path.empty()) DeleteFileA(path.c_str());
+    }
 };
 
 struct FileHandle
@@ -100,10 +105,30 @@ bool ReplaceSharedFile(const std::string &stage, const std::string &target, bool
 
 bool ProfileAlreadySelected(const std::string &ini, const std::string &directory)
 {
-    char folder[MAX_PATH] = {}, name[MAX_PATH] = {};
-    GetPrivateProfileStringA("WoGification", "Options_File_Name", "", name, MAX_PATH, ini.c_str());
-    GetPrivateProfileStringA("WoGification", "Options_File_Path", "", folder, MAX_PATH, ini.c_str());
-    return _stricmp(name, WogProfileName) == 0 && _stricmp(folder, directory.c_str()) == 0;
+    std::string folder, name;
+    ReadIniString(ini, "WoGification", "Options_File_Name", name);
+    ReadIniString(ini, "WoGification", "Options_File_Path", folder);
+    return _stricmp(name.c_str(), WogProfileName) == 0 && _stricmp(folder.c_str(), directory.c_str()) == 0;
+}
+
+bool EnsureIniBackup(const std::string &ini, const std::string &backup)
+{
+    const DWORD attributes = GetFileAttributesA(backup.c_str());
+    if (attributes != INVALID_FILE_ATTRIBUTES)
+    {
+        if (!(attributes & FILE_ATTRIBUTE_DIRECTORY)) return true;
+        SetLastError(ERROR_DIRECTORY);
+        return false;
+    }
+    if (GetLastError() != ERROR_FILE_NOT_FOUND) return false;
+    if (CopyFileA(ini.c_str(), backup.c_str(), TRUE)) return true;
+    const DWORD copyError = GetLastError();
+    // Another writer may have created it. Check the actual result rather than
+    // depending on ERROR_FILE_EXISTS surviving the game's file API hooks.
+    const DWORD created = GetFileAttributesA(backup.c_str());
+    if (created != INVALID_FILE_ATTRIBUTES && !(created & FILE_ATTRIBUTE_DIRECTORY)) return true;
+    SetLastError(copyError ? copyError : ERROR_GEN_FAILURE);
+    return false;
 }
 }
 
@@ -128,9 +153,13 @@ bool SaveWogProfileFiles(const std::string &directory, const std::int32_t *value
     if (profileStage.path.empty() || iniStage.path.empty() || rollback.path.empty())
         return failed("cannot create temporary files for WoG profile");
 
-    // Prepare both files before committing either one. Flush native INI caches
+    // Prepare both files before committing either one. Flush ERA's INI cache
     // before cloning, so unrelated game settings are included in the copy.
-    WritePrivateProfileStringA(nullptr, nullptr, nullptr, ini.c_str());
+    if (selectProfile && !Era::SaveIni(ini.c_str()))
+    {
+        if (error) *error = "ERA: cannot save " + ini;
+        return false;
+    }
     const DWORD iniAttributes = GetFileAttributesA(ini.c_str());
     if (iniAttributes == INVALID_FILE_ATTRIBUTES && GetLastError() != ERROR_FILE_NOT_FOUND)
         return failed("cannot inspect WoG.ini");
@@ -138,14 +167,18 @@ bool SaveWogProfileFiles(const std::string &directory, const std::int32_t *value
     {
         if (!CopyFileA(ini.c_str(), iniStage.path.c_str(), FALSE))
             return failed("cannot stage WoG.ini");
-        if (!CopyFileA(ini.c_str(), backup.c_str(), TRUE) && GetLastError() != ERROR_FILE_EXISTS)
+        if (!EnsureIniBackup(ini, backup))
             return failed("cannot back up WoG.ini");
     }
     if (!WriteProfile(profileStage.path, values)) return failed("cannot write staged WoG profile");
-    if (selectProfile && (!WritePrivateProfileStringA("WoGification", "Options_File_Path", directory.c_str(), iniStage.path.c_str()) ||
-        !WritePrivateProfileStringA("WoGification", "Options_File_Name", WogProfileName, iniStage.path.c_str())))
-        return failed("cannot update staged WoG.ini");
-    WritePrivateProfileStringA(nullptr, nullptr, nullptr, iniStage.path.c_str());
+    if (selectProfile && (!Era::WriteStrToIni("Options_File_Path", directory.c_str(), "WoGification", iniStage.path.c_str()) ||
+        !Era::WriteStrToIni("Options_File_Name", WogProfileName, "WoGification", iniStage.path.c_str()) ||
+        !Era::SaveIni(iniStage.path.c_str())))
+    {
+        if (error) *error = "ERA: cannot prepare " + ini;
+        return false;
+    }
+    Era::ClearIniCache(iniStage.path.c_str());
 
     const DWORD targetAttributes = GetFileAttributesA(target.c_str());
     const bool existed = targetAttributes != INVALID_FILE_ATTRIBUTES;
@@ -178,7 +211,7 @@ bool SaveWogProfileFiles(const std::string &directory, const std::int32_t *value
         return false;
     }
     // Invalidate the original-path cache after the atomic INI replacement.
-    WritePrivateProfileStringA(nullptr, nullptr, nullptr, ini.c_str());
+    if (selectProfile) Era::ClearIniCache(ini.c_str());
     return true;
 }
 } // namespace era_options

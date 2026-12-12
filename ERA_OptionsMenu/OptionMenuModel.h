@@ -51,6 +51,10 @@ struct OptionGridRow { OptionCell left, right; int height = 0; int leftHeight = 
 // Split a category only if necessary; a complete radio group stays in one column.
 std::vector<OptionGridRow> BuildOptionGrid(const std::vector<MenuCategory> &categories,
     const std::function<int(const OptionCell &)> &measureHeight, int viewportHeight);
+// Bounded two-column spreads, in reading order. Oversized groups continue
+// with their category/choice heading; every setting remains reachable.
+std::vector<std::vector<OptionGridRow>> BuildOptionSpreads(const std::vector<MenuCategory> &categories,
+    const std::function<int(const OptionCell &)> &measureHeight, int viewportHeight);
 const std::string &OptionCellName(const OptionCell &cell);
 struct MenuDialogSize { int width; int height; };
 MenuDialogSize OptionsDialogSize(int screenWidth, int screenHeight, bool fullScreen);

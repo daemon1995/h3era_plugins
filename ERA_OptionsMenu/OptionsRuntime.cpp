@@ -6,6 +6,7 @@
 #include "OptionDependencies.h"
 #include "ObjectBansRuntime.h"
 #include "GameContext.h"
+#include "OptionsIni.h"
 
 #include <set>
 
@@ -29,8 +30,9 @@ std::string lastChangeError;
 
 bool ReadEraJson(const std::string &key, std::string &value)
 {
-    const char *raw = Era::tr(key.c_str());
-    if (!raw || key == raw)
+    bool found = false;
+    const char *raw = EraJS::read(key, found);
+    if (!found)
         return false;
     value = raw;
     return true;
@@ -46,17 +48,20 @@ void RestoreSavedValue(OptionId id)
             registry.RestoreValue(id, value);
         return; // Native preferences, rather than a stale ERA INI copy.
     }
-    char buffer[64] = {};
-    GetPrivateProfileStringA("Options", option->GetKey().c_str(), "", buffer, sizeof(buffer), ValuesFilePath().c_str());
+    std::string buffer;
     int value = 0;
-    if (EraJS::ParseNumber(buffer, value))
+    if (ReadIniString(ValuesFilePath(), "Options", option->GetKey().c_str(), buffer) &&
+        EraJS::ParseNumber(buffer.c_str(), value))
         registry.RestoreValue(id, value);
 }
 
 void ReportIssues(const JsonLoadResult &report)
 {
     for (const auto &issue : report.issues)
+    {
+        Era::WriteLog("ERA_OptionsMenu", "Load JSON", (issue.path + ": " + issue.message).c_str());
         OutputDebugStringA(("ERA_OptionsMenu: " + issue.path + ": " + issue.message + "\n").c_str());
+    }
 }
 
 OptionValues ImmutableNativeValues(bool currentMap = false)
@@ -114,11 +119,10 @@ void RebuildDependencies(bool apply = true)
         for (const auto id : dependencies.Targets())
             if (initial.IsBlocked(id) && registry.Find(id)->Definition().wogOption >= 0)
             {
-                char buffer[64] = {};
-                GetPrivateProfileStringA("DependencyValues", registry.Find(id)->GetKey().c_str(), "",
-                    buffer, sizeof(buffer), ValuesFilePath().c_str());
+                std::string buffer;
                 int value = 0;
-                if (EraJS::ParseNumber(buffer, value) && registry.Find(id)->AcceptsValue(value)) requestedValues[id] = value;
+                if (ReadIniString(ValuesFilePath(), "DependencyValues", registry.Find(id)->GetKey().c_str(), buffer) &&
+                    EraJS::ParseNumber(buffer.c_str(), value) && registry.Find(id)->AcceptsValue(value)) requestedValues[id] = value;
             }
         dependenciesLoaded = true;
     }
@@ -382,12 +386,30 @@ bool SaveOptionValues()
             if (option->Definition().wogOption >= 0)
             {
                 const std::string value = std::to_string(requestedValues[id]);
-                if (!WritePrivateProfileStringA("DependencyValues", option->GetKey().c_str(), value.c_str(), ValuesFilePath().c_str()))
+                if (!Era::WriteStrToIni(option->GetKey().c_str(), value.c_str(), "DependencyValues", ValuesFilePath().c_str()))
                 {
-                    lastSaveError = "cannot save dependency values (Win32 error " + std::to_string(GetLastError()) + ")";
+                    lastSaveError = "ERA: cannot write dependency values to " + ValuesFilePath();
                     return false;
                 }
             }
+    for (const auto &key : changedKeys)
+    {
+        const auto *option = registry.Find(key);
+        if (option->Definition().wogOption >= 0) continue;
+        const auto value = std::to_string(requestedValues[option->GetId()]);
+        if (!Era::WriteStrToIni(key.c_str(), value.c_str(), "Options", ValuesFilePath().c_str()))
+        {
+            lastSaveError = "ERA: cannot write " + key + " to " + ValuesFilePath();
+            return false;
+        }
+    }
+    // WriteStrToIni changes only ERA's cache. Keep all dirty keys until the
+    // cache is actually saved, so a failed write can be retried from the menu.
+    if (!Era::SaveIni(ValuesFilePath().c_str()))
+    {
+        lastSaveError = "ERA: cannot save " + ValuesFilePath();
+        return false;
+    }
     const bool nativeSaved = !nativeChanged || SaveWogProfile(&lastSaveError);
     success &= nativeSaved;
     for (auto it = changedKeys.begin(); it != changedKeys.end(); )
@@ -401,16 +423,7 @@ bool SaveOptionValues()
                 ++it;
             continue;
         }
-        const std::string value = std::to_string(requestedValues[option->GetId()]);
-        if (WritePrivateProfileStringA("Options", it->c_str(), value.c_str(), ValuesFilePath().c_str()))
-            it = changedKeys.erase(it);
-        else
-        {
-            if (lastSaveError.empty()) lastSaveError = "cannot save " + ValuesFilePath() +
-                " (Win32 error " + std::to_string(GetLastError()) + ")";
-            success = false;
-            ++it;
-        }
+        it = changedKeys.erase(it);
     }
     return success;
 }

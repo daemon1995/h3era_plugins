@@ -335,7 +335,7 @@ std::vector<BanObjectInfo> NativeBanObjects(BanObjectKind kind)
 
 void RegisterObjectBanEvents()
 {
-    Era::RegisterHandler(OnNewMap, "OnBeforeErmInstructions");
+    Era::RegisterHandler(OnNewMap, "OnAfterErmInstructions");
     Era::RegisterHandler(OnMapPools, "OnAfterErmInited");
     Era::RegisterHandler(OnMapPools, "OnAfterLoadGame_Quit");
     Era::RegisterHandler(OnMapPools, "OnGameEnter");

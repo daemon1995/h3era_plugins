@@ -185,6 +185,99 @@ std::vector<OptionGridRow> BuildOptionGrid(const std::vector<MenuCategory> &cate
     return rows;
 }
 
+std::vector<std::vector<OptionGridRow>> BuildOptionSpreads(const std::vector<MenuCategory> &categories,
+    const std::function<int(const OptionCell &)> &measureHeight, int viewportHeight)
+{
+    std::vector<std::vector<OptionGridRow>> spreads;
+    std::map<int, OptionGridRow> starts;
+    int column = 0, y = 0, bottom = 0;
+    const int limit = std::max(1, viewportHeight);
+    // Reserve room for a category, choice title and at least one choice even
+    // for pathological translated labels. The popup retains the full text.
+    const auto height = [&](const OptionCell &cell) {
+        return std::max(1, std::min(measureHeight(cell), std::max(1, limit / 3)));
+    };
+    const auto flush = [&]() {
+        std::vector<OptionGridRow> rows;
+        for (auto current = starts.begin(); current != starts.end(); ++current)
+        {
+            const auto next = std::next(current);
+            current->second.height = (next == starts.end() ? bottom : next->first) - current->first;
+            rows.push_back(current->second);
+        }
+        if (!rows.empty()) spreads.push_back(std::move(rows));
+        starts.clear();
+        bottom = 0;
+    };
+    const auto advance = [&]() {
+        if (++column == 2) { flush(); column = 0; }
+        y = 0;
+    };
+    const auto append = [&](const OptionCell &cell) {
+        auto &row = starts[y];
+        if (column) { row.right = cell; row.rightHeight = height(cell); }
+        else { row.left = cell; row.leftHeight = height(cell); }
+        y += height(cell);
+        bottom = std::max(bottom, y);
+    };
+    for (int index = 0; index < static_cast<int>(categories.size()); ++index)
+    {
+        const auto &category = categories[index];
+        const OptionCell title = {nullptr, OptionCellKind::Category, -1, &category, index};
+        std::vector<std::vector<OptionCell>> groups;
+        if (!category.collapsed)
+            for (auto *option : category.options)
+            {
+                std::vector<OptionCell> group;
+                if (option->Definition().type == OptionType::Choice)
+                {
+                    group.push_back({option, OptionCellKind::Heading});
+                    for (int choice = 0; choice < static_cast<int>(option->Definition().choices.size()); ++choice)
+                        group.push_back({option, OptionCellKind::Radio, choice});
+                }
+                else group.push_back({option, OptionCellKind::Checkbox});
+                groups.push_back(std::move(group));
+            }
+        long long total = height(title);
+        for (const auto &group : groups)
+            for (const auto &cell : group) total += height(cell);
+        int first = groups.empty() ? 0 : height(groups.front().front()) +
+            (groups.front().size() > 1 ? height(groups.front()[1]) : 0);
+        if (!groups.empty())
+        {
+            int wholeFirst = 0;
+            for (const auto &cell : groups.front()) wholeFirst += height(cell);
+            if (height(title) + wholeFirst <= limit) first = wholeFirst;
+        }
+        if (y && ((total <= limit && total > limit - y) || height(title) + first > limit - y)) advance();
+        append(title);
+        for (const auto &group : groups)
+        {
+            int groupHeight = 0;
+            for (const auto &cell : group) groupHeight += height(cell);
+            if (groupHeight + height(title) <= limit && groupHeight > limit - y)
+            {
+                advance();
+                append(title);
+            }
+            for (size_t cell = 0; cell < group.size(); ++cell)
+            {
+                const int needed = height(group[cell]) +
+                    (group[cell].kind == OptionCellKind::Heading && cell + 1 < group.size() ? height(group[cell + 1]) : 0);
+                if (needed > limit - y)
+                {
+                    advance();
+                    append(title);
+                    if (group[cell].kind == OptionCellKind::Radio) append(group.front());
+                }
+                append(group[cell]);
+            }
+        }
+    }
+    flush();
+    return spreads;
+}
+
 MenuDialogSize OptionsDialogSize(int screenWidth, int screenHeight, bool fullScreen)
 {
     const int border = fullScreen ? 6 : 0;

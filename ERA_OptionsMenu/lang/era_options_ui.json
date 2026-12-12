@@ -22,6 +22,8 @@
       "all_mods": "All mods",
       "general": "General",
       "no_results": "No options found.",
+      "spread": "Page ",
+      "spread_hint": "Turn pages: PgUp / PgDn. First / last: Home / End.",
       "option_count": "Options: ",
       "errors": "JSON errors",
       "export": "Export JSON",

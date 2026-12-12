@@ -41,7 +41,7 @@
           "hint": "A single stack of troops can be left on an empty square adjacent to the hero by Ctrl+right-clicking on the map.",
           "popup": "TROOPS CAN BE LEFT BY CTRL+RIGHT-CLICKING\n\nOption 002 by Slava (hard coded)\n\nA single stack of troops can be left on an empty square adjacent to the hero by Ctrl+right-clicking on the map.\n\nThe troops will not rejoin the player who left them but will instead vanish if attacked by that player unless the \"rejoin owner\" option is also selected.",
           "category": "Hard-Coded Options",
-          "change_during_game": "true"
+          "change_during_game": true
         },
         {
           "key": "wog.option.003",
@@ -69,7 +69,7 @@
           "hint": "Players can demolish towns by right-clicking on a town building while a hero is visiting the town.",
           "popup": "PLAYERS CAN DEMOLISH TOWNS\n\nOption 004 by Slava (hard coded)\n\nPlayers can demolish towns by right-clicking on a town building while a hero is visiting the town.\n\nA minimum hero level and army size may be required for demolition, and only a certain number of demolitions are allowed each day.\n\nA completely destroyed town may be rebuilt a week later as a town of the hero's own town type.\n\nFor more details, see the \"New Features for Heroes III: In the Wake of Gods\" file in the \"New Life of Heroes\" folder, accessible from the Start menu.",
           "category": "Hard-Coded Options",
-          "change_during_game": "true"
+          "change_during_game": true
         },
         {
           "key": "wog.option.005",
@@ -143,7 +143,7 @@
               "tag": "2"
             }
           ],
-          "change_during_game": "true"
+          "change_during_game": true
         },
         {
           "key": "wog.option.900",
@@ -164,7 +164,7 @@
           "hint": "A single artifact may be left on an empty square adjacent to the hero by Ctrl+right-clicking on the map.",
           "popup": "ARTIFACTS CAN BE LEFT BY CTRL+RIGHT-CLICKING\n\nOptio 902 by Slava (hard coded)\n\nA single artifact may be left on an empty square adjacent to the hero by Ctrl+right-clicking on the map.\n\nNote: Only Artifacts in a hero's backpack can be left. If the artifact is equipped, it must first be placed in the hero's backpack.\n\nWarning: If you use this option as well as the Map Rule \"Heroes pick up double artifacts,\" it's possible to create unlimited copies of almost any artifact, therefore we strongly advise against combining these two options.",
           "category": "Hard-Coded Options",
-          "change_during_game": "true"
+          "change_during_game": true
         },
         {
           "key": "wog.option.903",

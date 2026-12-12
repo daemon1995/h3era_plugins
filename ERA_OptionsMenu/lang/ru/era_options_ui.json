@@ -22,6 +22,8 @@
       "all_mods": "Все моды",
       "general": "Общее",
       "no_results": "Опции не найдены.",
+      "spread": "Страница ",
+      "spread_hint": "Листать: PgUp / PgDn. В начало / конец: Home / End.",
       "option_count": "Опций: ",
       "errors": "Ошибки JSON",
       "export": "Экспорт JSON",

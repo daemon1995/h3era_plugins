@@ -8,23 +8,26 @@
 class EraMenuDlg final : public era_options::OptionsDialog
 {
     struct SidebarEntry { int mod; int page; };
+    struct SidebarRow { H3DlgCaptionButton *mod; H3DlgCaptionButton *page; };
     struct OptionRow
     {
         H3DlgText *name = nullptr;
-        H3DlgDefButton *checkbox = nullptr;
-        H3DlgDefButton *radio = nullptr;
+        H3DlgDef *checkbox = nullptr;
+        H3DlgDef *radio = nullptr;
+        H3DlgFrame *frame = nullptr;
         era_options::OptionCell cell;
     };
 
     era_options::OptionMenuModel model;
     std::vector<SidebarEntry> sidebarEntries;
-    std::vector<H3DlgCaptionButton *> modRows;
+    std::vector<SidebarRow> modRows;
     std::vector<OptionRow> optionRows;
-    std::vector<int> rowHeights;
-    std::vector<era_options::OptionGridRow> grid;
+    std::vector<std::vector<era_options::OptionGridRow>> spreads;
     H3DlgScrollbar *modScroll = nullptr;
     H3DlgScrollbar *optionScroll = nullptr;
-    std::map<std::pair<int, int>, H3DlgScrollbar *> pageScrollbars;
+    H3DlgText *spreadTitle = nullptr;
+    H3DlgCaptionButton *previousSpread = nullptr;
+    H3DlgCaptionButton *nextSpread = nullptr;
     H3DlgEdit *search = nullptr;
     H3DlgText *summary = nullptr;
     H3DlgText *empty = nullptr;

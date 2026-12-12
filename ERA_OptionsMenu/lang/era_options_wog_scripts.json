@@ -1107,7 +1107,7 @@
           "popup": "BAN SPELLS FROM MAGE GUILDS\n\nOption 146 by Timothy Pulver (script25)\n\nThe spells selected will never appear in Mage Guilds or Pyramids.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.147",
@@ -1119,7 +1119,7 @@
           "popup": "BAN SPELLS FROM SPELL SHRINES\n\nOption 147 by Timothy Pulver (script25)\n\nThe spells selected will  never appear in Spell Shrines.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.148",
@@ -1131,7 +1131,7 @@
           "popup": "BAN SPELLS FROM SCHOLARS\n\nOption 148 by Timothy Pulver (script25)\n\nThe spells selected will never be taught by Scholars.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.149",
@@ -1154,7 +1154,7 @@
           "popup": "BAN SPELLS FROM SCROLLS AND PANDORA'S BOXES\n\nOption 150 by Timothy Pulver (script25)\n\nThe spells selected will never appear on Spell Scrolls or in Pandora's Boxes.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.151",
@@ -1166,7 +1166,7 @@
           "popup": "BAN SPELLS FROM HERO'S STARTING SPELLS\n\nOption 151 by Timothy Pulver (script25)\n\nThe spells selected will never appear as a hero's starting spell.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.152",
@@ -1178,7 +1178,7 @@
           "popup": "BAN SUMMON BOAT\n\nOption 152 by Timothy Pulver (script25)\n\nBan the Summon Boat spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.153",
@@ -1190,7 +1190,7 @@
           "popup": "BAN WATER WALK\n\nOption 153 by Timothy Pulver (script25)\n\nBan the Water Walk spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.154",
@@ -1201,7 +1201,7 @@
           "popup": "BAN TOWN PORTAL\n\nOption 154 by Timothy Pulver (script25)\n\nBan the Town Portal spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.155",
@@ -1212,7 +1212,7 @@
           "popup": "BAN DIMENSION DOOR\n\nOption 155 by Timothy Pulver (script25)\n\nBan the Dimension Door spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.156",
@@ -1223,7 +1223,7 @@
           "popup": "BAN FLY\n\nOption 156 by Timothy Pulver (script25)\n\nBan the Fly spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.157",
@@ -1235,7 +1235,7 @@
           "popup": "BAN BOOTS OF LEVITATION\n\nOption 157 by Timothy Pulver (script25)\n\nBan Boots of Levitation from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.158",
@@ -1247,7 +1247,7 @@
           "popup": "BAN ANGEL WINGS\n\nOption 158 by Timothy Pulver (script25)\n\nBan Angel Wings from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.159",
@@ -1258,7 +1258,7 @@
           "popup": "BAN TOME OF AIR MAGIC\n\nOption 159 by Timothy Pulver (script25)\n\nBan Tomes of Air Magic from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.160",
@@ -1269,7 +1269,7 @@
           "popup": "BAN TOME OF EARTH MAGIC\n\nOption 160 by Timothy Pulver (script25)\n\nBan Tomes of Earth Magic from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.161",
@@ -1281,7 +1281,7 @@
           "popup": "BAN TOME OF FIRE MAGIC\n\nOption 161 by Timothy Pulver (script25)\n\nBan Tomes of Fire Magic from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.162",
@@ -1293,7 +1293,7 @@
           "popup": "BAN TOME OF WATER MAGIC\n\nOption 162 by Timothy Pulver (script25)\n\nBan Tomes of Water Magic from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.163",
@@ -1305,7 +1305,7 @@
           "popup": "BAN SPELLBINDER'S HAT\n\nOption 163 by Timothy Pulver (script25)\n\nBan Spellbinder's Hats from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.164",
@@ -1317,7 +1317,7 @@
           "popup": "BAN SEA CAPTAIN'S HAT\n\nOption 164 by Timothy Pulver (script25)\n\nBan Sea Captain's Hats from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.165",
@@ -1340,7 +1340,7 @@
           "popup": "BAN RECANTER'S CLOAK\n\nOption 166 by Timothy Pulver (script25)\n\nBan Recanter's Cloaks from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.167",
@@ -1352,7 +1352,7 @@
           "popup": "BAN ORB OF INHIBITION\n\nOption 167 by Timothy Pulver (script25)\n\nBan Orbs of Inhibition from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.168",
@@ -1363,7 +1363,7 @@
           "popup": "BAN ORB OF VULNERABILITY\n\nOption 168 by Timothy Pulver (script25)\n\nBan Orbs of Vulnerability from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.170",
@@ -1396,7 +1396,7 @@
           "popup": "BAN NECKLACE OF OCEAN GUIDANCE\n\nOption 172 by Archer30 (script25)\n\nBan Necklace of Ocean Guidance from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.173",
@@ -1429,7 +1429,7 @@
           "popup": "BAN SHACKLES OF WAR\n\nOption 175 by Timothy Pulver (script25)\n\nBan Shackles of War from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.176",
@@ -1441,7 +1441,7 @@
           "popup": "BAN MAGIC WAND\n\nOption 176 banning by Timothy Pulver (script25)\n\nBan Magic Wands from appearing in the game unless placed there intentionally by the map maker.\n\nWhen equipped, the Magic Wand randomly transforms other equipped artifacts each day. The type of artifacts changed will depend on which miscellaneous slot the Magic Wand is equipped to.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.177",
@@ -1453,7 +1453,7 @@
           "popup": "BAN SLAVA'S RING OF POWER\n\nOption 177 banning by Timothy Pulver (script25)\n\nBan Slava's Rings of Power from appearing in the game unless placed there intentionally by the map maker.\n\nGiven to a Commander, this artifact gives all six basic skills at Advanced level.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.178",
@@ -1594,7 +1594,7 @@
           "popup": "BAN VIAL OF DRAGON BLOOD\n\nOption 197 by Archer30 (script25)\n\nBan Vial of Dragon Blood from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.198",
@@ -1844,7 +1844,7 @@
           "popup": "BAN SCUTTLE BOAT\n\nOption 221 by Timothy Pulver (script25)\n\nBan the Scuttle Boat spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.222",
@@ -1856,7 +1856,7 @@
           "popup": "BAN VISIONS\n\nOption 222 by Timothy Pulver (script25)\n\nBan the Visions spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.223",
@@ -1868,7 +1868,7 @@
           "popup": "BAN ARMAGEDDON\n\nOption 223 by Timothy Pulver (script25)\n\nBan the Armageddon spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.224",
@@ -1880,7 +1880,7 @@
           "popup": "BAN ARMAGEDDON'S BLADE\n\nOption 224 by Archer30 (script25)\n\nBan Armageddon's Blade from appearing in the game unless placed there intentionally by the map maker.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.226",
@@ -1892,7 +1892,7 @@
           "popup": "BAN GOLD TOWER ARROW\n\nOption 226 banning by Timothy Pulver (script25)\n\nBan Gold Tower Arrows from appearing in the game unless placed there intentionally by the map maker.\n\nThe Gold Tower Arrow protects a hero attacking a town from the arrow towers. If a defending hero has this artifact, the towers get additional shots.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.227",
@@ -1904,7 +1904,7 @@
           "popup": "BAN MONSTER'S POWER\n\nOption 227 banning by Timothy Pulver (script25)\n\nBan Monster's Powers from appearing in the game unless placed there intentionally by the map maker.\n\nCasts Prayer on all monsters of one kind. Every week, a new random monster is selected from the heros army and Prayer will be cast on ALL monsters of this type that every hero has during that week.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.228",
@@ -1979,7 +1979,7 @@
           "popup": "BAN WARLORD'S BANNER\n\nOption 234 banning by Timothy Pulver (script25)\n\nBan Warlord's Banners from appearing in the game unless placed there intentionally by the map maker.\n\nWarlord's Banners give combat bonuses to a specific monster stack if the stack experience option is enabled.\n\nNote: The Map Rule for placing Warlord's Banners in front of Towns is unaffected by this banning option, allowing players to use that rule while still banning Warlord's Banners from appearing elsewhere in the game. To ensure that no Banners appear at all, enable this option, disable the Banner Map Rule and do not use the \"Select two random Map Rules\" option.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.235",
@@ -2001,7 +2001,7 @@
           "popup": "BAN CRIMSON SHIELD OF RETRIBUTION\n\nOption 236 banning by Timothy Pulver (script25)\n\nBan Crimson Shields of Retribution from appearing in the game unless placed there intentionally by the map maker.\n\nThis shield add +2 to Defense and lets a hero's troops retaliate against creatures that cannot normally be retaliated against.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.237",
@@ -2022,7 +2022,7 @@
           "popup": "BAN COMMANDER ARTIFACTS\n\nOption 238 banning by Timothy Pulver (script25)\n\nBans all ten Commander artifacts from appearing in the game unless placed there intentionally by the map maker.\n\nCommander artifacts given Commanders various bonuses in combat. Many of the bonuses are incremental and will increase after winning a certain number of combats.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.239",
@@ -2044,7 +2044,7 @@
           "popup": "BAN DRAGONHEART\n\nOption 241 banning by Timothy Pulver (script25)\n\nBan Dragonhearts from appearing in the game unless placed there intentionally by the map maker.\n\nThis relic summons dragons to fight for a hero in combat.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.242",
@@ -2066,7 +2066,7 @@
           "popup": "BAN GATE KEY\n\nOption 243 banning by Timothy Pulver (script25)\n\nBan Gate Keys from appearing in the game unless placed there intentionally by the map maker.\n\nThe Gate Key lets a hero lock an owned town for five days.",
           "category": "Artifact Restrictions",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.245",
@@ -2087,7 +2087,7 @@
           "popup": "BAN VIEW AIR\n\nOption 246 by Timothy Pulver (script25)\n\nBan the View Air spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.247",
@@ -2098,7 +2098,7 @@
           "popup": "BAN VIEW EARTH\n\nOption 247 by Timothy Pulver (script25)\n\nBan the View Earth spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.248",
@@ -2120,7 +2120,7 @@
           "popup": "BAN DISGUISE\n\nOption 249 by Archer30 (script25)\n\nBan the Disguise spell from appearing in the game, based on the Spell Banning options selected above.",
           "category": "Spell Enhancements",
           "page": "Artifacts and Magic",
-          "visible": "false"
+          "visible": false
         },
         {
           "key": "wog_scripts.option.250",
