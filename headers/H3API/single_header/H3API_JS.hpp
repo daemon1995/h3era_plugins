@@ -20184,7 +20184,7 @@ namespace h3
 	{
 		_H3API_SIZE_(0x960);
 		_H3API_VTABLE_(0x63FE10);
-		_H3API_GET_INFO_(0x6992D4, H3InputManager);
+		_H3API_GET_INFO_(0x699530, H3InputManager);
 
 		struct InputMessages
 		{
