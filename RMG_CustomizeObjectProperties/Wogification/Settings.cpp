@@ -3,6 +3,7 @@
 #include "../AtomicIniSave.h"
 #include "../RMGObjectsEditor.h"
 #include "Settings.h"
+#include "../../headers/EraPluginsAPI/WogificationMenuAPI.h"
 #include <climits>
 #include <map>
 #include <set>
@@ -1004,3 +1005,4 @@ catch (...)
 {
     return 0;
 }
+#include "MenuExports.h"

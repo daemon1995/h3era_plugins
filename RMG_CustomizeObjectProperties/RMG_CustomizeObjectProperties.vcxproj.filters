@@ -9,6 +9,7 @@
     <ClInclude Include="DialogInput.h"><Filter>SettingsDlg</Filter></ClInclude>
     <ClCompile Include="MapSelection\MapSelection.cpp"><Filter>MapSelection</Filter></ClCompile>
     <ClCompile Include="MapSelection\MapSize.cpp"><Filter>MapSelection</Filter></ClCompile>
+    <ClCompile Include="MapSelection\HeroTables.cpp"><Filter>MapSelection</Filter></ClCompile>
     <ClCompile Include="MapSelection\RandomMapOptions.cpp"><Filter>MapSelection</Filter></ClCompile>
     <ClCompile Include="MapSelection\HdTemplateCompatibility.cpp"><Filter>MapSelection</Filter></ClCompile>
     <ClCompile Include="MapSelection\MenuDialogs.cpp"><Filter>MapSelection</Filter></ClCompile>

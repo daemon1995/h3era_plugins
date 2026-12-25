@@ -2,6 +2,7 @@
 #include "../Assets.h"
 #include "MenuDialogs.h"
 #include "RandomMapOptions.h"
+#include "../../headers/EraPluginsAPI/HeroSelectionAPI.hpp"
 
 namespace mapselection
 {
@@ -9,11 +10,13 @@ namespace
 {
 
 constexpr int HERO_COLUMNS = 4;
-constexpr int HERO_ROWS = 5;
-constexpr int PAGE_HEROES = HERO_COLUMNS * HERO_ROWS;
+constexpr int MIN_PANEL_ROWS = 5;
+constexpr int HERO_ITEM = 4000; // Portrait/frame pairs, separate from town controls.
 constexpr int GRID_MARGIN = 18;
 constexpr int GRID_PADDING = 3;
 constexpr int PANEL_GAP = 8;
+constexpr int TOWN_ITEM = 1000;
+constexpr int TOWN_FRAME = 2000;
 
 int CellWidth(const H3SelectScenarioDialog* dlg)
 {
@@ -27,22 +30,42 @@ int PanelWidth(const H3SelectScenarioDialog* dlg, int columns)
 {
     return 2 * GRID_MARGIN + columns * CellWidth(dlg) + (columns - 1) * GRID_PADDING;
 }
-int PanelHeight(const H3SelectScenarioDialog* dlg)
+std::vector<int> TownChoices(H3SelectScenarioDialog* dlg, int color)
 {
-    return 2 * GRID_MARGIN + (HERO_ROWS + 1) * CellHeight(dlg) + HERO_ROWS * GRID_PADDING;
+    std::vector<int> towns;
+    for (int town = 0; town < P_TownCount; ++town)
+        if (TownAvailable(dlg, color, town)) towns.push_back(town);
+    if (!towns.empty() && (P_Game->mapInfo.playerAttributes[color].ownsRandomTown || towns.size() > 1))
+        towns.insert(towns.begin(), -1);
+    return towns;
 }
 bool HasHeroPanel(int color)
 {
     const auto& attributes = P_Game->mapInfo.playerAttributes[color];
     return attributes.generateHeroAtMainTown || attributes.hasRandomHero;
 }
+int PanelRows(H3SelectScenarioDialog* dlg, int color)
+{
+    const auto towns = TownChoices(dlg, color);
+    const int townCells = static_cast<int>(towns.size()) + (!towns.empty() && towns.front() == -1 ? 2 : 0);
+    const int heroCount = HasHeroPanel(color) && PlayerTown(dlg, color) >= 0
+        ? static_cast<int>(Candidates(dlg, Player(dlg, color)).size()) : 0;
+    // Reserve the first row for Random; both panels use the same total row count.
+    return std::max(MIN_PANEL_ROWS, std::max((townCells + 2) / 3,
+        1 + (heroCount + HERO_COLUMNS - 1) / HERO_COLUMNS));
+}
+int PanelHeight(H3SelectScenarioDialog* dlg, int color)
+{
+    const int rows = PanelRows(dlg, color);
+    return 2 * GRID_MARGIN + rows * CellHeight(dlg) + (rows - 1) * GRID_PADDING;
+}
 int DialogWidth(const H3SelectScenarioDialog* dlg, int color)
 {
     return PanelWidth(dlg, 3) + (HasHeroPanel(color) ? PANEL_GAP + PanelWidth(dlg, HERO_COLUMNS) : 0);
 }
-int DialogHeight(const H3SelectScenarioDialog* dlg)
+int DialogHeight(H3SelectScenarioDialog* dlg, int color)
 {
-    return PanelHeight(dlg);
+    return PanelHeight(dlg, color);
 }
 
 struct ChoiceMessage
@@ -76,8 +99,8 @@ bool ApplyChoice(H3SelectScenarioDialog* dlg, int color, int kind, int value)
     if (kind == 1)
     {
         const unsigned mask = attributes.availableFactionsBitset;
-        if ((!attributes.ownsRandomTown && !(mask & (mask - 1))) || value < -1 || value > 8 ||
-            (value >= 0 && !(mask & (1u << value))) || (value == 8 && !dlg->gameVersion))
+        if ((!attributes.ownsRandomTown && !(mask & (mask - 1))) || value < -1 || value >= P_TownCount ||
+            (value >= 0 && !TownAvailable(dlg, color, value)))
             return false;
         player->town = value;
         player->selectedHeroIndex = -1;
@@ -193,25 +216,29 @@ int __stdcall SelectionNetwork(HiHook* hook, H3SelectScenarioDialog* dlg, INT32*
 class PlayerDialog : public MenuDialog
 {
     int color;
-    int page = 0;
-    int shown[PAGE_HEROES];
+    std::vector<int> towns;
+    int rows;
+    std::vector<int> shown;
+    bool rebuild = false;
     bool waiting = false;
     bool closeOnSnapshot = false;
     bool heroReleased = false;
     int pressedHero = -1;
     int lastTown = -2;
     int lastHero = -2;
+    const H3HeroInfo *heroTable=nullptr;
+    int heroTableCount=-1;
     H3DlgPcx16* panels[2] = {};
 
     bool CreatePanel(int index, int x, int width, int columns)
     {
-        const int height = PanelHeight(parent);
+        const int height = heightDlg;
         auto* background = H3LoadedPcx16::Create(width, height);
         if (!background) return false;
         background->BackgroundRegion(0, 0, width, height, true);
         background->FrameRegion(0, 0, width, height, false, 0, true);
         const int cellW = CellWidth(parent), cellH = CellHeight(parent);
-        for (int row = 0; row <= HERO_ROWS; ++row)
+        for (int row = 0; row < rows; ++row)
             for (int column = 0; column < columns; ++column)
                 background->SinkArea(GRID_MARGIN + column * (cellW + GRID_PADDING),
                                      GRID_MARGIN + row * (cellH + GRID_PADDING), cellW, cellH);
@@ -226,31 +253,37 @@ class PlayerDialog : public MenuDialog
 
     void RefreshPlayer(bool redraw = true)
     {
+        const auto tables=hero_selection::ReadTables();
+        heroTable=tables.heroes;heroTableCount=tables.heroCount;
+        if (PanelRows(parent, color) != rows)
+        {
+            rebuild = true;
+            Stop();
+            return;
+        }
         auto* player = Player(parent, color);
         const int town = PlayerTown(parent, color);
         const int selected = SelectedHero(*player);
         const auto& list = Candidates(parent, player);
         const bool hasHeroes = HasHeroPanel(color);
-        int available[limits::TOTAL_HEROES];
-        int availableCount = 0;
+        HeroCandidates available;
+        available.reserve(list.size());
         if (hasHeroes && town >= 0)
-            for (int index = 0; index < list.count; ++index)
+            for (const int hero : list)
             {
-                const int hero = list.heroes[index];
-                if (hero >= 0 && hero < limits::TOTAL_HEROES &&
+                if (hero >= 0 && hero_selection::ValidId(tables,hero) &&
                     (IntAt(0x69959C) || !HeroTaken(parent, player, hero)))
-                    available[availableCount++] = hero;
+                    available.push_back(hero);
             }
-        const int lastPage = availableCount ? (availableCount - 1) / PAGE_HEROES : 0;
-        page = std::max(0, std::min(page, lastPage));
-        const unsigned mask = P_Game->mapInfo.playerAttributes[color].availableFactionsBitset;
-        for (int index = 0; index < 10; ++index)
+        const int availableCount = static_cast<int>(available.size());
+        for (const int i : towns)
         {
-            const int i = index - 1;
-            auto* item = GetH3DlgItem(100 + index);
-            const bool valid = i == -1 || ((mask & (1u << i)) && (i != 8 || parent->gameVersion));
+            // Resolve the random sentinel before the UINT16 item lookup.
+            const int offset = i < 0 ? 0 : i + 1;
+            auto* item = GetH3DlgItem(TOWN_ITEM + offset);
+            const bool valid = i == -1 || TownAvailable(parent, color, i);
             if (item) item->EnableItem(valid && CanEdit(parent, color, false) && !waiting);
-            auto* frame = GetH3DlgItem(120 + index);
+            auto* frame = GetH3DlgItem(TOWN_FRAME + offset);
             if (frame)
             {
                 if (town == i) frame->Show(); else frame->Hide();
@@ -279,19 +312,18 @@ class PlayerDialog : public MenuDialog
         {
             if (canChooseHero && ((waiting && pressedHero == 300) || (!waiting && selected < 0))) frame->Show(); else frame->Hide();
         }
-        for (int i = 0; i < PAGE_HEROES; ++i)
+        for (int i = 0; i < static_cast<int>(shown.size()); ++i)
         {
-            const int index = page * PAGE_HEROES + i;
-            const int candidate = index < availableCount ? available[index] : -1;
+            const int candidate = i < availableCount ? available[i] : -1;
             const int hero = candidate >= 0 && !HeroTaken(parent, player, candidate) ? candidate : -1;
             shown[i] = hero;
-            auto* portrait = GetPcx(400 + i);
-            auto* frame = GetH3DlgItem(600 + i);
+            auto* portrait = GetPcx(HERO_ITEM + 2 * i);
+            auto* frame = GetH3DlgItem(HERO_ITEM + 2 * i + 1);
             if (hero >= 0)
             {
                 // Load and release the resources explicitly, as HD does. Sending
                 // an item command here can paint before the modal is shown.
-                auto* image = H3LoadedPcx::Load(P_HeroInfo[hero].smallPortrait);
+                auto* image = H3LoadedPcx::Load(tables.heroes[hero].smallPortrait);
                 if (!image)
                 {
                     if (portrait) portrait->HideDeactivate();
@@ -304,10 +336,10 @@ class PlayerDialog : public MenuDialog
                     const int heroX = PanelWidth(parent, 3) + PANEL_GAP;
                     const int x = heroX + GRID_MARGIN + (i % HERO_COLUMNS) * (cellW + GRID_PADDING);
                     const int y = GRID_MARGIN + (1 + i / HERO_COLUMNS) * (cellH + GRID_PADDING);
-                    portrait = CreatePcx(x, y, 400 + i, rmgassets::HPSRAND1_PCX);
+                    portrait = CreatePcx(x, y, HERO_ITEM + 2 * i, rmgassets::HPSRAND1_PCX);
                     if (portrait)
                     {
-                        frame = CreateFrame(x - 1, y - 1, cellW + 2, cellH + 2, 600 + i,
+                        frame = CreateFrame(x - 1, y - 1, cellW + 2, cellH + 2, HERO_ITEM + 2 * i + 1,
                                             H3RGB565(H3RGB888::Highlight()));
                         if (frame) frame->DeActivate()->Hide();
                     }
@@ -321,10 +353,10 @@ class PlayerDialog : public MenuDialog
                 portrait->SetPcx(image);
                 if (previous) previous->Dereference();
                 portrait->ShowActivate();
-                portrait->EnableItem(canChooseHero && (!waiting || pressedHero == 400 + i));
+                portrait->EnableItem(canChooseHero && (!waiting || pressedHero == HERO_ITEM + 2 * i));
                 if (frame)
                 {
-                    if ((waiting && pressedHero == 400 + i) || (!waiting && hero == selected)) frame->Show(); else frame->Hide();
+                    if ((waiting && pressedHero == HERO_ITEM + 2 * i) || (!waiting && hero == selected)) frame->Show(); else frame->Hide();
                 }
             }
             else
@@ -340,6 +372,13 @@ class PlayerDialog : public MenuDialog
 
     virtual BOOL DialogProc(H3Msg& msg) override
     {
+        const auto tables=hero_selection::ReadTables();
+        if(heroTable!=tables.heroes||heroTableCount!=tables.heroCount)
+        {
+            THISCALL_1(void,0x583B60,parent);
+            std::fill(shown.begin(),shown.end(),-2);lastHero=lastTown=-2;
+            RefreshPlayer();if(rebuild)return FALSE;
+        }
         if (P_Game->playersInfo.playerType[color] < 0) { interrupted = true; Stop(); return FALSE; }
         if (changedByNetwork)
         {
@@ -349,20 +388,22 @@ class PlayerDialog : public MenuDialog
                 if (closeOnSnapshot && heroReleased) { Stop(); return FALSE; }
             }
             RefreshPlayer();
+            if (rebuild) return FALSE;
         }
         if (msg.IsLeftDown())
         {
             int kind = 0, value = -1;
-            if (msg.itemId >= 100 && msg.itemId <= 109)
+            if (msg.itemId >= TOWN_ITEM && msg.itemId - TOWN_ITEM <= P_TownCount)
             {
                 kind = 1;
-                value = msg.itemId - 101;
+                value = msg.itemId - TOWN_ITEM - 1;
             }
             else if (msg.itemId == 300) kind = 2;
-            else if (msg.itemId >= 400 && msg.itemId < 400 + PAGE_HEROES)
+            else if (msg.itemId >= HERO_ITEM && (msg.itemId - HERO_ITEM) / 2 < static_cast<int>(shown.size()) &&
+                     (msg.itemId - HERO_ITEM) % 2 == 0)
             {
                 kind = 2;
-                value = shown[msg.itemId - 400];
+                value = shown[(msg.itemId - HERO_ITEM) / 2];
             }
             if (kind && !waiting && CanEdit(parent, color, kind == 2))
             {
@@ -370,12 +411,12 @@ class PlayerDialog : public MenuDialog
                 if (item && item->IsEnabled())
                 {
                     RequestChoice(parent, color, kind, value);
-                    if (kind == 1) page = 0;
                     waiting = !IsSelectionAuthority();
                     const bool closeOnRelease = kind == 2 || (kind == 1 && !HasHeroPanel(color));
                     closeOnSnapshot = closeOnRelease && waiting;
                     if (closeOnRelease) { pressedHero = msg.itemId; heroReleased = false; }
                     RefreshPlayer();
+                    if (rebuild) return FALSE;
                 }
             }
         }
@@ -395,13 +436,13 @@ class PlayerDialog : public MenuDialog
     virtual BOOL OnRightClick(H3DlgItem* item) override
     {
         const int id = item->GetID();
-        if (id >= 400 && id < 400 + PAGE_HEROES)
+        if (id >= HERO_ITEM && (id - HERO_ITEM) / 2 < static_cast<int>(shown.size()) && (id - HERO_ITEM) % 2 == 0)
         {
-            const int hero = shown[id - 400];
+            const int hero = shown[(id - HERO_ITEM) / 2];
             if (hero >= 0) PreviewHero(hero);
         }
         else if (id == 300 && lastHero >= 0) PreviewHero(lastHero);
-        else if (id >= 101 && id <= 109) { H3TownAlignmentDlg preview(id - 101); }
+        else if (id > TOWN_ITEM && id - TOWN_ITEM <= P_TownCount) { H3TownAlignmentDlg preview(id - TOWN_ITEM - 1); }
         return TRUE;
     }
     virtual BOOL OnLeftClickOutside() override { Stop(); return FALSE; }
@@ -412,22 +453,17 @@ class PlayerDialog : public MenuDialog
             return 0;
         return MenuDialog::vDialogProc(msg);
     }
-    virtual BOOL OnMouseWheel(INT direction) override
-    {
-        if (direction) { page += direction > 0 ? -1 : 1; RefreshPlayer(); }
-        return FALSE;
-    }
     virtual BOOL OnKeyPress(eVKey key, eMsgFlag) override
     {
         if (key == eVKey::H3VK_ESCAPE) { Stop(); return FALSE; }
-        if (key == eVKey::H3VK_LEFT || key == eVKey::H3VK_PAGE_UP) return OnMouseWheel(1);
-        if (key == eVKey::H3VK_RIGHT || key == eVKey::H3VK_PAGE_DOWN) return OnMouseWheel(-1);
         return TRUE;
     }
     virtual BOOL OnCreate() override { return panels[0] && (!HasHeroPanel(color) || panels[1]); }
   public:
+    bool NeedsRebuild() const { return rebuild && !WasInterrupted(); }
     PlayerDialog(H3SelectScenarioDialog* owner, int playerColor)
-        : MenuDialog(owner, DialogWidth(owner, playerColor), DialogHeight(owner), false), color(playerColor)
+        : MenuDialog(owner, DialogWidth(owner, playerColor), DialogHeight(owner, playerColor), false), color(playerColor), towns(TownChoices(owner, playerColor)),
+          rows(PanelRows(owner, playerColor)), shown((rows - 1) * HERO_COLUMNS, -1)
     {
         xDlg = owner->GetX() + 48;
         const int cellW = CellWidth(owner), cellH = CellHeight(owner);
@@ -436,24 +472,18 @@ class PlayerDialog : public MenuDialog
         const int heroX = townX + townW + PANEL_GAP;
         if (!CreatePanel(0, townX, townW, 3) ||
             (HasHeroPanel(color) && !CreatePanel(1, heroX, heroW, HERO_COLUMNS))) return;
-        const auto& attributes = P_Game->mapInfo.playerAttributes[color];
-        const unsigned mask = attributes.availableFactionsBitset;
-        int townCount = 0;
-        for (int town = 0; town < 9; ++town)
-            if ((mask & (1u << town)) && (town != 8 || owner->gameVersion)) ++townCount;
-        const bool randomTown = townCount && (attributes.ownsRandomTown || townCount > 1);
+        const bool randomTown = !towns.empty() && towns.front() == -1;
         int townPosition = randomTown ? 3 : 0;
-        for (int i = -1; i < 9; ++i)
+        for (const int i : towns)
         {
-            if (i < 0 ? !randomTown : !(mask & (1u << i)) || (i == 8 && !owner->gameVersion))
-                continue;
             const int position = i < 0 ? 0 : townPosition++;
             const int x = townX + GRID_MARGIN + (position % 3) * (cellW + GRID_PADDING);
             const int y = panelY + GRID_MARGIN + (position / 3) * (cellH + GRID_PADDING);
             if (i < 0)
-                CreatePcx(x, y, 100, rmgassets::HPSRAND0_PCX);
-            else CreateDef(x, y, 101 + i, rmgassets::ITPA_DEF, 2 * i + 2);
-            if (auto* frame = CreateFrame(x - 1, y - 1, cellW + 2, cellH + 2, 121 + i, H3RGB565(H3RGB888::Highlight())))
+                CreatePcx(x, y, TOWN_ITEM, rmgassets::HPSRAND0_PCX);
+            else CreateDef(x, y, TOWN_ITEM + i + 1, rmgassets::ITPA_DEF, 2 * i + 2);
+            const int frameId = i < 0 ? TOWN_FRAME : TOWN_FRAME + i + 1;
+            if (auto* frame = CreateFrame(x - 1, y - 1, cellW + 2, cellH + 2, frameId, H3RGB565(H3RGB888::Highlight())))
                 frame->DeActivate()->Hide();
         }
         RefreshPlayer(false);
@@ -475,10 +505,13 @@ void ShowPlayerDialog(H3SelectScenarioDialog* dlg, int color)
 {
     if (!CanEdit(dlg, color, false) && !CanEdit(dlg, color, true)) return;
     THISCALL_1(void, 0x583B60, dlg);
+    bool rebuild;
+    do
     {
         PlayerDialog picker(dlg, color);
         picker.Start();
-    }
+        rebuild = picker.NeedsRebuild();
+    } while (rebuild);
     for (int i = 0; i < 8; ++i)
         if (P_Game->playersInfo.playerType[i] >= 0) THISCALL_4(void, 0x58D7E0, dlg, i, true, -1);
 }

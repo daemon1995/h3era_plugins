@@ -3,6 +3,7 @@
 
 #include "MenuDialogs.h"
 #include "RandomMapOptions.h"
+#include "../../headers/EraPluginsAPI/HeroSelectionAPI.hpp"
 
 namespace mapselection
 {
@@ -25,6 +26,8 @@ bool settingsLoaded = false;
 bool restorePlayers = false;
 // True only while this plugin starts a new standalone scenario on the authority.
 bool startingLocalGame = false;
+struct StartingReservation { int hero=-1, previousOwner=-1; };
+StartingReservation startingReservations[8];
 constexpr char settingsPath[] = "Runtime\\PluginSettings\\MapSelection.ini";
 
 // Keep the native 0x7C-byte slot and packet 1039 unchanged. All eligible
@@ -33,6 +36,8 @@ constexpr char settingsPath[] = "Runtime\\PluginSettings\\MapSelection.ini";
 H3SelectScenarioDialog *candidateDialog = nullptr;
 HeroCandidates candidateLists[16];
 bool collectingHeroes = false;
+hero_selection::Tables collectingTables;
+hero_selection::BanMask collectingBans;
 
 // In the scenario constructor, the preceding network test already selected
 // the text-button path for network games. Force that same path for local games
@@ -62,6 +67,21 @@ const HeroCandidates &Candidates(H3SelectScenarioDialog *dlg, H3ScenarioPlayer *
     return dlg == candidateDialog && slot >= 0 ? candidateLists[slot] : empty;
 }
 
+// Some extenders supply native candidates without setting either version flag.
+// Only trust such IDs after the game or its replacement has admitted them.
+bool AllowedCandidate(const hero_selection::Tables &tables, const hero_selection::BanMask &bans,
+                      H3SelectScenarioDialog *dlg, int id)
+{
+    if (id >= hero_selection::NativeHeroCount && hero_selection::ValidId(tables, id))
+    {
+        const auto &hero = tables.heroes[id];
+        if (!hero.roeHero && !hero.expansionHero)
+            return !hero_selection::Banned(bans, id) && (!dlg->randomMapGeneration || !hero.campaignHero);
+    }
+    return hero_selection::Allowed(tables, bans, id, dlg->randomMapGeneration != 0, dlg->gameVersion != 0,
+        dlg->mapInfo.expansionHeroes, _countof(dlg->mapInfo.expansionHeroes));
+}
+
 _LHF_(CollectStartingHero)
 {
     if (!collectingHeroes || !candidateDialog)
@@ -71,23 +91,14 @@ _LHF_(CollectStartingHero)
     if (slot < 0)
         return EXEC_DEFAULT;
     auto &list = candidateLists[slot];
-    bool allowed = c->edx < limits::TOTAL_HEROES;
-    if (allowed && candidateDialog->randomMapGeneration)
+    const auto tables=hero_selection::ReadTables();
+    const auto bans=hero_selection::ReadBans();
+    bool allowed = AllowedCandidate(tables, bans, candidateDialog, c->edx);
+    const int color=IntAt(c->ebp-0x0C);
+    if(allowed)allowed=hero_selection::ProviderAllows(tables,candidateDialog,color,c->edx);
+    if (allowed)
     {
-        const auto &hero = P_HeroInfo[c->edx];
-        // TRmgGenerator writes the inverse of these flags into the generated
-        // header. The synthetic lobby header otherwise marks every hero free.
-        allowed = !hero.campaignHero && (candidateDialog->gameVersion ? hero.expansionHero : hero.roeHero);
-        const auto *mask = candidateDialog->mapInfo.expansionHeroes;
-        bool hasMask = false;
-        for (int i = 0; i < 5; ++i)
-            hasMask |= mask[i].Get() != 0;
-        if (hasMask)
-            allowed = allowed && mask[c->edx / 32].GetState(c->edx % 32);
-    }
-    if (allowed && list.count < limits::TOTAL_HEROES)
-    {
-        list.heroes[list.count++] = c->edx;
+        list.push_back(c->edx);
         if (player->heroesCount < 16)
             player->heroes[player->heroesCount++] = c->edx;
     }
@@ -154,17 +165,25 @@ int PlayerTown(H3SelectScenarioDialog *dlg, int color)
     // For a town fixed by the map, native code derives its type from the mask;
     // the dialog's town field can remain -1. Match that rule without changing it.
     if (!attributes.ownsRandomTown && mask && !(mask & (mask - 1)))
-        for (int town = 0; town < 9; ++town)
+        for (int town = 0; town < P_TownCount && town < sizeof(attributes.availableFactionsBitset) * 8; ++town)
             if (mask == (1u << town))
                 return town;
     return Player(dlg, color)->town;
+}
+
+bool TownAvailable(H3SelectScenarioDialog *dlg, int color, int town)
+{
+    const auto &attributes = P_Game->mapInfo.playerAttributes[color];
+    return town >= 0 && town < P_TownCount && town < sizeof(attributes.availableFactionsBitset) * 8 &&
+           (attributes.availableFactionsBitset & (1u << town)) &&
+           (town != NH3Towns::NTownType::CONFLUX || dlg->gameVersion);
 }
 
 int SelectedHero(const H3ScenarioPlayer &player)
 {
     const int i = player.selectedHeroIndex;
     const int hero = i >= 0 && i < player.heroesCount && i < 16 ? player.heroes[i] : -1;
-    return hero >= 0 && hero < limits::TOTAL_HEROES ? hero : -1;
+    return hero >= 0 && hero_selection::ValidId(hero_selection::ReadTables(),hero) ? hero : -1;
 }
 
 bool HeroTaken(H3SelectScenarioDialog *dlg, const H3ScenarioPlayer *owner, int hero)
@@ -192,11 +211,15 @@ bool ChooseHero(H3SelectScenarioDialog *dlg, int color, int hero)
         player->selectedHeroIndex = -1;
         return true;
     }
+    const auto tables=hero_selection::ReadTables();
+    if (!AllowedCandidate(tables, hero_selection::ReadBans(), dlg, hero)) return false;
+    if(!hero_selection::ProviderAllows(tables,dlg,color,hero))return false;
+    if(hero<tables.stateCount&&tables.owners&&tables.owners[hero]!=-1)return false;
     const auto &list = Candidates(dlg, player);
     if (HeroTaken(dlg, player, hero))
         return false;
-    for (int i = 0; i < list.count; ++i)
-        if (list.heroes[i] == hero)
+    for (int i = 0; i < static_cast<int>(list.size()); ++i)
+        if (list[i] == hero)
         {
             for (int j = 0; j < player->heroesCount && j < 16; ++j)
                 if (player->heroes[j] == hero)
@@ -372,9 +395,9 @@ void ReadLastGame()
         p.town = ReadInt(section, "Town", -1);
         p.hero = ReadInt(section, "Hero", -1);
         p.bonus = ReadInt(section, "Bonus", 3);
-        if (p.town < -1 || p.town > 8)
+        if (p.town < -1 || p.town >= P_TownCount)
             p.town = -1;
-        if (p.hero < -1 || p.hero >= limits::TOTAL_HEROES)
+        if (p.hero < -1 || (p.hero >= 0 && !hero_selection::ValidId(hero_selection::ReadTables(),p.hero)))
             p.hero = -1;
         if (p.bonus < 0 || p.bonus > 3)
             p.bonus = 3;
@@ -452,6 +475,14 @@ _LHF_(FillComputerHeroes)
     return EXEC_DEFAULT;
 }
 
+int NativeHeroLoopLimit()
+{
+    // cmp edx, imm32 in the original loop. A replacement/hook owns eligibility
+    // itself; never append IDs which that unknown implementation may reject.
+    if(ByteAt(0x583DAE)!=0x81||ByteAt(0x583DAF)!=0xFA)return hero_selection::MaxHeroCount;
+    const int count=IntAt(0x583DB0);
+    return count>=hero_selection::NativeHeroCount&&count<=hero_selection::MaxHeroCount?count:hero_selection::MaxHeroCount;
+}
 void __stdcall FillHeroes(HiHook *h, H3SelectScenarioDialog *dlg)
 {
     const bool random = IsRandomMap(dlg);
@@ -464,9 +495,7 @@ void __stdcall FillHeroes(HiHook *h, H3SelectScenarioDialog *dlg)
             if (!restore || P_Game->playersInfo.playerType[color] < 0)
                 continue;
             const auto &saved = lastGame.players[color];
-            const auto mask = P_Game->mapInfo.playerAttributes[color].availableFactionsBitset;
-            if (p->town == -1 && saved.town >= 0 && (mask & (1u << saved.town)) &&
-                (saved.town != 8 || dlg->gameVersion != 0))
+            if (p->town == -1 && TownAvailable(dlg, color, saved.town))
                 p->town = saved.town;
             if (p->bonusType == 3)
                 p->bonusType = saved.bonus;
@@ -479,11 +508,59 @@ void __stdcall FillHeroes(HiHook *h, H3SelectScenarioDialog *dlg)
         for (int color = 0; color < PLAYER_COUNT; ++color)
             Player(dlg, color)->heroesCount = 0;
     candidateDialog = dlg;
+    collectingTables=hero_selection::ReadTables();
     for (auto &list : candidateLists)
-        list.count = 0;
+    {
+        list.clear();
+        if (IsNewGame(dlg))
+            list.reserve(collectingTables.heroCount);
+    }
     collectingHeroes = IsNewGame(dlg);
     THISCALL_1(void, h->GetDefaultFunc(), dlg);
     collectingHeroes = false;
+    collectingTables=hero_selection::ReadTables();collectingBans=hero_selection::ReadBans();
+    // Extra metadata can be present even when the extender has not patched this
+    // particular native lobby loop. Preserve native candidates and append only
+    // additional IDs for the synthetic random-map header or an explicit provider.
+    const int nativeLimit=NativeHeroLoopLimit();
+    if(IsNewGame(dlg))for(int color=0;color<PLAYER_COUNT;++color)
+    {
+        if(P_Game->playersInfo.playerType[color]<0)continue;
+        auto *player=Player(dlg,color);
+        auto &list=candidateLists[CandidateSlot(dlg,player)];
+        // Another hook at 0x583D92 can fill the native slots without calling
+        // CollectStartingHero. Keep its map restrictions and reapply our filters.
+        if (list.empty() && player->heroesCount > 0)
+        {
+            const int count = (std::min)(player->heroesCount, 16);
+            player->heroesCount = 0;
+            for (int i = 0; i < count; ++i)
+            {
+                const int id = player->heroes[i];
+                if (!AllowedCandidate(collectingTables, collectingBans, dlg, id))
+                    continue;
+                if (!hero_selection::ProviderAllows(collectingTables, dlg, color, id))
+                    continue;
+                list.push_back(id);
+                player->heroes[player->heroesCount++] = id;
+            }
+        }
+        const int town=PlayerTown(dlg,color);
+        std::vector<unsigned char> seen(collectingTables.heroCount,0);
+        for(int id:list)if(hero_selection::ValidId(collectingTables,id))seen[id]=1;
+        for(int id=(std::max)(hero_selection::NativeHeroCount,nativeLimit);id<collectingTables.heroCount&&town>=0;++id)
+        {
+            if(seen[id])continue;
+            if(!dlg->randomMapGeneration&&!collectingTables.canSelect)continue;
+            if(hero_selection::Town(collectingTables,id)!=town||
+                !hero_selection::Allowed(collectingTables,collectingBans,id,dlg->randomMapGeneration!=0,dlg->gameVersion!=0,
+                    dlg->mapInfo.expansionHeroes,_countof(dlg->mapInfo.expansionHeroes)))continue;
+            if(id<collectingTables.stateCount&&collectingTables.owners&&collectingTables.owners[id]!=-1)continue;
+            if(!hero_selection::ProviderAllows(collectingTables,dlg,color,id))continue;
+            list.push_back(id);
+            if(player->heroesCount<16)player->heroes[player->heroesCount++]=id;
+        }
+    }
     if (IsNewGame(dlg))
     {
         for (int color = 0; color < PLAYER_COUNT; ++color)
@@ -527,7 +604,7 @@ void __stdcall ScrollHero(HiHook *h, H3SelectScenarioDialog *dlg, int step, H3Sc
         return;
     }
     const auto &list = Candidates(dlg, p);
-    const int count = list.count;
+    const int count = static_cast<int>(list.size());
     if (count < 1)
     {
         p->selectedHeroIndex = -1;
@@ -536,7 +613,7 @@ void __stdcall ScrollHero(HiHook *h, H3SelectScenarioDialog *dlg, int step, H3Sc
     int i = -1;
     const int selected = SelectedHero(*p);
     for (int j = 0; j < count; ++j)
-        if (list.heroes[j] == selected)
+        if (list[j] == selected)
             i = j;
     for (int attempts = 0; attempts <= count; ++attempts)
     {
@@ -545,14 +622,14 @@ void __stdcall ScrollHero(HiHook *h, H3SelectScenarioDialog *dlg, int step, H3Sc
             i = count - 1;
         if (i >= count)
             i = -1;
-        if (i == -1 || !HeroTaken(dlg, p, list.heroes[i]))
+        if (i == -1 || !HeroTaken(dlg, p, list[i]))
         {
             int color = 0;
             for (; color < PLAYER_COUNT && Player(dlg, color) != p; ++color)
             {
             }
             if (color < PLAYER_COUNT)
-                ChooseHero(dlg, color, i == -1 ? -1 : list.heroes[i]);
+                ChooseHero(dlg, color, i == -1 ? -1 : list[i]);
             BroadcastPlayerSelection(dlg);
             return;
         }
@@ -585,7 +662,9 @@ BOOL8 __stdcall StartGame(HiHook *h, H3SelectScenarioDialog *dlg)
     const auto settings = remember ? Capture(dlg) : LastGame{};
     const bool previousStart = startingLocalGame;
     startingLocalGame = IsNewGame(dlg) && IsSelectionAuthority();
+    for(auto &reservation:startingReservations)reservation={};
     const auto result = THISCALL_1(BOOL8, h->GetDefaultFunc(), dlg);
+    for(auto &reservation:startingReservations)reservation={};
     startingLocalGame = previousStart;
     if (remember && result)
         SaveLastGame(settings);
@@ -598,10 +677,16 @@ _LHF_(StartingComputerHeroes)
 {
     auto *dlg = reinterpret_cast<H3SelectScenarioDialog *>(c->ebx);
     if (IsNewGame(dlg) && IsSelectionAuthority())
+    {
+        const auto tables=hero_selection::ReadTables();const auto bans=hero_selection::ReadBans();
         for (int color = 0; color < PLAYER_COUNT; ++color)
-            if (!HumanPlayer(dlg, color) && P_Game->playersInfo.playerType[color] >= 0)
-                IntAt(0x69FB80 + color * sizeof(int)) =
-                    CanChooseComputerHero(dlg, color) ? SelectedHero(*Player(dlg, color)) : -1;
+        {
+            int &hero=IntAt(0x69FB80+color*sizeof(int));
+            if(!HumanPlayer(dlg,color))hero=CanChooseComputerHero(dlg,color)?SelectedHero(*Player(dlg,color)):-1;
+            if(hero>=0&&(!AllowedCandidate(tables,bans,dlg,hero)||
+                !hero_selection::ProviderAllows(tables,dlg,color,hero)||hero>=tables.stateCount))hero=-1;
+        }
+    }
     return EXEC_DEFAULT;
 }
 
@@ -614,6 +699,56 @@ _LHF_(ReserveComputerStartingHero)
     {
         c->return_address = 0x4BFC2C;
         return NO_EXEC_DEFAULT;
+    }
+    return EXEC_DEFAULT;
+}
+
+// The native reservation exists solely until the starting towns/heroes have
+// been placed. Preserve the prior owner so an unused choice cannot strand a hero.
+_LHF_(TrackStartingReservation)
+{
+    if(!startingLocalGame)return EXEC_DEFAULT;
+    const int color=c->ecx,hero=c->esi;
+    const auto tables=hero_selection::ReadTables();
+    if(color<0||color>=8||hero<0||hero>=tables.stateCount||!tables.owners||
+       (tables.owners[hero]!=-1&&tables.owners[hero]!=color)||hero_selection::Banned(hero_selection::ReadBans(),hero))
+    {
+        auto *requested=reinterpret_cast<int *>(IntAt(c->ebp+0x0C));
+        if(requested&&color>=0&&color<8)requested[color]=-1;
+        c->return_address=0x4BFC59;return NO_EXEC_DEFAULT;
+    }
+    startingReservations[color]={hero,tables.owners[hero]};
+    tables.owners[hero]=static_cast<signed char>(color);
+    c->return_address=0x4BFC4A;return NO_EXEC_DEFAULT;
+}
+
+_LHF_(ReleaseUnusedStartingReservations)
+{
+    if(!startingLocalGame)return EXEC_DEFAULT;
+    const auto tables=hero_selection::ReadTables();
+    H3Main *game=P_Game;
+    if(!game||!tables.owners||!tables.instances)return EXEC_DEFAULT;
+    for(int color=0;color<8;++color)
+    {
+        auto &reservation=startingReservations[color];
+        const int id=reservation.hero;
+        if(id>=0&&id<tables.stateCount&&reservation.previousOwner==-1&&tables.owners[id]==color)
+        {
+            bool placed=false;
+            for(const auto &player:game->players)
+            {
+                for(int i=0;i<player.numberHeroes&&i<8;++i)placed|=player.heroIDs[i]==id;
+                placed|=player.tavernHeroL==id||player.tavernHeroR==id;
+            }
+            const auto &hero=tables.instances[id];
+            placed|=hero.x>=0&&hero.y>=0&&hero.z>=0;
+            if(!placed)
+            {
+                tables.owners[id]=-1;
+                if(game->playersInfo.heroMaybe[color]==id)game->playersInfo.heroMaybe[color]=-1;
+            }
+        }
+        reservation={};
     }
     return EXEC_DEFAULT;
 }
@@ -652,6 +787,8 @@ void RandomMapOptions_Init()
     _PI->WriteHiHook(0x58C840, SPLICE_, EXTENDED_, THISCALL_, StartGame);
     _PI->WriteLoHook(0x58C987, StartingComputerHeroes);
     _PI->WriteLoHook(0x4BFC27, ReserveComputerStartingHero);
+    _PI->WriteLoHook(0x4BFC43, TrackStartingReservation);
+    _PI->WriteLoHook(0x4BFD12, ReleaseUnusedStartingReservations);
     _PI->WriteLoHook(0x4C9E03, UseComputerStartingHero);
     InstallPlayerDialog();
 }

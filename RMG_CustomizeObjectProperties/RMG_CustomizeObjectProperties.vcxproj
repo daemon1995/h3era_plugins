@@ -20,6 +20,7 @@
   <ItemGroup>
     <ClInclude Include="Assets.h" />
     <ClInclude Include="Wogification\Settings.h" />
+    <ClInclude Include="Wogification\MenuExports.h" />
     <ClInclude Include="DialogInput.h" />
     <ClCompile Include="Wogification\Settings.cpp" />
     <ClCompile Include="Wogification\Dialog.cpp" />
@@ -34,6 +35,7 @@
     <ClCompile Include="MapSelection\PlayerDialog.cpp" />
     <ClInclude Include="MapSelection\MenuDialogs.h" />
     <ClCompile Include="MapSelection\MapSize.cpp" />
+    <ClCompile Include="MapSelection\HeroTables.cpp" />
     <ClCompile Include="MapSelection\RandomMapOptions.cpp" />
     <ClCompile Include="MapSelection\HdTemplateCompatibility.cpp" />
     <ClInclude Include="..\headers\Objects\DwellingConfig.h" />

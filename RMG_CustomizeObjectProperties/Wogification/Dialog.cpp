@@ -8,6 +8,12 @@
 #include <map>
 #include <set>
 
+#pragma comment(linker, "/EXPORT:RMG_WogifyMenuPicture=_RMG_WogifyMenuPicture@8")
+extern "C" __declspec(dllexport) void *__stdcall RMG_WogifyMenuPicture(int type,int subtype)
+{
+    try{return rmgdlg::RMG_SettingsDlg::CreateWogificationPreview(type,subtype);}catch(...){return nullptr;}
+}
+
 namespace wogification
 {
 namespace

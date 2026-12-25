@@ -2,6 +2,7 @@
 #include "../Assets.h"
 #include "MenuDialogs.h"
 #include "RandomMapOptions.h"
+#include "../../headers/EraPluginsAPI/HeroSelectionAPI.hpp"
 #include "HdTemplateCompatibility.h"
 #include <cstring>
 #include <deque>
@@ -376,6 +377,16 @@ int __stdcall MenuProc(HiHook* hook, H3SelectScenarioDialog* dlg, H3Msg* msg)
         }
         if (msg->command == eMsgCommand::MOUSE_BUTTON)
         {
+            // Use the same preview as the picker before the native portrait handler runs.
+            if (hdBase && msg->IsRightClick() && id >= 362 && id <= 369)
+            {
+                const int hero = SelectedHero(*Player(dlg, id - 362));
+                if (hero >= 0)
+                {
+                    PreviewHero(hero);
+                    return 0;
+                }
+            }
             if (id == REMEMBER_SETTINGS_ID && msg->IsLeftClick())
             {
                 ToggleRememberSettings(dlg);
@@ -575,7 +586,7 @@ INT MenuDialog::vDialogProc(H3Msg& msg)
 
 void PreviewHero(int hero)
 {
-    if (hdBase && hero >= 0 && hero < limits::TOTAL_HEROES)
+    if (hdBase && hero >= 0 && hero_selection::ValidId(hero_selection::ReadTables(),hero))
         STDCALL_1(int, hdBase + hdMenu.preview, hero);
 }
 
