@@ -21,7 +21,7 @@ PatcherInstance *_PI = nullptr;
 namespace dllText
 {
 constexpr LPCSTR PLUGIN_AUTHOR = "daemon_n";
-constexpr LPCSTR PLUGIN_VERSION = "1.4.0";
+constexpr LPCSTR PLUGIN_VERSION = "1.4.1";
 constexpr LPCSTR INSTANCE_NAME = "EraPlugin." PROJECT_NAME ".daemon_n";
 } // namespace dllText
 
@@ -35,7 +35,7 @@ _ERH_(OnReportVersion)
 
 static _ERH_(OnAfterWog)
 {
-    // LegacyListHandler::Init();
+    LegacyListHandler::Init();
     MonsterHandler::Init();
     // CreatureAnimationHandler::Init();
     // CreatureBankHandler::Init();
